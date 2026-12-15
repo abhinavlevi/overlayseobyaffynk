@@ -13,8 +13,10 @@ export interface FetchHtmlResult {
   finalUrl: string;
 }
 
-const DEFAULT_UA =
-  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
+export const OVERLAYSEO_USER_AGENT =
+  'Mozilla/5.0 (compatible; OverlaySEO/1.0; +https://overlayseo.affynk.com) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
+
+const DEFAULT_UA = OVERLAYSEO_USER_AGENT;
 
 const MAX_HTML_BYTES = 5 * 1024 * 1024; // 5 MB safety cap
 const MAX_REDIRECTS = 3;
@@ -49,6 +51,7 @@ function fetchViaHttp2(targetUrl: string): Promise<{ status: number; location?: 
       ':method': 'GET',
       ':path': `${parsed.pathname || '/'}${parsed.search || ''}`,
       'user-agent': DEFAULT_UA,
+      'x-overlayseo-crawler': '1',
       accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
       'accept-language': 'en-US,en;q=0.9',
     });
@@ -106,6 +109,7 @@ function fetchViaNodeHttp(targetUrl: string): Promise<{ status: number; location
         timeout: 4500,
         headers: {
           'User-Agent': DEFAULT_UA,
+          'X-OverlaySEO-Crawler': '1',
           Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
           'Accept-Language': 'en-US,en;q=0.9',
         },
@@ -163,6 +167,7 @@ export async function fetchHtml(targetUrl: string): Promise<FetchHtmlResult> {
         redirect: 'manual',
         headers: {
           'User-Agent': DEFAULT_UA,
+          'X-OverlaySEO-Crawler': '1',
           Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
           'Accept-Language': 'en-US,en;q=0.9',
         },
@@ -251,6 +256,8 @@ export async function fetchHtml(targetUrl: string): Promise<FetchHtmlResult> {
             String(MAX_HTML_BYTES),
             '-A',
             DEFAULT_UA,
+            '-H',
+            'X-OverlaySEO-Crawler: 1',
             '-H',
             'Accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
             '-w',
