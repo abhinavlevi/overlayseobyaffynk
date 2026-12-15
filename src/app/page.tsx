@@ -269,7 +269,7 @@ function ProductShowcase() {
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [applied, setApplied] = useState<Record<string, boolean>>({});
   const [activeTab, setActiveTab] = useState<'overview' | 'signals' | 'issues'>('overview');
-  const [railMode, setRailMode] = useState<'inspector' | 'signals' | 'bot'>('inspector');
+  const [railMode, setRailMode] = useState<'inspector' | 'signals' | 'agent' | 'bot'>('inspector');
   const [autoTour, setAutoTour] = useState(true);
 
   useEffect(() => {
@@ -307,7 +307,8 @@ function ProductShowcase() {
             <div className="space-y-0.5 text-xs">
               {[
                 { id: 'inspector' as const, label: 'Live Inspector', icon: <Monitor className="w-3.5 h-3.5" /> },
-                { id: 'signals' as const, label: 'Page Signals', icon: <Activity className="w-3.5 h-3.5" /> },
+                { id: 'signals' as const, label: '29-Point Signals', icon: <Activity className="w-3.5 h-3.5" /> },
+                { id: 'agent' as const, label: 'AI Agent', icon: <Sparkles className="w-3.5 h-3.5" /> },
                 { id: 'bot' as const, label: 'Bot View', icon: <FileText className="w-3.5 h-3.5" /> },
               ].map((item) => {
                 const isActive = railMode === item.id;
@@ -411,7 +412,11 @@ function ProductShowcase() {
                 ))
               ) : (
                 <span className="text-[11px] font-mono text-[#8a8f98] px-1">
-                  {railMode === 'signals' ? '29-Point Page Signals (Example)' : 'Crawler & AI Bot View (Example)'}
+                  {railMode === 'signals'
+                    ? '29-Point Page Signals (Example)'
+                    : railMode === 'agent'
+                    ? 'AI Agent Execution & Verification (Example)'
+                    : 'Crawler & AI Bot View (Example)'}
                 </span>
               )}
             </div>
@@ -419,6 +424,7 @@ function ProductShowcase() {
               {([
                 { id: 'inspector', label: 'Inspector' },
                 { id: 'signals', label: '29 Checks' },
+                { id: 'agent', label: 'Agent' },
                 { id: 'bot', label: 'Bot' },
               ] as const).map((m) => (
                 <button
@@ -466,6 +472,22 @@ function ProductShowcase() {
                   ))}
                 </div>
               </div>
+            ) : railMode === 'agent' ? (
+              <div className="space-y-3 text-xs">
+                <div className="rounded-lg border border-white/[0.08] bg-[#08090a] p-3.5 flex items-center justify-between gap-2">
+                  <div>
+                    <div className="text-[10px] font-mono uppercase text-[#5e646e]">Objective</div>
+                    <div className="text-[#f7f8f8] font-medium mt-0.5">&ldquo;Improve SEO, AEO &amp; GEO on acme-cloud.io/pricing&rdquo;</div>
+                  </div>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-emerald-500/15 text-emerald-400">verified</span>
+                </div>
+                <div className="rounded-lg border border-white/[0.08] bg-[#08090a] p-3.5 font-mono text-[11px] space-y-1.5 text-[#d0d6e0]">
+                  <div><span className="text-emerald-400">[tool:get_website_overview]</span> ok · workspace domain verified</div>
+                  <div><span className="text-emerald-400">[tool:crawl_page_metadata]</span> ok · HTTP 200 · 1,240 words · 3 schemas</div>
+                  <div><span className="text-emerald-400">[tool:analyze_aeo_geo_readiness]</span> ok · FAQPage + entity clarity checked</div>
+                  <div><span className="text-amber-400">[approval]</span> proposal_hash bound · awaiting owner review</div>
+                </div>
+              </div>
             ) : railMode === 'bot' ? (
               <div className="rounded-lg border border-white/[0.08] bg-[#08090a] p-4 font-mono text-[11px] text-[#d0d6e0] space-y-2 leading-relaxed">
                 <div className="text-[#5e646e]">// Raw Bot &amp; AI Crawler Extraction (Example)</div>
@@ -498,33 +520,55 @@ function ProductShowcase() {
                   </div>
                 </div>
 
-                <div className="flex lg:hidden flex-wrap gap-1.5">
-                  {DEMO_NODES.map((item, idx) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setSelectedIdx(idx)}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-mono border cursor-pointer ${
-                        idx === selectedIdx
-                          ? 'bg-white/[0.08] border-white/20 text-[#f7f8f8]'
-                          : 'border-white/[0.06] text-[#8a8f98]'
-                      }`}
-                    >
-                      {item.selector}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="p-4 rounded-lg border border-white/[0.08] bg-[#08090a] space-y-2">
-                  <div className="flex items-center justify-between text-[11px]">
-                    <span className="text-[#8a8f98]">{isApplied ? 'Live Patched Copy' : 'Original DOM Copy'}</span>
-                    <span className={`font-mono tabular-nums ${isApplied ? 'text-emerald-400' : 'text-amber-400'}`}>
-                      {isApplied ? `${node.afterScore}/100` : `${node.beforeScore}/100`}
-                    </span>
+                {/* Live Mini Website Canvas + Active DOM Node */}
+                <div className="grid md:grid-cols-12 gap-3">
+                  <div className="md:col-span-5 rounded-lg border border-white/[0.08] bg-[#08090a] p-3 space-y-2">
+                    <div className="flex items-center justify-between text-[10px] font-mono text-[#5e646e] pb-1.5 border-b border-white/[0.06]">
+                      <span>acme-cloud.io</span>
+                      <span className="text-emerald-400">Click section</span>
+                    </div>
+                    {DEMO_NODES.map((item, idx) => {
+                      const active = idx === selectedIdx;
+                      const patched = !!applied[item.id];
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => { stopTour(); setSelectedIdx(idx); }}
+                          className={`w-full text-left p-2 rounded border transition-colors cursor-pointer ${
+                            active
+                              ? 'border-emerald-500/50 bg-emerald-500/10'
+                              : 'border-white/[0.06] bg-white/[0.02] hover:border-white/15'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between text-[9px] font-mono text-[#8a8f98]">
+                            <span>{item.selector}</span>
+                            <span className={patched ? 'text-emerald-400' : 'text-amber-400'}>
+                              {patched ? `${item.afterScore}` : `${item.beforeScore}`}
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-[#f7f8f8] line-clamp-1 mt-0.5">
+                            {patched ? item.rewritten : item.original}
+                          </div>
+                        </button>
+                      );
+                    })}
                   </div>
-                  <p className="text-sm text-[#f7f8f8] leading-relaxed">
-                    {isApplied ? node.rewritten : node.original}
-                  </p>
+
+                  <div className="md:col-span-7 p-4 rounded-lg border border-white/[0.08] bg-[#08090a] space-y-2 flex flex-col justify-between">
+                    <div className="flex items-center justify-between text-[11px]">
+                      <span className="text-[#8a8f98]">{isApplied ? 'Live Patched Copy' : 'Original DOM Copy'}</span>
+                      <span className={`font-mono tabular-nums ${isApplied ? 'text-emerald-400' : 'text-amber-400'}`}>
+                        {isApplied ? `${node.afterScore}/100` : `${node.beforeScore}/100`}
+                      </span>
+                    </div>
+                    <p className="text-sm text-[#f7f8f8] leading-relaxed">
+                      {isApplied ? node.rewritten : node.original}
+                    </p>
+                    <div className="text-[10px] font-mono text-[#5e646e] pt-1">
+                      {node.reason}
+                    </div>
+                  </div>
                 </div>
               </div>
             )}

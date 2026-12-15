@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   Activity,
+  BookOpen,
   Bot,
   CheckCircle2,
   ChevronRight,
@@ -20,6 +21,7 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  Plug,
   ShieldAlert,
   Sliders,
   Sparkles,
@@ -133,7 +135,7 @@ export function AppShell({
           icon: Compass,
           badge: typeof studioUnlocked === 'boolean' ? (studioUnlocked ? 'ready' : 'locked') : null,
         },
-        { label: 'Brand Knowledge', href: '/onboarding', icon: Bot },
+        { label: 'Brand Knowledge', href: '/onboarding', icon: BookOpen },
       ],
     },
     {
@@ -146,7 +148,7 @@ export function AppShell({
       label: 'Platform',
       items: [
         { label: 'Workspace Settings', href: '/dashboard/workspace', icon: Sliders },
-        { label: 'AI & MCP Settings', href: '/settings', icon: Bot },
+        { label: 'AI & MCP Settings', href: '/settings', icon: Plug },
       ],
     },
     {
@@ -270,7 +272,11 @@ export function AppShell({
     contentWidth === 'full'
       ? 'max-w-none'
       : contentWidth === 'wide'
-      ? 'max-w-[1440px]'
+      ? collapsed
+        ? 'max-w-[1540px]'
+        : 'max-w-[1440px]'
+      : collapsed
+      ? 'max-w-[1360px]'
       : 'max-w-[1160px]';
 
   const renderSidebarContent = (isCollapsed: boolean, isMobile = false) => (
@@ -388,10 +394,10 @@ export function AppShell({
           } rounded-xl text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-page)]/60 transition-colors`}
         >
           <span className="inline-flex items-center gap-2">
-            <Bot className="w-3.5 h-3.5 shrink-0" />
+            <ExternalLink className="w-3.5 h-3.5 shrink-0" />
             {(!isCollapsed || isMobile) && <span>Public Website</span>}
           </span>
-          {(!isCollapsed || isMobile) && <ExternalLink className="w-3 h-3 text-[var(--text-muted)]" />}
+          {(!isCollapsed || isMobile) && <ChevronRight className="w-3 h-3 text-[var(--text-muted)]" />}
         </Link>
 
         {(!isCollapsed || isMobile) && userEmail && (
