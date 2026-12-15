@@ -130,11 +130,7 @@ export async function getWorkspaceAccessGate(): Promise<WorkspaceGateContext> {
       .select('full_name, email')
       .eq('id', ctx.userId)
       .maybeSingle(),
-    supabase
-      .from('workspaces')
-      .select('id, name, primary_root_domain, basic_onboarding_completed, onboarding_status, migration_conflict')
-      .eq('id', ctx.workspaceId)
-      .maybeSingle(),
+    supabase.from('workspaces').select('*').eq('id', ctx.workspaceId).maybeSingle(),
     supabase
       .from('websites')
       .select('*')

@@ -18,21 +18,11 @@ export async function GET() {
     const supabase = await createSupabaseServerClient();
 
     const [{ data: profile }, { data: workspace }, { data: website }, gate] = await Promise.all([
-      supabase
-        .from('profiles')
-        .select('full_name, email, company, job_title, country, timezone')
-        .eq('id', ctx.userId)
-        .maybeSingle(),
-      supabase
-        .from('workspaces')
-        .select('id, name, primary_root_domain, basic_onboarding_completed, onboarding_status, migration_conflict')
-        .eq('id', ctx.workspaceId)
-        .maybeSingle(),
+      supabase.from('profiles').select('*').eq('id', ctx.userId).maybeSingle(),
+      supabase.from('workspaces').select('*').eq('id', ctx.workspaceId).maybeSingle(),
       supabase
         .from('websites')
-        .select(
-          'id, domain, root_domain, root_url, name, site_title, favicon_url, detected_platform, primary_country, primary_language, onboarding_step, onboarding_completed, priority_pages, verified, verification_token, verification_method, verified_at, verification_error, last_crawled_at, updated_at'
-        )
+        .select('*')
         .eq('workspace_id', ctx.workspaceId)
         .order('updated_at', { ascending: false })
         .limit(1)
@@ -144,16 +134,8 @@ export async function POST(req: Request) {
     const supabase = await createSupabaseServerClient();
 
     const [{ data: profile }, { data: workspace }] = await Promise.all([
-      supabase
-        .from('profiles')
-        .select('full_name, company, job_title, country, timezone')
-        .eq('id', ctx.userId)
-        .maybeSingle(),
-      supabase
-        .from('workspaces')
-        .select('id, name, primary_root_domain, basic_onboarding_completed, onboarding_status')
-        .eq('id', ctx.workspaceId)
-        .maybeSingle(),
+      supabase.from('profiles').select('*').eq('id', ctx.userId).maybeSingle(),
+      supabase.from('workspaces').select('*').eq('id', ctx.workspaceId).maybeSingle(),
     ]);
 
     const fullName = String(body?.fullName ?? profile?.full_name ?? '').trim();
@@ -285,7 +267,7 @@ export async function POST(req: Request) {
       nextStatus.goals = 'skipped';
     }
 
-    await supabase
+    const { error: wsUpdErr } = await supabase
       .from('workspaces')
       .update({
         name: workspaceName.slice(0, 80),
@@ -294,6 +276,13 @@ export async function POST(req: Request) {
         onboarding_status: nextStatus,
       })
       .eq('id', ctx.workspaceId);
+
+    if (wsUpdErr) {
+      await supabase
+        .from('workspaces')
+        .update({ name: workspaceName.slice(0, 80) })
+        .eq('id', ctx.workspaceId);
+    }
 
     const { data: existingSite } = await supabase
       .from('websites')
@@ -307,10 +296,9 @@ export async function POST(req: Request) {
     const verificationToken =
       existingSite?.verification_token || crypto.randomBytes(16).toString('hex');
 
-    const websiteFields = {
+    const baseWebsiteFields = {
       root_url: parsedDomain.origin,
       domain: parsedDomain.hostname,
-      root_domain: parsedDomain.rootDomain,
       name: String(body?.websiteName || parsedDomain.rootDomain).slice(0, 80),
       site_title: String(body?.siteTitle || '').slice(0, 140),
       favicon_url: String(body?.faviconUrl || ''),
@@ -323,11 +311,20 @@ export async function POST(req: Request) {
       verification_token: verificationToken,
     };
 
+    const websiteFields = {
+      ...baseWebsiteFields,
+      root_domain: parsedDomain.rootDomain,
+    };
+
     if (websiteId) {
-      const { error: updErr } = await supabase.from('websites').update(websiteFields).eq('id', websiteId);
+      let { error: updErr } = await supabase.from('websites').update(websiteFields).eq('id', websiteId);
+      if (updErr && (updErr.message?.includes('root_domain') || updErr.code === 'PGRST204' || updErr.code === '42703')) {
+        const retry = await supabase.from('websites').update(baseWebsiteFields).eq('id', websiteId);
+        updErr = retry.error;
+      }
       if (updErr) throw updErr;
     } else {
-      const { data: inserted, error: insErr } = await supabase
+      let { data: inserted, error: insErr } = await supabase
         .from('websites')
         .insert({
           workspace_id: ctx.workspaceId,
@@ -335,7 +332,19 @@ export async function POST(req: Request) {
         })
         .select('id')
         .single();
-      if (insErr) throw insErr;
+      if (insErr && (insErr.message?.includes('root_domain') || insErr.code === 'PGRST204' || insErr.code === '42703')) {
+        const retry = await supabase
+          .from('websites')
+          .insert({
+            workspace_id: ctx.workspaceId,
+            ...baseWebsiteFields,
+          })
+          .select('id')
+          .single();
+        inserted = retry.data;
+        insErr = retry.error;
+      }
+      if (insErr || !inserted) throw insErr || new Error('Failed to create website record.');
       websiteId = inserted.id;
     }
 

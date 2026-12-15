@@ -202,6 +202,8 @@ export async function fetchHtml(targetUrl: string): Promise<FetchHtmlResult> {
         throw err;
       }
 
+      let fallbackErr: Error | null = null;
+
       // Fallback 1: Node HTTP/2 (for servers that require ALPN h2 or reject HTTP/1.1)
       if (currentUrl.startsWith('https://')) {
         try {
@@ -215,8 +217,8 @@ export async function fetchHtml(targetUrl: string): Promise<FetchHtmlResult> {
             continue;
           }
           return { html: h2Res.html, status: h2Res.status, finalUrl: currentUrl };
-        } catch {
-          // Fall through to HTTP/1.1 fallback
+        } catch (e) {
+          fallbackErr = e instanceof Error ? e : null;
         }
       }
 
@@ -232,8 +234,8 @@ export async function fetchHtml(targetUrl: string): Promise<FetchHtmlResult> {
           continue;
         }
         return { html: nodeRes.html, status: nodeRes.status, finalUrl: currentUrl };
-      } catch {
-        // Fall through to curl fallback
+      } catch (e) {
+        if (!fallbackErr && e instanceof Error) fallbackErr = e;
       }
 
       // Fallback 3: system curl (without -L to prevent unvalidated redirects)
@@ -264,9 +266,9 @@ export async function fetchHtml(targetUrl: string): Promise<FetchHtmlResult> {
           return { html, status, finalUrl: currentUrl };
         }
       } catch {
-        // Fall through to throw original error
+        // Fall through
       }
-      throw err instanceof Error ? err : new Error('Failed to fetch target URL');
+      throw fallbackErr || (err instanceof Error ? err : new Error('Failed to fetch target URL'));
     }
   }
 
