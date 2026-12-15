@@ -454,7 +454,7 @@ function StudioDeepDive() {
           Surf any live site like a real device. Switch to Audit in one click.
         </h2>
         <p className="text-sm sm:text-base text-[#8a8f98] leading-relaxed">
-          Navigate multi-page sites, jump between sections, and test Desktop, Tablet, and Mobile layouts in <strong className="text-[#f7f8f8] font-medium">Surf Mode</strong>—then flip to <strong className="text-[#f7f8f8] font-medium">Audit Mode</strong> to highlight and rewrite any DOM element live.
+          Navigate multi-page sites, jump between sections, and test Desktop, Tablet, and Mobile layouts in <strong className="text-[#f7f8f8] font-medium">Surf Mode</strong>, then flip to <strong className="text-[#f7f8f8] font-medium">Audit Mode</strong> to highlight and rewrite any DOM element live.
         </p>
 
         <div className="space-y-3 pt-1">
@@ -561,8 +561,8 @@ function StudioDeepDive() {
                 </div>
                 <p className="text-xs text-zinc-500 px-3">
                   {studioMode === 'surf'
-                    ? 'Surf Mode active — click any link, button, or section anchor just like a real browser.'
-                    : 'Audit Mode active — hover any element to inspect selector, diagnostics, and AI rewrite variants.'}
+                    ? 'Surf Mode active: click any link, button, or section anchor just like a real browser.'
+                    : 'Audit Mode active: hover any element to inspect selector, diagnostics, and AI rewrite variants.'}
                 </p>
               </div>
             </div>
@@ -642,7 +642,7 @@ function DashboardDeepDive() {
 
             {tab === 'bot' && (
               <div className="p-4 rounded-lg border border-[var(--border-hairline)] bg-[#08090a] text-[#8a8f98] font-mono text-xs space-y-2">
-                <div><span className="text-emerald-400">TITLE   </span>OverlaySEO by affynk — Visual SEO, AEO &amp; GEO</div>
+                <div><span className="text-emerald-400">TITLE   </span>OverlaySEO by affynk: Visual SEO, AEO &amp; GEO</div>
                 <div><span className="text-emerald-400">CANON   </span>https://affynk.com/</div>
                 <div><span className="text-emerald-400">ROBOTS  </span>index, follow</div>
                 <div><span className="text-emerald-400">H1      </span>1 unique H1 detected ✓</div>
@@ -655,7 +655,7 @@ function DashboardDeepDive() {
               <div className="space-y-3">
                 <div className="p-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] space-y-1">
                   <div className="text-[11px] text-[var(--text-muted)]">Google SERP Preview</div>
-                  <div className="text-sm font-medium text-blue-500">OverlaySEO by affynk — Visual SEO, AEO &amp; GEO Studio</div>
+                  <div className="text-sm font-medium text-blue-500">OverlaySEO by affynk: Visual SEO, AEO &amp; GEO Studio</div>
                   <div className="text-xs text-[var(--text-secondary)]">
                     Inspect any live website, score Traditional, AEO, and GEO signals, and deploy verified rewrites in one click.
                   </div>

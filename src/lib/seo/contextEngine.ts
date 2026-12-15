@@ -381,9 +381,9 @@ export function buildContextRecommendation(input: DomContextInput): ContextRecom
         ? 'This description is brief and could explain the core benefit more clearly in 1 concise sentence.'
         : 'Longer or vague copy can be tightened into 1–2 clear sentences so visitors and AI engines extract the main point faster.',
     variants: {
-      technical: `${cleanText.split(/\s+/).slice(0, 14).join(' ')} — structured with clear specifications and verifiable details.`,
-      professional: `${cleanText.split(/\s+/).slice(0, 14).join(' ')} — built to deliver clear, measurable value without complexity.`,
-      conversational: `${cleanText.split(/\s+/).slice(0, 14).join(' ')} — explained simply so your team knows what to do next.`,
+      technical: `${cleanText.split(/\s+/).slice(0, 14).join(' ')}: structured with clear specifications and verifiable details.`,
+      professional: `${cleanText.split(/\s+/).slice(0, 14).join(' ')}: built to deliver clear, measurable value without complexity.`,
+      conversational: `${cleanText.split(/\s+/).slice(0, 14).join(' ')}: explained simply so your team knows what to do next.`,
     },
     variantScores: {
       technical: { trad: 86, aeo: 88, geo: 90 },

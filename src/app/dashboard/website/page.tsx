@@ -163,7 +163,7 @@ export default function DashboardWebsitePage() {
                             {p.url} <ExternalLink className="w-3 h-3 shrink-0" />
                           </a>
                         </td>
-                        <td className="px-6 py-3 max-w-sm truncate">{p.title || '—'}</td>
+                        <td className="px-6 py-3 max-w-sm truncate">{p.title || '-'}</td>
                         <td className="px-6 py-3 tabular-nums font-mono">{p.word_count ?? 0}</td>
                       </tr>
                     ))}

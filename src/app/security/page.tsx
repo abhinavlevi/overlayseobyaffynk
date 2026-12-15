@@ -5,7 +5,7 @@ import { buildPageMetadata } from '@/lib/seo/siteConfig';
 import { LegalPageLayout } from '@/components/layout/LegalPageLayout';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Security Overview — OverlaySEO by affynk',
+  title: 'Security Overview | OverlaySEO by affynk',
   description: 'Learn how OverlaySEO by affynk isolates server-side page fetches, sandboxes live previews, and keeps edits in your browser session.',
   path: '/security',
 });

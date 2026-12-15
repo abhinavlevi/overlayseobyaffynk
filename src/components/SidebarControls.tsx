@@ -172,10 +172,10 @@ export const SidebarControls: React.FC<Props> = ({
 
   const healthVerdict =
     globalScore >= 75
-      ? 'Healthy — search engines and AI assistants can read your page clearly.'
+      ? 'Healthy: search engines and AI assistants can read your page clearly.'
       : globalScore >= 50
-      ? 'Needs attention — some key signals are missing or unclear.'
-      : 'Critical gaps — search engines and AI tools may skip or misread this page.';
+      ? 'Needs attention: some key signals are missing or unclear.'
+      : 'Critical gaps: search engines and AI tools may skip or misread this page.';
 
   // Plain-English issues with progressive disclosure (Level 1 -> Level 2 -> Level 3)
   const plainIssues = [
@@ -191,7 +191,7 @@ export const SidebarControls: React.FC<Props> = ({
       key: 'meta',
       severity: (s.metaDescription && s.metaDescription.length >= 110 && s.metaDescription.length <= 160) ? 'pass' as const : s.metaDescription ? 'warn' as const : 'fail' as const,
       headline: s.metaDescription ? (s.metaDescription.length < 110 ? 'Your search summary is a bit short' : s.metaDescription.length > 160 ? 'Your search summary is too long' : 'Search summary length is ideal') : 'Your page is missing a search summary',
-      whyItMatters: 'Without a summary (meta description), search engines guess what to show—which often looks messy or incomplete.',
+      whyItMatters: 'Without a summary (meta description), search engines guess what to show, which often looks messy or incomplete.',
       recommendedFix: 'Add a 110–160 character description summarizing why someone should visit this page.',
       technicalDetails: s.metaDescription ? `<meta name="description" content="${s.metaDescription}"> (${s.metaDescription.length} chars)` : 'Missing <meta name="description"> tag.',
       nodeId: 4,
@@ -241,7 +241,7 @@ export const SidebarControls: React.FC<Props> = ({
           <div className="space-y-2 max-w-[240px]">
             <h3 className="text-sm font-semibold text-[var(--text-primary)]">You are in Surf Mode</h3>
             <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-              Use the website normally—click links, scroll sections, or test how it looks on Desktop, Tablet, and Mobile.
+              Use the website normally, click links, scroll sections, or test how it looks on Desktop, Tablet, and Mobile.
             </p>
           </div>
           <div className="p-3.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-xs text-[var(--text-secondary)] leading-relaxed max-w-[250px]">
@@ -464,7 +464,7 @@ export const SidebarControls: React.FC<Props> = ({
               <div className="border-t border-[var(--border-hairline)] pt-3">
                 <div className="text-[11px] font-medium text-[var(--text-muted)]">Search Summary (Meta Description)</div>
                 <p className="text-xs text-[var(--text-secondary)] mt-1 leading-snug">
-                  {s.metaDescription || 'Missing — search engines will auto-generate a snippet.'}
+                  {s.metaDescription || 'Missing: search engines will auto-generate a snippet.'}
                 </p>
               </div>
               {s.canonicalUrl && (
@@ -701,7 +701,7 @@ export const SidebarControls: React.FC<Props> = ({
                 <Eye className="w-3.5 h-3.5" /> How Google &amp; AI bots read this page
               </div>
               <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-                Search crawlers ignore colors and animations—they read only your text, headings, links, and structured tags.
+                Search crawlers ignore colors and animations, they read only your text, headings, links, and structured tags.
               </p>
             </div>
 

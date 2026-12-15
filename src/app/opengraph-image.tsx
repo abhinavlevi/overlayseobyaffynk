@@ -1,6 +1,6 @@
 import { ImageResponse } from 'next/og';
 
-export const alt = 'OverlaySEO by affynk — Make your website impossible to overlook.';
+export const alt = 'OverlaySEO by affynk: Make your website impossible to overlook.';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 

@@ -316,7 +316,7 @@ export const ERROR_CATALOG: Record<ErrorCode, CatalogEntry> = {
     title: 'File operation failed',
     message: 'We could not complete the file operation.',
     why: 'Storage returned an unexpected response.',
-    nextStep: 'Your local file is untouched — please retry.',
+    nextStep: 'Your local file is untouched: please retry.',
     retryable: true,
     status: 500,
   },

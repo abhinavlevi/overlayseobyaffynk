@@ -51,7 +51,7 @@ export default function ExportModal({ isOpen, onClose, nodeData, onAddLog }: Exp
 
   const handleDownloadMarkdown = () => {
     const md = [
-      '# OverlaySEO by affynk — Improvement Report',
+      '# OverlaySEO by affynk: Improvement Report',
       `Generated: ${new Date().toISOString()}`,
       '',
       ...nodeData.flatMap(n => [

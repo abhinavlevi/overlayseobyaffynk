@@ -323,7 +323,7 @@ export async function POST(req: Request) {
           workspace_id: ctx.workspaceId,
           website_id: websiteId,
           source_type: "crawl",
-          title: `${domain} — Initial Discovery Snapshot`,
+          title: `${domain}: Initial Discovery Snapshot`,
           content: `Title: ${homeTitle}\nDescription: ${homeMeta}\nTopics: ${Array.from(topicTokens).join(", ")}\nPages discovered: ${pagesDiscovered}`,
           metadata: {
             hasSitemap,

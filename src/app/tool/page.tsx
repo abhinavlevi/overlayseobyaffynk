@@ -67,7 +67,7 @@ export default function ToolPage() {
   const [scanStep, setScanStep] = useState(0);
   const [activeModal, setActiveModal] = useState<'serp' | 'export' | null>(null);
 
-  const [activityLogs, setActivityLogs] = useState<string[]>(['[Init] OverlaySEO ready — enter any URL and click Analyze.']);
+  const [activityLogs, setActivityLogs] = useState<string[]>(['[Init] OverlaySEO ready: enter any URL and click Analyze.']);
   const [toasts, setToasts] = useState<ToastInfo[]>([]);
   const [hoveredNodeId, setHoveredNodeId] = useState<number | null>(null);
   const [mobilePanel, setMobilePanel] = useState<'canvas' | 'inspector'>('canvas');
@@ -210,7 +210,7 @@ export default function ToolPage() {
         setHasScanned(true);
         setActiveNodeId(nodes[0]?.id ?? null);
 
-        addLog(`[DONE] ${data.domain} — ${data.stats.textWordCount} words · ${data.stats.linksCount} links · ${data.stats.imagesCount} images`);
+        addLog(`[DONE] ${data.domain}: ${data.stats.textWordCount} words · ${data.stats.linksCount} links · ${data.stats.imagesCount} images`);
         addLog(`[SCORES] Trad: ${data.stats.scores?.trad ?? 0} · AEO: ${data.stats.scores?.aeo ?? 0} · GEO: ${data.stats.scores?.geo ?? 0}`);
         triggerToast(`${data.domain} analyzed`, 'success');
 
@@ -311,7 +311,7 @@ export default function ToolPage() {
     setSidebarTab('edit');
     addLog(`[INSPECT] ${rec.sectionLabel} · ${rec.elementLabel} ("${text.substring(0, 35)}")`);
     triggerToast(
-      rec.shouldKeep ? `"${text.slice(0, 24)}" already looks good` : `${rec.elementLabel} captured — see Improve tab`,
+      rec.shouldKeep ? `"${text.slice(0, 24)}" already looks good` : `${rec.elementLabel} captured: see Improve tab`,
       rec.shouldKeep ? 'info' : 'success'
     );
   }, [mode, currentPage, addLog, triggerToast]);

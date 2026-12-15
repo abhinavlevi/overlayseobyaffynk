@@ -44,7 +44,7 @@ export function buildPageMetadata({ title, description, path, noIndex = false }:
           url: `${SITE_URL}/og/overlayseo-og.png`,
           width: 1200,
           height: 630,
-          alt: `${title} — ${SITE_NAME}`,
+          alt: `${title} | ${SITE_NAME}`,
         },
       ],
     },

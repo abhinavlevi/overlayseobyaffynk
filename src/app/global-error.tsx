@@ -32,7 +32,7 @@ export default function GlobalErrorPage({
             We hit an unexpected error
           </h1>
           <p style={{ fontSize: '14px', color: '#8a8f98', lineHeight: 1.6, margin: '0 0 24px' }}>
-            OverlaySEO could not render this page. Your saved workspace data is safe — try reloading or return to the homepage.
+            OverlaySEO could not render this page. Your saved workspace data is safe: try reloading or return to the homepage.
           </p>
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
             <button

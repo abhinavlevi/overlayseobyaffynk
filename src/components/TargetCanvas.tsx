@@ -320,7 +320,7 @@ export const TargetCanvas: React.FC<TargetCanvasProps> = ({
             <span className="truncate">
               {mode === 'audit'
                 ? 'Audit Mode: Click any headline, paragraph, or button on the page to inspect and improve it.'
-                : 'Surf Mode: Browse normally—click links, scroll sections, or switch device sizes.'}
+                : 'Surf Mode: Browse normally, click links, scroll sections, or switch device sizes.'}
             </span>
           </div>
 

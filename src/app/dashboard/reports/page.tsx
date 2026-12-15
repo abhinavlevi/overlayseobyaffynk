@@ -91,7 +91,7 @@ export default function DashboardReportsPage() {
                       {row.pages_analyzed}/{row.pages_discovered}
                     </td>
                     <td className="px-6 py-3 font-mono tabular-nums">
-                      {row.scores?.trad ?? '—'} / {row.scores?.aeo ?? '—'} / {row.scores?.geo ?? '—'}
+                      {row.scores?.trad ?? '-'} / {row.scores?.aeo ?? '-'} / {row.scores?.geo ?? '-'}
                     </td>
                   </tr>
                 ))}

@@ -167,7 +167,7 @@ export function NotFoundView() {
     <StatusPageShell
       code="404 · Not Found"
       icon={<Compass className="w-4 h-4" />}
-      title="404 — Looks like this page went off the map."
+      title="404: Looks like this page went off the map."
       description="The page you're looking for may have moved, been renamed, or no longer exists."
     >
       <RecoveryActions
@@ -257,7 +257,7 @@ export function ServerErrorView({
       code={code}
       icon={<AlertTriangle className="w-4 h-4" />}
       title="We couldn't load this page"
-      description="An unexpected error interrupted this request. This is usually temporary — your saved workspace data is safe."
+      description="An unexpected error interrupted this request. This is usually temporary: your saved workspace data is safe."
       referenceId={referenceId}
     >
       <RecoveryActions onRetry={onRetry} showHome showBack />

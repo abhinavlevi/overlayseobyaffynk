@@ -5,7 +5,7 @@ import { OfflineView } from '@/components/errors/ErrorViews';
 import { buildPageMetadata } from '@/lib/seo/siteConfig';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Offline — OverlaySEO by affynk',
+  title: 'Offline | OverlaySEO by affynk',
   description: 'Connection lost. Check your internet connection and retry.',
   path: '/offline',
   noIndex: true,

@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   ...buildPageMetadata({
-    title: 'OverlaySEO by affynk — Visual SEO, AEO & GEO Optimization',
+    title: 'OverlaySEO by affynk: Visual SEO, AEO & GEO Optimization',
     description:
       'Audit live websites, inspect Traditional SEO, Answer Engine (AEO), and Generative Engine (GEO) signals, and preview copy improvements in real time.',
     path: '/',

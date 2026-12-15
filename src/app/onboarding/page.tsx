@@ -125,23 +125,23 @@ function getVoicePreview(tone: string, length: 'short' | 'balanced' | 'detailed'
       detailed: `Growing online should not feel like decoding a manual. ${brand} walks through your website with you, highlights quick wins in plain language, and helps your team publish clearer pages your visitors will love.`,
     },
     conversational: {
-      short: `${brand} shows you why your pages rank—and what to tweak next.`,
+      short: `${brand} shows you why your pages rank, and what to tweak next.`,
       balanced: `Wondering why your best pages aren't showing up in search or AI answers? ${brand} looks at your site like a real reader and tells you exactly what to sharpen.`,
       detailed: `Most SEO tools throw spreadsheets at you and wish you luck. ${brand} actually reads your pages, learns who you're talking to, and gives you practical suggestions you can ship in minutes.`,
     },
     authoritative: {
       short: `${brand} delivers precision search intelligence across traditional and AI engines.`,
-      balanced: `${brand} establishes a verifiable technical and semantic foundation for your domain—ensuring search crawlers and generative engines cite your expertise accurately.`,
+      balanced: `${brand} establishes a verifiable technical and semantic foundation for your domain, ensuring search crawlers and generative engines cite your expertise accurately.`,
       detailed: `Modern search visibility requires structural rigor. ${brand} audits crawlability, entity relationships, schema integrity, and answer-engine extractability so your domain commands durable authority across search and AI discovery.`,
     },
     premium: {
       short: `${brand} refines every page for effortless discovery.`,
-      balanced: `${brand} pairs quiet precision with deep site intelligence—helping discerning teams present clearer, higher-converting pages across search and AI.`,
+      balanced: `${brand} pairs quiet precision with deep site intelligence, helping discerning teams present clearer, higher-converting pages across search and AI.`,
       detailed: `Every word on your site shapes how customers and intelligent systems perceive your craft. ${brand} evaluates structure, clarity, and positioning with restraint, guiding thoughtful improvements that elevate your entire digital presence.`,
     },
     educational: {
       short: `${brand} explains what search engines see on your site and how to improve it.`,
-      balanced: `${brand} breaks down each page's structure, metadata, and topic coverage—explaining what each signal means so your team learns while improving rankings.`,
+      balanced: `${brand} breaks down each page's structure, metadata, and topic coverage, explaining what each signal means so your team learns while improving rankings.`,
       detailed: `Great optimization starts with understanding. ${brand} inspects how crawlers and answer engines read your headings, summaries, and links, then walks you through each improvement with clear context and examples.`,
     },
     persuasive: {
@@ -1376,7 +1376,7 @@ export default function OnboardingPage() {
                 <div className="space-y-1.5">
                   <h1 className="text-2xl font-semibold tracking-tight">Who else is competing for your audience?</h1>
                   <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
-                    Optional — add competitors or target topics to sharpen your initial knowledge base.
+                    Optional: add competitors or target topics to sharpen your initial knowledge base.
                   </p>
                 </div>
 
@@ -1562,7 +1562,7 @@ export default function OnboardingPage() {
                   ) : (
                     <div className="p-4 rounded-xl border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] space-y-2">
                       <div className="text-xs font-semibold" style={{ color: 'var(--status-warning)' }}>
-                        Almost there — reach 90% to unlock deep optimization ({liveReadiness.overallScore}% / 90%)
+                        Almost there: reach 90% to unlock deep optimization ({liveReadiness.overallScore}% / 90%)
                       </div>
                       <p className="text-xs text-[var(--text-secondary)]">
                         {liveReadiness.missingItems[0] || 'Complete remaining business, audience, or topic details below.'}

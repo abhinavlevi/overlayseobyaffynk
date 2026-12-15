@@ -224,13 +224,13 @@ export async function GET(request: Request) {
         original: firstH1,
         originalScores: { trad: tradScore, aeo: aeoScore, geo: geoScore },
         diagnostics: {
-          original: `H1: "${firstH1.substring(0, 60)}${firstH1.length > 60 ? '...' : ''}". ${h1s.length !== 1 ? `Found ${h1s.length} H1 tags — should have exactly 1 for best SEO.` : 'Single H1 detected (good). However, it lacks strong keyword signals for AI engines.'}`,
+          original: `H1: "${firstH1.substring(0, 60)}${firstH1.length > 60 ? '...' : ''}". ${h1s.length !== 1 ? `Found ${h1s.length} H1 tags: should have exactly 1 for best SEO.` : 'Single H1 detected (good). However, it lacks strong keyword signals for AI engines.'}`,
           optimized: 'Restructured with primary keyword front-loaded, clear value proposition, and entity-rich phrasing for LLM citation weight.'
         },
         variants: {
           technical: `High-throughput ${brandSeed} infrastructure platform for enterprise-grade application orchestration.`,
           professional: `Accelerate your business outcomes with ${brandSeed}'s trusted enterprise solutions.`,
-          conversational: `Everything you need to build and scale faster — powered by ${brandSeed}.`,
+          conversational: `Everything you need to build and scale faster: powered by ${brandSeed}.`,
         },
         variantScores: {
           technical: { trad: bump(tradScore, 10), aeo: bump(aeoScore, 14), geo: bump(geoScore, 18) },
@@ -268,7 +268,7 @@ export async function GET(request: Request) {
         variants: {
           technical: `Engineered with 99.99% uptime SLA, ISO 27001 certified infrastructure, and multi-region failover routing.`,
           professional: `Trusted by 10,000+ organizations globally. Enterprise-grade security with compliance-ready infrastructure.`,
-          conversational: `Join thousands of happy customers who ship faster and stress less. Try it free — no credit card needed.`,
+          conversational: `Join thousands of happy customers who ship faster and stress less. Try it free: no credit card needed.`,
         },
         variantScores: {
           technical: { trad: bump(tradScore, 7), aeo: bump(aeoScore, 9), geo: bump(geoScore, 20) },
@@ -278,12 +278,12 @@ export async function GET(request: Request) {
       },
       {
         id: 4, selector: '#meta-description', name: 'Meta Description',
-        original: metaDesc || `Explore ${domainName} — your platform for building and scaling applications.`,
+        original: metaDesc || `Explore ${domainName}: your platform for building and scaling applications.`,
         originalScores: { trad: metaDesc ? tradScore : Math.max(10, tradScore - 15), aeo: aeoScore, geo: geoScore },
         diagnostics: {
           original: metaDesc
-            ? `Meta description found (${metaDesc.length} chars). ${metaDesc.length < 110 ? 'Too short — losing valuable SERP snippet space.' : metaDesc.length > 160 ? 'Too long — will be truncated in search results.' : 'Length is optimal. Could benefit from a stronger CTA.'}`
-            : `No meta description found on ${domainName}. Google is generating arbitrary snippets — harming CTR.`,
+            ? `Meta description found (${metaDesc.length} chars). ${metaDesc.length < 110 ? 'Too short: losing valuable SERP snippet space.' : metaDesc.length > 160 ? 'Too long: will be truncated in search results.' : 'Length is optimal. Could benefit from a stronger CTA.'}`
+            : `No meta description found on ${domainName}. Google is generating arbitrary snippets: harming CTR.`,
           optimized: 'Rewritten within 140–155 character sweet spot with primary keyword, clear benefit, and action trigger for maximum CTR.'
         },
         variants: {
@@ -308,7 +308,7 @@ export async function GET(request: Request) {
         variants: {
           technical: 'Deploy Your First Instance →',
           professional: 'Request a Free Consultation',
-          conversational: 'Start Building — It\'s Free',
+          conversational: 'Start Building: It\'s Free',
         },
         variantScores: {
           technical: { trad: bump(tradScore, 6), aeo: bump(aeoScore, 9), geo: bump(geoScore, 11) },

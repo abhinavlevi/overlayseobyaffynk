@@ -56,7 +56,7 @@ export default function SettingsPage() {
       setCreatedToken(d.token);
       setMcpTokens((prev) => [d.record, ...prev]);
       setNewTokenName('');
-      notify({ tone: 'success', title: 'MCP token created', description: 'Copy it now — it is only shown once.' });
+      notify({ tone: 'success', title: 'MCP token created', description: 'Copy it now: it is only shown once.' });
     } catch (err) {
       notify({ tone: 'error', title: 'Token creation failed', description: err instanceof Error ? err.message : 'Error' });
     } finally {
@@ -158,7 +158,7 @@ export default function SettingsPage() {
 
       setMcpStatus({
         ok: true,
-        message: `MCP handshake succeeded (${initData.result.serverInfo.name} v${initData.result.serverInfo.version}) — ${tools.length} tools ready.`,
+        message: `MCP handshake succeeded (${initData.result.serverInfo.name} v${initData.result.serverInfo.version}): ${tools.length} tools ready.`,
         tools,
       });
     } catch (err: any) {

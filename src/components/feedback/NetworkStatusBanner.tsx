@@ -31,7 +31,7 @@ export function NetworkStatusBanner() {
 
     const onOffline = () => setStatus('offline');
     const onOnline = () => {
-      // Do not trust navigator.onLine alone — verify the server is actually reachable
+      // Do not trust navigator.onLine alone: verify the server is actually reachable
       verifyServerReachable();
     };
 

@@ -22,7 +22,7 @@ const CAPABILITIES = [
     icon: Code2,
     title: 'Crawlability, status codes & structured data',
     description:
-      'Detect redirect chains, missing alt text, broken links, and JSON-LD schema gaps—explained in plain language with DOM selectors.',
+      'Detect redirect chains, missing alt text, broken links, and JSON-LD schema gaps, explained in plain language with DOM selectors.',
     checks: ['HTTP Status & Redirects', 'JSON-LD Schema Validation', 'Sitemap & Crawl Coverage'],
     href: '/security',
     cta: 'Explore Architecture',

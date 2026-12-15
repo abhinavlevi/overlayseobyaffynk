@@ -7,7 +7,7 @@ import { getBreadcrumbSchema, getFaqSchema } from '@/lib/seo/schema';
 import { GuideLayout } from '@/components/layout/GuideLayout';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'SEO, AEO & GEO Optimization Guides — OverlaySEO by affynk',
+  title: 'SEO, AEO & GEO Optimization Guides | OverlaySEO by affynk',
   description:
     'Practical guides on Technical SEO, Answer Engine Optimization (AEO), Generative Engine Optimization (GEO), Open Graph metadata, and JSON-LD structured data.',
   path: '/guides',
@@ -29,7 +29,7 @@ const GUIDES = [
   },
   {
     id: 'aeo',
-    category: 'AEO — Answer Engine Optimization',
+    category: 'AEO: Answer Engine Optimization',
     title: 'Structuring pages for ChatGPT Search, Perplexity & featured answers',
     summary:
       'Answer engines extract concise, direct statements rather than marketing slogans. Clear question-led headings and explicit entity names make your content easy to quote.',
@@ -42,7 +42,7 @@ const GUIDES = [
   },
   {
     id: 'geo',
-    category: 'GEO — Generative Engine Optimization',
+    category: 'GEO: Generative Engine Optimization',
     title: 'Making your brand verifiable for Google AI Overviews & Gemini',
     summary:
       'Generative engines cross-check claims against structured entities and consistent facts across your site. Consistency between visible copy and JSON-LD is critical.',
@@ -58,7 +58,7 @@ const GUIDES = [
     category: 'Social & Open Graph',
     title: 'Ensuring every shared link renders a clean 1200×630 preview',
     summary:
-      'Open Graph and Twitter/X cards control how your pages appear in Slack, LinkedIn, X, and messaging apps—directly affecting click-through rates.',
+      'Open Graph and Twitter/X cards control how your pages appear in Slack, LinkedIn, X, and messaging apps, directly affecting click-through rates.',
     checklist: [
       'Include og:title, og:description, og:url, og:type, and absolute HTTPS og:image URLs.',
       'Use 1200×630 PNG/WebP images with high-contrast typography and safe margins.',
@@ -102,7 +102,7 @@ export default function GuidesPage() {
             Practical guides for Search &amp; AI Discovery
           </h1>
           <p className="text-base text-[var(--text-secondary)] leading-relaxed">
-            Clear, jargon-free documentation on Technical SEO, AEO, GEO, and Open Graph—written for founders, marketers, and engineers.
+            Clear, jargon-free documentation on Technical SEO, AEO, GEO, and Open Graph, written for founders, marketers, and engineers.
           </p>
         </div>
 

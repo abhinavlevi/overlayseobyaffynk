@@ -4,7 +4,7 @@ import { buildPageMetadata } from '@/lib/seo/siteConfig';
 import { LegalPageLayout } from '@/components/layout/LegalPageLayout';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Terms of Service — OverlaySEO by affynk',
+  title: 'Terms of Service | OverlaySEO by affynk',
   description: 'Terms of Service governing acceptable use, modeled SEO estimates, and intellectual property for OverlaySEO by affynk.',
   path: '/terms',
 });

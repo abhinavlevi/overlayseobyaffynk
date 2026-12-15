@@ -4,7 +4,7 @@ import { buildPageMetadata } from '@/lib/seo/siteConfig';
 import { LegalPageLayout } from '@/components/layout/LegalPageLayout';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Privacy Policy — OverlaySEO by affynk',
+  title: 'Privacy Policy | OverlaySEO by affynk',
   description: 'How OverlaySEO by affynk handles inspected URLs, local browser storage, and user privacy.',
   path: '/privacy',
 });

@@ -307,7 +307,7 @@ export default function DashboardPage() {
                 <div className="flex items-baseline justify-between">
                   <span className="text-xs text-[var(--text-secondary)] font-medium">{track.label}</span>
                   <span className="text-2xl font-bold tabular-nums">
-                    {typeof track.score === 'number' ? track.score : '—'}
+                    {typeof track.score === 'number' ? track.score : '-'}
                   </span>
                 </div>
                 <div className="space-y-1.5">
