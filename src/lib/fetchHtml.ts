@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
 import http from 'node:http';
+import http2 from 'node:http2';
 import https from 'node:https';
 import { promisify } from 'node:util';
 import { validatePublicUrl } from '@/lib/security/urlGuard';
@@ -17,6 +18,80 @@ const DEFAULT_UA =
 
 const MAX_HTML_BYTES = 5 * 1024 * 1024; // 5 MB safety cap
 const MAX_REDIRECTS = 3;
+
+function fetchViaHttp2(targetUrl: string): Promise<{ status: number; location?: string; html: string }> {
+  return new Promise((resolve, reject) => {
+    const parsed = new URL(targetUrl);
+    if (parsed.protocol !== 'https:') {
+      reject(new Error('HTTP/2 fallback applies only to HTTPS URLs'));
+      return;
+    }
+
+    const client = http2.connect(parsed.origin, { rejectUnauthorized: false });
+    let settled = false;
+    const finishErr = (err: Error) => {
+      if (settled) return;
+      settled = true;
+      try { client.close(); } catch {}
+      reject(err);
+    };
+
+    const timer = setTimeout(() => {
+      finishErr(new Error('HTTP/2 request timed out.'));
+    }, 10000);
+
+    client.on('error', (err) => {
+      clearTimeout(timer);
+      finishErr(err);
+    });
+
+    const req = client.request({
+      ':method': 'GET',
+      ':path': `${parsed.pathname || '/'}${parsed.search || ''}`,
+      'user-agent': DEFAULT_UA,
+      accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      'accept-language': 'en-US,en;q=0.9',
+    });
+
+    req.on('response', (headers) => {
+      const status = Number(headers[':status'] || 200);
+      const rawLoc = headers.location;
+      const location = Array.isArray(rawLoc) ? rawLoc[0] : rawLoc;
+      if (status >= 300 && status < 400 && location) {
+        clearTimeout(timer);
+        settled = true;
+        try { req.close(); client.close(); } catch {}
+        resolve({ status, location, html: '' });
+        return;
+      }
+
+      const chunks: Buffer[] = [];
+      let total = 0;
+      req.on('data', (chunk: Buffer) => {
+        total += chunk.length;
+        if (total > MAX_HTML_BYTES) {
+          clearTimeout(timer);
+          finishErr(new Error('Target page exceeds 5 MB maximum crawl limit.'));
+          return;
+        }
+        chunks.push(chunk);
+      });
+      req.on('end', () => {
+        clearTimeout(timer);
+        if (settled) return;
+        settled = true;
+        try { client.close(); } catch {}
+        resolve({ status, html: Buffer.concat(chunks).toString('utf8') });
+      });
+    });
+
+    req.on('error', (err) => {
+      clearTimeout(timer);
+      finishErr(err);
+    });
+    req.end();
+  });
+}
 
 function fetchViaNodeHttp(targetUrl: string): Promise<{ status: number; location?: string; html: string }> {
   return new Promise((resolve, reject) => {
@@ -127,7 +202,25 @@ export async function fetchHtml(targetUrl: string): Promise<FetchHtmlResult> {
         throw err;
       }
 
-      // Fallback 1: pure Node http/https (works on Vercel Serverless where curl is absent and handles incomplete TLS chains)
+      // Fallback 1: Node HTTP/2 (for servers that require ALPN h2 or reject HTTP/1.1)
+      if (currentUrl.startsWith('https://')) {
+        try {
+          const h2Res = await fetchViaHttp2(currentUrl);
+          if (h2Res.status >= 300 && h2Res.status < 400 && h2Res.location) {
+            if (hop === MAX_REDIRECTS) {
+              return { html: '', status: h2Res.status, finalUrl: currentUrl };
+            }
+            const nextUrl = new URL(h2Res.location, currentUrl).toString();
+            currentUrl = (await validatePublicUrl(nextUrl)).toString();
+            continue;
+          }
+          return { html: h2Res.html, status: h2Res.status, finalUrl: currentUrl };
+        } catch {
+          // Fall through to HTTP/1.1 fallback
+        }
+      }
+
+      // Fallback 2: Node HTTP/1.1
       try {
         const nodeRes = await fetchViaNodeHttp(currentUrl);
         if (nodeRes.status >= 300 && nodeRes.status < 400 && nodeRes.location) {
@@ -143,7 +236,7 @@ export async function fetchHtml(targetUrl: string): Promise<FetchHtmlResult> {
         // Fall through to curl fallback
       }
 
-      // Fallback 2: system curl (without -L to prevent unvalidated redirects)
+      // Fallback 3: system curl (without -L to prevent unvalidated redirects)
       try {
         const marker = '__AFFYNK_STATUS__:';
         const { stdout } = await execFileAsync(

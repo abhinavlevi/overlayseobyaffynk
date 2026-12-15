@@ -135,16 +135,36 @@ export async function POST(req: Request) {
     }
 
     const domain = parsedDomain.rootDomain;
-    const { html, status } = await fetchHtml(parsedDomain.origin);
+    let html = "";
+    let status = 0;
+    try {
+      const res = await fetchHtml(parsedDomain.origin);
+      html = res.html;
+      status = res.status;
+    } catch {
+      // Allow domain connection to proceed if the domain is valid/public but blocks datacenter crawlers
+    }
 
     if (status >= 400 || !html || html.trim().length < 40) {
-      return NextResponse.json(
-        {
-          ok: false,
-          error: `Could not connect to ${domain} (HTTP ${status || "unreachable"}). Verify the URL or try again.`,
+      const cleanBrand =
+        domain.split(".")[0]?.replace(/^./, (c) => c.toUpperCase()) || domain;
+      return NextResponse.json({
+        ok: true,
+        reachable: false,
+        warning: `Connected ${domain}. Live preview could not be fetched (HTTP ${status || "firewall/TLS"}), so you can verify ownership via DNS TXT.`,
+        website: {
+          normalizedUrl: parsedDomain.origin,
+          domain: parsedDomain.hostname,
+          rootDomain: parsedDomain.rootDomain,
+          brandName: cleanBrand.slice(0, 60),
+          siteTitle: cleanBrand,
+          metaDescription: "",
+          faviconUrl: `${parsedDomain.origin}/favicon.ico`,
+          detectedPlatform: "",
+          h1: "",
         },
-        { status: 422 }
-      );
+        inferred: {},
+      });
     }
 
     const $ = cheerio.load(html);
