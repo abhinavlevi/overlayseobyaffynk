@@ -1,23 +1,9 @@
 @import "tailwindcss";
 
 :root,
-[data-theme="dark"] {
+[data-theme="light"] {
   --font-sans: 'Inter', 'SF Pro Display', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace;
-  --bg-page: #08090a;
-  --bg-elevated: #0e0f11;
-  --bg-subtle: #141518;
-  --border-hairline: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --text-primary: #f7f8f8;
-  --text-secondary: #8a8f98;
-  --text-muted: #5e646e;
-  --btn-primary-bg: #f7f8f8;
-  --btn-primary-text: #08090a;
-  --btn-secondary-bg: #16171a;
-}
-
-[data-theme="light"] {
   --bg-page: #ffffff;
   --bg-elevated: #f8f9fb;
   --bg-subtle: #f1f3f5;
@@ -29,6 +15,20 @@
   --btn-primary-bg: #09090b;
   --btn-primary-text: #ffffff;
   --btn-secondary-bg: #f4f4f5;
+}
+
+[data-theme="dark"] {
+  --bg-page: #08090a;
+  --bg-elevated: #0e0f11;
+  --bg-subtle: #141518;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-primary: #f7f8f8;
+  --text-secondary: #8a8f98;
+  --text-muted: #5e646e;
+  --btn-primary-bg: #f7f8f8;
+  --btn-primary-text: #08090a;
+  --btn-secondary-bg: #16171a;
 }
 
 * {
@@ -73,6 +73,17 @@ dialog::backdrop {
 }
 .animate-scanline {
   animation: scanline 1.6s linear infinite;
+}
+
+/* Linear-style signal pulse along bus line */
+@keyframes bus-pulse {
+  0% { transform: translateX(-100%); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateX(400%); opacity: 0; }
+}
+.animate-bus-pulse {
+  animation: bus-pulse 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 /* Selection */

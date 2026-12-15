@@ -45,8 +45,19 @@ export async function GET(request: Request) {
     const { html, status } = await fetchHtml(validUrl);
     const loadTime = Date.now() - fetchStart;
 
-    if (status >= 400) throw new Error(`HTTP ${status}`);
-    if (!html || html.trim().length < 50) throw new Error('Empty HTML response');
+    if (status >= 400) {
+      return NextResponse.json(
+        {
+          success: false,
+          upstreamStatus: status,
+          error: `Target site (${domainName}) returned HTTP ${status}`,
+          stats: { ...emptyStats, loadTime },
+          nodes: [],
+        },
+        { status: 200 }
+      );
+    }
+    if (!html || html.trim().length < 50) throw new Error('Target site returned an empty HTML response');
 
     const pageSize = new TextEncoder().encode(html).length;
     const $ = cheerio.load(html);

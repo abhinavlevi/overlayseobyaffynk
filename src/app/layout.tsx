@@ -3,8 +3,8 @@ import './globals.css';
 import { ThemeProvider } from '@/components/ThemeProvider';
 
 export const metadata: Metadata = {
-  title: 'Affynk — Autonomous Visual SEO, AEO & GEO Optimization',
-  description: 'Live visual SEO, Answer Engine Optimization (AEO), and Generative Engine Optimization (GEO) platform for modern growth teams.',
+  title: 'OverlaySEO by affynk — Visual SEO, AEO & GEO Optimization',
+  description: 'OverlaySEO by affynk: live visual SEO, Answer Engine Optimization (AEO), and Generative Engine Optimization (GEO) platform for modern growth teams.',
 };
 
 export default function RootLayout({
@@ -13,7 +13,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark" data-theme="dark">
+    <html lang="en" data-theme="light">
       <body className="antialiased font-sans">
         <ThemeProvider>{children}</ThemeProvider>
       </body>

@@ -159,8 +159,8 @@ export default function ToolPage() {
       addLog('[PARSER] Extracting DOM & metadata…');
       await sleep(300);
 
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error || `HTTP ${res.status}`);
 
       setScanStep(3);
       addLog('[SCORER] Evaluating Traditional, AEO & GEO signals…');

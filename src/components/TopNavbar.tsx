@@ -34,10 +34,14 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ isScanning, onOpenModal, d
           <div className="w-6 h-6 rounded-md bg-[#08090a] flex items-center justify-center shrink-0">
             <AffynkLogo size={16} />
           </div>
-          <span className="font-semibold text-xs sm:text-sm text-[var(--text-primary)] tracking-tight truncate">
-            OverlaySEO
-          </span>
-          <span className="text-[11px] text-[var(--text-muted)] hidden md:inline font-mono">by affynk</span>
+          <div className="flex items-baseline gap-1.5 min-w-0">
+            <span className="font-semibold text-xs sm:text-sm text-[var(--text-primary)] tracking-tight truncate">
+              OverlaySEO
+            </span>
+            <span className="text-[11px] text-[var(--text-secondary)] hidden sm:inline font-normal shrink-0">
+              by affynk
+            </span>
+          </div>
         </div>
 
         {(domain || isScanning) && (

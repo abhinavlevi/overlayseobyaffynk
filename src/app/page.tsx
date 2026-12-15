@@ -1,23 +1,68 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  ArrowRight, Check, ChevronRight, Globe, Lock, Menu, Minus, Plus,
-  Search, Sparkles, X, Monitor, MessageSquare, Activity, FileText,
-  Gauge, GitBranch, Layers, Code2, Eye
+  ArrowRight, Check, ChevronRight, Globe, Menu, Minus, Plus,
+  Search, Sparkles, X, Monitor, Smartphone, Tablet, MessageSquare,
+  Activity, FileText, Gauge, GitBranch, Layers, Code2, Eye, Terminal,
+  Download, Undo2, Bot
 } from 'lucide-react';
 import { AffynkLogo } from '@/components/AffynkLogo';
 import { ThemeToggle } from '@/components/ThemeToggle';
+
+// ─── Scroll Reveal Helper (Linear-style smooth entrance) ──────────────────────
+function Reveal({
+  children,
+  delay = 0,
+  className = '',
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setVisible(true);
+          obs.disconnect();
+        }
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className={className}
+      style={{
+        opacity: visible ? 1 : 0,
+        transform: visible ? 'translateY(0)' : 'translateY(16px)',
+        transition: `opacity 700ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms, transform 700ms cubic-bezier(0.16, 1, 0.3, 1) ${delay}ms`,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 const NAV_ITEMS = [
   { label: 'Product', href: '#product' },
   { label: 'Foundation', href: '#foundation' },
-  { label: 'Engines', href: '#engines' },
+  { label: 'Studio', href: '#studio' },
+  { label: 'Dashboard', href: '#dashboard' },
   { label: 'Pricing', href: '#pricing' },
-  { label: 'Contact', href: '#demo' },
 ];
 
 const DEMO_NODES = [
@@ -69,25 +114,25 @@ const FOUNDATION_STEPS = [
   {
     id: 'crawl',
     label: 'Crawl',
-    icon: <Eye className="w-3.5 h-3.5 text-[#8a8f98]" />,
+    icon: <Eye className="w-3.5 h-3.5 text-emerald-400" />,
     detail: 'Headless DOM rendering across desktop & mobile viewports.',
   },
   {
     id: 'score',
     label: 'Score',
-    icon: <Gauge className="w-3.5 h-3.5 text-[#8a8f98]" />,
+    icon: <Gauge className="w-3.5 h-3.5 text-emerald-400" />,
     detail: 'Node-level grading across Google SERP, AEO & GEO.',
   },
   {
     id: 'rewrite',
     label: 'Rewrite',
-    icon: <Sparkles className="w-3.5 h-3.5 text-[#8a8f98]" />,
+    icon: <Sparkles className="w-3.5 h-3.5 text-emerald-400" />,
     detail: 'Entity-dense copy variants calibrated to brand tone.',
   },
   {
     id: 'deploy',
     label: 'Deploy',
-    icon: <GitBranch className="w-3.5 h-3.5 text-[#8a8f98]" />,
+    icon: <GitBranch className="w-3.5 h-3.5 text-emerald-400" />,
     detail: 'Live DOM patches & exportable diffs with 1-click rollback.',
   },
 ];
@@ -135,8 +180,8 @@ const PRICING_TIERS = [
     featured: false,
     features: [
       'Unlimited domains & locales',
-      'SOC 2 Type II & custom SSO/SAML',
-      'Dedicated AEO/GEO strategist',
+      'Custom SSO/SAML & workspace roles',
+      'Dedicated AEO/GEO onboarding',
       'Custom LLM citation benchmarking',
       '99.99% uptime SLA & API access',
     ],
@@ -145,12 +190,12 @@ const PRICING_TIERS = [
 
 const FAQS = [
   {
-    q: 'How is Affynk different from Ahrefs or Semrush?',
-    a: 'Legacy suites focus on backlink graphs and keyword spreadsheets for blue-link SERPs. Affynk inspects your live rendered DOM element-by-element and optimizes copy for both Google Search and AI answer engines like ChatGPT Search, Perplexity, and Google SGE.',
+    q: 'How is OverlaySEO by affynk different from Ahrefs or Semrush?',
+    a: 'Legacy suites focus on backlink graphs and keyword spreadsheets for blue-link SERPs. OverlaySEO inspects your live rendered DOM element-by-element and optimizes copy for both Google Search and AI answer engines like ChatGPT Search, Perplexity, and Google SGE.',
   },
   {
     q: 'Do we need engineering sprints to ship rewrites?',
-    a: 'No. You can preview edits visually in OverlaySEO, export clean JSON/Markdown payloads for your CMS, or deploy approved DOM patches directly with full version history and one-click rollback.',
+    a: 'No. You can preview edits visually in OverlaySEO Studio, export clean JSON/Markdown payloads for your CMS, or deploy approved DOM patches directly with full version history and one-click rollback.',
   },
   {
     q: 'Can I test any live website right now?',
@@ -158,7 +203,7 @@ const FAQS = [
   },
   {
     q: 'How is our site data handled?',
-    a: 'All scans run in isolated sandboxes. We never use proprietary customer copy to train external foundation models, and enterprise workspaces support SOC 2 Type II controls and SSO.',
+    a: 'All scans run in isolated server-side sandboxes. We never use your site copy to train external foundation models, and exports stay local to your browser session.',
   },
 ];
 
@@ -173,16 +218,19 @@ function ProductShowcase() {
 
   return (
     <div className="relative rounded-xl border border-white/[0.08] bg-[#0e0f11] overflow-hidden shadow-[0_30px_100px_-20px_rgba(0,0,0,0.9)]">
-      <div className="grid lg:grid-cols-12 min-h-[440px]">
-        {/* Left Workspace Rail (Linear-style) */}
-        <div className="hidden lg:flex lg:col-span-3 border-r border-white/[0.07] bg-[#0b0c0e] p-3 flex-col justify-between">
+      <div className="grid lg:grid-cols-12 min-h-[460px]">
+        {/* Left Workspace Rail */}
+        <div className="hidden lg:flex lg:col-span-3 border-r border-white/[0.07] bg-[#0b0c0e] p-3.5 flex-col justify-between">
           <div className="space-y-4">
             <div className="flex items-center justify-between px-2 py-1">
-              <div className="flex items-center gap-2">
-                <AffynkLogo size={16} />
-                <span className="text-xs font-medium text-[#f7f8f8]">Affynk</span>
+              <div className="flex items-center gap-2 min-w-0">
+                <AffynkLogo size={16} className="shrink-0" />
+                <div className="flex items-baseline gap-1 truncate">
+                  <span className="text-xs font-medium text-[#f7f8f8]">OverlaySEO</span>
+                  <span className="text-[10px] text-[#5e646e]">by affynk</span>
+                </div>
               </div>
-              <span className="text-[10px] font-mono text-[#5e646e]">v2.4</span>
+              <span className="text-[10px] font-mono text-[#5e646e]">v2.0</span>
             </div>
 
             <div className="space-y-0.5 text-xs">
@@ -235,10 +283,9 @@ function ProductShowcase() {
 
         {/* Main Workspace Canvas */}
         <div className="lg:col-span-9 flex flex-col bg-[#0e0f11]">
-          {/* Top Breadcrumb + Chrome */}
           <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-white/[0.07]">
             <div className="flex items-center gap-2 text-xs text-[#8a8f98] min-w-0">
-              <span className="text-[#5e646e]">Product</span>
+              <span className="text-[#5e646e]">Studio</span>
               <ChevronRight className="w-3 h-3 text-[#5e646e] shrink-0" />
               <span className="text-[#f7f8f8] font-medium truncate">acme-cloud.io</span>
               <span className="hidden sm:inline-block font-mono text-[10px] text-[#5e646e] ml-1">
@@ -260,7 +307,6 @@ function ProductShowcase() {
             </div>
           </div>
 
-          {/* Sub-tabs */}
           <div className="flex items-center gap-1 px-4 py-2 border-b border-white/[0.06] text-xs">
             {([
               { id: 'overview', label: 'Overview' },
@@ -282,7 +328,6 @@ function ProductShowcase() {
             ))}
           </div>
 
-          {/* Content Area */}
           <div className="p-5 sm:p-7 flex-1 flex flex-col justify-between gap-6">
             {activeTab === 'overview' && (
               <div className="space-y-5">
@@ -307,7 +352,6 @@ function ProductShowcase() {
                   </div>
                 </div>
 
-                {/* Node Selector Pills on Mobile/Tablet */}
                 <div className="flex lg:hidden flex-wrap gap-1.5">
                   {DEMO_NODES.map((item, idx) => (
                     <button
@@ -325,7 +369,6 @@ function ProductShowcase() {
                   ))}
                 </div>
 
-                {/* Live Copy Block */}
                 <div className="p-4 rounded-lg border border-white/[0.08] bg-[#08090a] space-y-2">
                   <div className="flex items-center justify-between text-[11px]">
                     <span className="text-[#8a8f98]">{isApplied ? 'Live Patched Copy' : 'Original DOM Copy'}</span>
@@ -363,7 +406,6 @@ function ProductShowcase() {
               </div>
             )}
 
-            {/* Floating Agent Patch Composer Card (Linear-style bottom-right panel) */}
             <div className="rounded-lg border border-white/[0.1] bg-[#131417] p-4 space-y-3">
               <div className="flex items-center justify-between text-[11px]">
                 <div className="flex items-center gap-2 text-[#8a8f98]">
@@ -388,6 +430,301 @@ function ProductShowcase() {
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Interactive Studio Deep-Dive (Always Dark) ───────────────────────────────
+function StudioDeepDive() {
+  const [studioMode, setStudioMode] = useState<'surf' | 'audit'>('audit');
+  const [device, setDevice] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
+
+  return (
+    <div className="grid lg:grid-cols-12 gap-10 items-center">
+      <div className="lg:col-span-5 space-y-6">
+        <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-emerald-400">
+          01 · OverlaySEO Studio
+        </div>
+        <h2 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em] text-[#f7f8f8] leading-[1.12]">
+          Surf any live site like a real device. Switch to Audit in one click.
+        </h2>
+        <p className="text-sm sm:text-base text-[#8a8f98] leading-relaxed">
+          Navigate multi-page sites, jump between sections, and test Desktop, Tablet, and Mobile layouts in <strong className="text-[#f7f8f8] font-medium">Surf Mode</strong>—then flip to <strong className="text-[#f7f8f8] font-medium">Audit Mode</strong> to highlight and rewrite any DOM element live.
+        </p>
+
+        <div className="space-y-3 pt-1">
+          {[
+            'Proxied live iframe browsing with Back / Forward history',
+            'Automatic #section quick-jump pills extracted from page landmarks',
+            'Instant live DOM text patching when applying or reverting rewrites',
+          ].map((item) => (
+            <div key={item} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#8a8f98]">
+              <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+              <span>{item}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="pt-2">
+          <Link
+            href="/tool"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#f7f8f8] hover:bg-white text-[#08090a] text-xs font-semibold transition-colors"
+          >
+            Launch Studio <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+      </div>
+
+      {/* Interactive Mini-Studio Preview */}
+      <div className="lg:col-span-7">
+        <div className="rounded-xl border border-white/[0.09] bg-[#0e0f11] overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-white/[0.07] bg-[#0b0c0e]">
+            <div className="flex items-center gap-1.5 bg-[#141518] border border-white/[0.08] rounded-lg p-0.5">
+              {([
+                { id: 'desktop', icon: <Monitor className="w-3.5 h-3.5" /> },
+                { id: 'tablet', icon: <Tablet className="w-3.5 h-3.5" /> },
+                { id: 'mobile', icon: <Smartphone className="w-3.5 h-3.5" /> },
+              ] as const).map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  onClick={() => setDevice(d.id)}
+                  className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                    device === d.id ? 'bg-white/[0.12] text-[#f7f8f8]' : 'text-[#5e646e] hover:text-[#8a8f98]'
+                  }`}
+                >
+                  {d.icon}
+                </button>
+              ))}
+            </div>
+
+            <div className="text-[11px] font-mono text-[#8a8f98] px-3 py-1 rounded bg-[#08090a] border border-white/[0.06]">
+              https://stripe.com/payments
+            </div>
+
+            <div className="flex items-center bg-[#141518] border border-white/[0.08] rounded-lg p-0.5">
+              <button
+                type="button"
+                onClick={() => setStudioMode('surf')}
+                className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
+                  studioMode === 'surf' ? 'bg-[#f7f8f8] text-[#08090a]' : 'text-[#8a8f98]'
+                }`}
+              >
+                Surf
+              </button>
+              <button
+                type="button"
+                onClick={() => setStudioMode('audit')}
+                className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
+                  studioMode === 'audit' ? 'bg-[#f7f8f8] text-[#08090a]' : 'text-[#8a8f98]'
+                }`}
+              >
+                Audit
+              </button>
+            </div>
+          </div>
+
+          <div className="p-6 bg-[#131417] flex justify-center min-h-[290px]">
+            <div
+              className={`bg-white text-zinc-900 rounded-lg p-5 transition-all duration-300 border border-white/10 ${
+                device === 'desktop' ? 'w-full' : device === 'tablet' ? 'w-[75%]' : 'w-[300px]'
+              }`}
+            >
+              <div className="flex items-center justify-between text-[11px] text-zinc-400 pb-3 border-b border-zinc-100">
+                <span className="font-semibold text-zinc-900">Stripe</span>
+                <div className="flex gap-3">
+                  <span>Products</span>
+                  <span>Pricing</span>
+                </div>
+              </div>
+              <div className="py-5 space-y-3">
+                <div
+                  className={`p-3 rounded-lg transition-all ${
+                    studioMode === 'audit'
+                      ? 'border-2 border-emerald-500 bg-emerald-50/60'
+                      : 'border border-transparent'
+                  }`}
+                >
+                  {studioMode === 'audit' && (
+                    <div className="text-[10px] font-mono text-emerald-700 font-semibold mb-1">
+                      h1.hero-title · 94/100
+                    </div>
+                  )}
+                  <div className="text-base sm:text-lg font-bold tracking-tight text-zinc-900 leading-snug">
+                    Financial infrastructure to grow your revenue.
+                  </div>
+                </div>
+                <p className="text-xs text-zinc-500 px-3">
+                  {studioMode === 'surf'
+                    ? 'Surf Mode active — click any link, button, or section anchor just like a real browser.'
+                    : 'Audit Mode active — hover any element to inspect selector, diagnostics, and AI rewrite variants.'}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Interactive Dashboard Telemetry Preview (Adaptive Light/Dark) ────────────
+function DashboardDeepDive() {
+  const [tab, setTab] = useState<'overview' | 'bot' | 'serp'>('overview');
+
+  return (
+    <div className="grid lg:grid-cols-12 gap-10 items-center">
+      <div className="lg:col-span-7 order-2 lg:order-1">
+        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] overflow-hidden transition-colors duration-300">
+          <div className="flex items-center justify-between px-4 py-2.5 border-b border-[var(--border-hairline)]">
+            <div className="flex gap-1">
+              {([
+                { id: 'overview', label: 'Overview' },
+                { id: 'bot', label: 'Bot View' },
+                { id: 'serp', label: 'SERP & AI Emulator' },
+              ] as const).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTab(t.id)}
+                  className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                    tab === t.id
+                      ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            <span className="text-[10px] font-mono text-[var(--text-muted)]">Live Telemetry</span>
+          </div>
+
+          <div className="p-6 min-h-[280px]">
+            {tab === 'overview' && (
+              <div className="space-y-5 tabular-nums">
+                <div className="grid grid-cols-3 gap-3">
+                  {[
+                    { label: 'Traditional SEO', score: 88, delta: '+26' },
+                    { label: 'AEO · Answers', score: 84, delta: '+43' },
+                    { label: 'GEO · Overviews', score: 91, delta: '+63' },
+                  ].map((item) => (
+                    <div key={item.label} className="p-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)]">
+                      <div className="text-[11px] text-[var(--text-secondary)]">{item.label}</div>
+                      <div className="flex items-baseline gap-2 mt-1">
+                        <span className="text-2xl font-semibold text-[var(--text-primary)]">{item.score}</span>
+                        <span className="text-[11px] font-mono text-emerald-500">{item.delta}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {[
+                    { k: 'Word Count', v: '1,240' },
+                    { k: 'Internal Links', v: '29' },
+                    { k: 'Missing Alt', v: '0' },
+                    { k: 'JSON-LD', v: '3 schemas' },
+                  ].map((m) => (
+                    <div key={m.k} className="p-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)]">
+                      <div className="text-[10px] text-[var(--text-muted)] uppercase tracking-wider">{m.k}</div>
+                      <div className="text-sm font-semibold text-[var(--text-primary)] mt-0.5">{m.v}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {tab === 'bot' && (
+              <div className="p-4 rounded-lg border border-[var(--border-hairline)] bg-[#08090a] text-[#8a8f98] font-mono text-xs space-y-2">
+                <div><span className="text-emerald-400">TITLE   </span>OverlaySEO by affynk — Visual SEO, AEO &amp; GEO</div>
+                <div><span className="text-emerald-400">CANON   </span>https://affynk.com/</div>
+                <div><span className="text-emerald-400">ROBOTS  </span>index, follow</div>
+                <div><span className="text-emerald-400">H1      </span>1 unique H1 detected ✓</div>
+                <div><span className="text-emerald-400">SCHEMA  </span>Organization, SoftwareApplication, FAQPage</div>
+                <div><span className="text-emerald-400">AEO_FIT </span>Entity-grounded · Ready for ChatGPT &amp; Perplexity</div>
+              </div>
+            )}
+
+            {tab === 'serp' && (
+              <div className="space-y-3">
+                <div className="p-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] space-y-1">
+                  <div className="text-[11px] text-[var(--text-muted)]">Google SERP Preview</div>
+                  <div className="text-sm font-medium text-blue-500">OverlaySEO by affynk — Visual SEO, AEO &amp; GEO Studio</div>
+                  <div className="text-xs text-[var(--text-secondary)]">
+                    Inspect any live website, score Traditional, AEO, and GEO signals, and deploy verified rewrites in one click.
+                  </div>
+                </div>
+                <div className="p-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] space-y-1">
+                  <div className="text-[11px] text-emerald-500 font-medium">Perplexity / ChatGPT Citation</div>
+                  <div className="text-xs text-[var(--text-secondary)]">
+                    &ldquo;OverlaySEO by affynk provides live visual DOM inspection and multi-engine AEO/GEO scoring.&rdquo; <span className="font-mono text-[10px] text-emerald-500">[1] affynk.com</span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="lg:col-span-5 order-1 lg:order-2 space-y-5">
+        <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-emerald-500">
+          02 · Inspector Dashboard
+        </div>
+        <h2 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em] text-[var(--text-primary)] leading-[1.12]">
+          Every SEO, AEO, and bot signal in one inspector.
+        </h2>
+        <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
+          Stop switching between five disconnected tabs and spreadsheets. View page-level health, heading structure, JSON-LD schema, raw crawler output, and live Google/ChatGPT/Perplexity SERP previews side-by-side.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// ─── Operations & Export Toolkit (Always Dark) ────────────────────────────────
+function ToolkitDeepDive() {
+  return (
+    <div className="grid lg:grid-cols-12 gap-10 items-center">
+      <div className="lg:col-span-5 space-y-5">
+        <div className="font-mono text-[11px] uppercase tracking-[0.12em] text-emerald-400">
+          03 · Operations &amp; Export Tools
+        </div>
+        <h2 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em] text-[#f7f8f8] leading-[1.12]">
+          Full audit trail, multi-step undo, and clean exports.
+        </h2>
+        <p className="text-sm sm:text-base text-[#8a8f98] leading-relaxed">
+          Every crawl, score calculation, and rewrite is logged to the live Agent Terminal. Revert any node with <kbd className="px-1.5 py-0.5 rounded bg-white/10 text-[#f7f8f8] font-mono text-xs">U</kbd> or export executive Markdown &amp; JSON payloads for your team.
+        </p>
+
+        <div className="flex flex-wrap gap-3 pt-1">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-white/[0.08] bg-[#0e0f11] text-xs text-[#f7f8f8]">
+            <Download className="w-3.5 h-3.5 text-emerald-400" /> Markdown &amp; JSON Export
+          </div>
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-white/[0.08] bg-[#0e0f11] text-xs text-[#f7f8f8]">
+            <Undo2 className="w-3.5 h-3.5 text-emerald-400" /> Multi-step Snapshot Undo
+          </div>
+        </div>
+      </div>
+
+      <div className="lg:col-span-7">
+        <div className="rounded-xl border border-white/[0.09] bg-[#0b0c0e] overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-2.5 border-b border-white/[0.07] bg-[#0e0f11]">
+            <div className="flex items-center gap-2 text-xs font-mono text-[#8a8f98]">
+              <Terminal className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Agent Log</span>
+            </div>
+            <span className="text-[10px] font-mono text-[#5e646e]">overlayseo-payload.json</span>
+          </div>
+          <div className="p-5 font-mono text-[11px] space-y-2 text-[#8a8f98]">
+            <div><span className="text-cyan-400">[CRAWLER]</span> Connecting → https://stripe.com</div>
+            <div><span className="text-blue-400">[PARSER]</span> Extracted 1 H1, 6 H2s, 42 links, 3 JSON-LD schemas</div>
+            <div><span className="text-violet-400">[SCORER]</span> Trad: 78 · AEO: 64 · GEO: 59</div>
+            <div><span className="text-emerald-400">[OPTIMIZE]</span> Patched #hero-h1 → technical tone (+24 pts)</div>
+            <div><span className="text-emerald-300">[EXPORT]</span> Generated overlayseo-report.md &amp; JSON schema</div>
           </div>
         </div>
       </div>
@@ -450,7 +787,7 @@ function RoiCalculator() {
           <div className="text-base font-semibold text-[var(--text-primary)] mt-1">{fmt(withTrad)}</div>
         </div>
         <div className="p-3.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10">
-          <div className="text-[11px] text-emerald-500 font-medium">With Affynk</div>
+          <div className="text-[11px] text-emerald-500 font-medium">With OverlaySEO</div>
           <div className="text-base font-semibold text-emerald-500 mt-1">{fmt(withAffynk)}</div>
         </div>
       </div>
@@ -501,9 +838,9 @@ export default function LandingPage() {
     <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)] font-sans antialiased transition-colors duration-300">
       {/* ── Top Announcement Strip ──────────────────────────────────────────── */}
       <div className="bg-[#f7f8f8] text-[#08090a] border-b border-black/10">
-        <div className="max-w-6xl mx-auto px-5 h-9 flex items-center justify-between text-xs">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 h-9 flex items-center justify-between text-xs">
           <div className="flex items-center gap-2 truncate">
-            <span className="font-semibold">Introducing OverlaySEO 2.0</span>
+            <span className="font-semibold">Introducing OverlaySEO 2.0 by affynk</span>
             <span className="text-[#5e646e] hidden sm:inline">Live Surf Mode, AEO/GEO scoring, and real-time DOM patching.</span>
           </div>
           <Link href="/tool" className="font-medium hover:underline shrink-0 flex items-center gap-1">
@@ -512,13 +849,16 @@ export default function LandingPage() {
         </div>
       </div>
 
-      {/* ── Navigation (Always Dark to frame Hero seamlessly) ───────────────── */}
+      {/* ── Navigation (Always Dark) ────────────────────────────────────────── */}
       <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#08090a]/92 backdrop-blur-md text-[#f7f8f8]">
-        <div className="max-w-6xl mx-auto px-5 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-8">
-            <Link href="/" className="flex items-center gap-2.5">
-              <AffynkLogo size={20} />
-              <span className="font-semibold text-sm tracking-tight text-[#f7f8f8]">Affynk</span>
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-8 min-w-0">
+            <Link href="/" className="flex items-center gap-2 shrink-0">
+              <AffynkLogo size={20} className="shrink-0" />
+              <div className="flex items-baseline gap-1 whitespace-nowrap">
+                <span className="font-semibold text-xs sm:text-sm tracking-tight text-[#f7f8f8]">OverlaySEO</span>
+                <span className="text-[10px] sm:text-[11px] text-[#8a8f98] font-normal">by affynk</span>
+              </div>
             </Link>
 
             <nav className="hidden md:flex items-center gap-1">
@@ -534,17 +874,17 @@ export default function LandingPage() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <ThemeToggle compact />
             <Link
               href="/tool"
-              className="hidden sm:inline-flex text-[13px] text-[#8a8f98] hover:text-[#f7f8f8] transition-colors"
+              className="hidden sm:inline-flex text-[13px] text-[#8a8f98] hover:text-[#f7f8f8] transition-colors whitespace-nowrap"
             >
               Open Studio
             </Link>
             <Link
               href="/tool"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#f7f8f8] hover:bg-white text-[#08090a] text-[13px] font-medium transition-colors"
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-[#f7f8f8] hover:bg-white text-[#08090a] text-xs sm:text-[13px] font-medium transition-colors whitespace-nowrap"
             >
               Get started
             </Link>
@@ -578,11 +918,11 @@ export default function LandingPage() {
         )}
       </header>
 
-      {/* ── Hero (ALWAYS DARK Section) ──────────────────────────────────────── */}
-      <section data-theme="dark" className="bg-[#08090a] text-[#f7f8f8] pt-16 pb-20 sm:pt-24 sm:pb-24 px-5 border-b border-white/[0.06]">
-        <div className="max-w-6xl mx-auto space-y-12">
+      {/* ── Section 1: Hero + Product Showcase (ALWAYS DARK) ────────────────── */}
+      <section data-theme="dark" className="bg-[#08090a] text-[#f7f8f8] pt-16 pb-20 sm:pt-24 sm:pb-28 px-5 sm:px-8 border-b border-white/[0.06]">
+        <div className="max-w-[1280px] mx-auto space-y-14">
           <div className="space-y-7">
-            <h1 className="max-w-3xl text-4xl sm:text-5xl lg:text-[56px] font-medium tracking-[-0.035em] text-[#f7f8f8] leading-[1.06]">
+            <h1 className="max-w-3xl text-4xl sm:text-5xl lg:text-[60px] font-medium tracking-[-0.035em] text-[#f7f8f8] leading-[1.05]">
               Where your team audits, optimizes, and ships AI-ready SEO
             </h1>
 
@@ -612,7 +952,6 @@ export default function LandingPage() {
               </Link>
             </div>
 
-            {/* Quick Live URL Audit Bar */}
             <form onSubmit={handleQuickAudit} className="max-w-xl">
               <div className="flex items-center gap-2 p-1 rounded-lg border border-white/[0.08] bg-[#101113] focus-within:border-white/20 transition-colors">
                 <Globe className="w-3.5 h-3.5 text-[#5e646e] ml-2.5 shrink-0" />
@@ -639,120 +978,99 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── Trust Logos (Adaptive Light/Dark) ───────────────────────────────── */}
-      <section className="py-14 px-5 border-b border-[var(--border-hairline)] bg-[var(--bg-page)] transition-colors duration-300">
-        <div className="max-w-6xl mx-auto space-y-8">
-          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
-            Powering modern growth teams
-          </p>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 items-center">
-            {['OpenAI', 'Vercel', 'Linear', 'Stripe', 'Figma', 'Coinbase'].map((brand) => (
-              <div key={brand} className="text-base font-semibold tracking-tight text-[var(--text-primary)] opacity-75 hover:opacity-100 transition-opacity">
-                {brand}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── Shared Foundation Diagram (Adaptive Light/Dark) ─────────────────── */}
-      <section id="foundation" className="py-24 px-5 border-b border-[var(--border-hairline)] bg-[var(--bg-page)] transition-colors duration-300">
-        <div className="max-w-6xl mx-auto space-y-14">
-          <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-medium tracking-[-0.03em] leading-[1.12] max-w-3xl">
-            <span className="text-[var(--text-primary)] block">Built on a shared foundation.</span>
-            <span className="text-[var(--text-secondary)] block">Structured context for your search &amp; AI visibility.</span>
-          </h2>
-
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
-              {FOUNDATION_STEPS.map((step, i) => (
-                <div key={step.id} className="relative flex items-center gap-3">
-                  <div className="flex-1 p-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] transition-colors space-y-2">
-                    <div className="flex items-center gap-2 text-sm font-medium text-[var(--text-primary)]">
-                      {step.icon}
-                      <span>{step.label}</span>
-                    </div>
-                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{step.detail}</p>
-                  </div>
-                  {i < FOUNDATION_STEPS.length - 1 && (
-                    <ArrowRight className="hidden lg:block w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
-                  )}
+      {/* ── Section 2: Supported Search & AI Engines (Adaptive Light/Dark) ── */}
+      <section className="py-14 px-5 sm:px-8 border-b border-[var(--border-hairline)] bg-[var(--bg-page)] transition-colors duration-300">
+        <div className="max-w-[1280px] mx-auto space-y-6">
+          <Reveal>
+            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
+              Built for modern search &amp; answer engines
+            </p>
+          </Reveal>
+          <Reveal delay={80}>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 items-center">
+              {['Google Search', 'Google SGE', 'ChatGPT Search', 'Perplexity', 'Gemini', 'Claude'].map((engine) => (
+                <div key={engine} className="text-sm sm:text-base font-medium tracking-tight text-[var(--text-primary)] opacity-80 hover:opacity-100 transition-opacity">
+                  {engine}
                 </div>
               ))}
             </div>
+          </Reveal>
+        </div>
+      </section>
 
-            <div className="hidden lg:block h-8 border-b border-l border-[var(--border-hairline)] rounded-bl-xl mx-6 relative">
-              <div className="grid grid-cols-4 h-full">
-                {[0, 1, 2, 3].map((idx) => (
-                  <div key={idx} className="border-l border-[var(--border-hairline)] first:border-l-0 h-full" />
+      <section id="foundation" className="py-24 px-5 sm:px-8 border-b border-[var(--border-hairline)] bg-[var(--bg-page)] transition-colors duration-300">
+        <div className="max-w-[1280px] mx-auto space-y-14">
+          <Reveal>
+            <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-medium tracking-[-0.03em] leading-[1.12] max-w-3xl">
+              <span className="text-[var(--text-primary)] block">Built on a shared foundation.</span>
+              <span className="text-[var(--text-secondary)] block">Structured context for your search &amp; AI visibility.</span>
+            </h2>
+          </Reveal>
+
+          <Reveal delay={100}>
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-center">
+                {FOUNDATION_STEPS.map((step, i) => (
+                  <div key={step.id} className="relative flex items-center gap-3">
+                    <div className="flex-1 p-5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] transition-colors space-y-2">
+                      <div className="flex items-center gap-2 text-sm font-medium text-[var(--text-primary)]">
+                        {step.icon}
+                        <span>{step.label}</span>
+                      </div>
+                      <p className="text-xs text-[var(--text-secondary)] leading-relaxed">{step.detail}</p>
+                    </div>
+                    {i < FOUNDATION_STEPS.length - 1 && (
+                      <ArrowRight className="hidden lg:block w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
+                    )}
+                  </div>
                 ))}
               </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* ── Multi-Engine Matrix (Adaptive Light/Dark) ───────────────────────── */}
-      <section id="engines" className="py-24 px-5 border-b border-[var(--border-hairline)] bg-[var(--bg-page)] transition-colors duration-300">
-        <div className="max-w-6xl mx-auto space-y-12">
-          <div className="max-w-2xl space-y-3">
-            <h2 className="text-2xl sm:text-4xl font-medium tracking-[-0.03em] text-[var(--text-primary)]">
-              One layer for search and answer engines.
-            </h2>
-            <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed">
-              Affynk scores every content node across Traditional SERPs, Answer Engines (AEO), and Generative Overviews (GEO) in real time.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-4">
-            {[
-              {
-                icon: <Monitor className="w-4 h-4 text-[var(--text-primary)]" />,
-                title: 'Surf & Audit Dual Mode',
-                body: 'Browse any site like a real device across Desktop, Tablet, and Mobile viewports—then switch to Audit Mode to inspect elements and patch live DOM copy.',
-                meta: 'Live Proxy Bridge',
-              },
-              {
-                icon: <MessageSquare className="w-4 h-4 text-[var(--text-primary)]" />,
-                title: 'AEO — Answer Engine Optimization',
-                body: 'Replaces generic marketing claims with explicit entity names and verifiable metrics so ChatGPT Search and Perplexity cite your pages verbatim.',
-                meta: 'ChatGPT & Perplexity',
-              },
-              {
-                icon: <Layers className="w-4 h-4 text-[var(--text-primary)]" />,
-                title: 'GEO — Generative Overviews',
-                body: 'Audits JSON-LD schema, semantic heading depth, and structured signals so Google SGE and Gemini surface your brand in AI summaries.',
-                meta: 'SGE & Gemini',
-              },
-              {
-                icon: <Search className="w-4 h-4 text-[var(--text-primary)]" />,
-                title: 'Traditional Technical SEO',
-                body: 'Full crawler telemetry: title & meta budgets, canonical tags, robots directives, image alt coverage, and internal/external link ratios.',
-                meta: 'SERP & Bot View',
-              },
-            ].map((card) => (
-              <div
-                key={card.title}
-                className="p-6 sm:p-7 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] transition-colors space-y-3"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="w-8 h-8 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] flex items-center justify-center">
-                    {card.icon}
-                  </div>
-                  <span className="text-[11px] font-mono text-[var(--text-muted)]">{card.meta}</span>
+              {/* Animated Signal Bus */}
+              <div className="hidden lg:block h-8 border-b border-l border-[var(--border-hairline)] rounded-bl-xl mx-6 relative overflow-hidden">
+                <div className="absolute bottom-0 left-0 w-1/4 h-[1.5px] bg-gradient-to-r from-transparent via-emerald-400 to-transparent animate-bus-pulse" />
+                <div className="grid grid-cols-4 h-full">
+                  {[0, 1, 2, 3].map((idx) => (
+                    <div key={idx} className="border-l border-[var(--border-hairline)] first:border-l-0 h-full" />
+                  ))}
                 </div>
-                <h3 className="text-base font-medium text-[var(--text-primary)]">{card.title}</h3>
-                <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{card.body}</p>
               </div>
-            ))}
-          </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* ── ROI Calculator (Adaptive Light/Dark) ────────────────────────────── */}
-      <section id="roi" className="py-24 px-5 border-b border-[var(--border-hairline)] bg-[var(--bg-page)] transition-colors duration-300">
-        <div className="max-w-6xl mx-auto grid lg:grid-cols-12 gap-12 items-start">
-          <div className="lg:col-span-5 space-y-5">
+      {/* ── Section 3: Studio Deep-Dive (ALWAYS DARK) ───────────────────────── */}
+      <section id="studio" data-theme="dark" className="py-24 px-5 sm:px-8 border-b border-white/[0.06] bg-[#08090a] text-[#f7f8f8]">
+        <div className="max-w-[1280px] mx-auto">
+          <Reveal>
+            <StudioDeepDive />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ── Section 4: Inspector Dashboard Deep-Dive (Adaptive Light/Dark) ──── */}
+      <section id="dashboard" className="py-24 px-5 sm:px-8 border-b border-[var(--border-hairline)] bg-[var(--bg-page)] transition-colors duration-300">
+        <div className="max-w-[1280px] mx-auto">
+          <Reveal>
+            <DashboardDeepDive />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ── Section 5: Operations & Export Toolkit (ALWAYS DARK) ────────────── */}
+      <section data-theme="dark" className="py-24 px-5 sm:px-8 border-b border-white/[0.06] bg-[#08090a] text-[#f7f8f8]">
+        <div className="max-w-[1280px] mx-auto">
+          <Reveal>
+            <ToolkitDeepDive />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ── Section 6: ROI Calculator & Pricing (Adaptive Light/Dark) ───────── */}
+      <section id="roi" className="py-24 px-5 sm:px-8 border-b border-[var(--border-hairline)] bg-[var(--bg-page)] transition-colors duration-300">
+        <div className="max-w-[1280px] mx-auto grid lg:grid-cols-12 gap-12 items-start">
+          <Reveal className="lg:col-span-5 space-y-5">
             <h2 className="text-2xl sm:text-4xl font-medium tracking-[-0.03em] text-[var(--text-primary)]">
               Quantify the shift to AI discovery.
             </h2>
@@ -771,22 +1089,21 @@ export default function LandingPage() {
                 </div>
               ))}
             </div>
-          </div>
-          <div className="lg:col-span-7">
+          </Reveal>
+          <Reveal delay={100} className="lg:col-span-7">
             <RoiCalculator />
-          </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* ── Pricing (Adaptive Light/Dark) ───────────────────────────────────── */}
-      <section id="pricing" className="py-24 px-5 border-b border-[var(--border-hairline)] bg-[var(--bg-page)] transition-colors duration-300">
-        <div className="max-w-6xl mx-auto space-y-12">
+      <section id="pricing" className="py-24 px-5 sm:px-8 border-b border-[var(--border-hairline)] bg-[var(--bg-page)] transition-colors duration-300">
+        <div className="max-w-[1280px] mx-auto space-y-12">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
             <div className="space-y-2">
               <h2 className="text-2xl sm:text-4xl font-medium tracking-[-0.03em] text-[var(--text-primary)]">
                 Pricing built for scale.
               </h2>
-              <p className="text-sm text-[var(--text-secondary)]">Start in the live studio immediately or deploy across your entire domain.</p>
+              <p className="text-sm text-[var(--text-secondary)]">Start in OverlaySEO Studio immediately or deploy across your entire domain.</p>
             </div>
 
             <div className="inline-flex items-center p-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] self-start">
@@ -870,8 +1187,8 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── FAQ (Adaptive Light/Dark) ───────────────────────────────────────── */}
-      <section className="py-24 px-5 border-b border-[var(--border-hairline)] bg-[var(--bg-page)] transition-colors duration-300">
+      {/* ── Section 7: FAQ (Adaptive Light/Dark) ────────────────────────────── */}
+      <section className="py-24 px-5 sm:px-8 border-b border-[var(--border-hairline)] bg-[var(--bg-page)] transition-colors duration-300">
         <div className="max-w-3xl mx-auto space-y-8">
           <h2 className="text-2xl sm:text-3xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">
             Frequently asked questions
@@ -902,55 +1219,59 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── Final CTA & Demo Request (ALWAYS DARK Section) ──────────────────── */}
-      <section id="demo" data-theme="dark" className="py-24 px-5 bg-[#08090a] text-[#f7f8f8]">
-        <div className="max-w-3xl mx-auto space-y-6">
-          <h2 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em] text-[#f7f8f8]">
-            Built for the future of search. Ready today.
-          </h2>
-          <p className="text-sm sm:text-base text-[#8a8f98] max-w-xl leading-relaxed">
-            Launch OverlaySEO Studio to inspect any live website, or request an enterprise walkthrough for your domain.
-          </p>
+      {/* ── Section 8: Final CTA & Footer (ALWAYS DARK) ─────────────────────── */}
+      <section id="demo" data-theme="dark" className="py-24 px-5 sm:px-8 bg-[#08090a] text-[#f7f8f8]">
+        <div className="max-w-[1280px] mx-auto">
+          <div className="max-w-3xl space-y-6">
+            <h2 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em] text-[#f7f8f8]">
+              Built for the future of search. Ready today.
+            </h2>
+            <p className="text-sm sm:text-base text-[#8a8f98] max-w-xl leading-relaxed">
+              Launch OverlaySEO Studio by affynk to inspect any live website, or request an enterprise walkthrough for your domain.
+            </p>
 
-          {demoSubmitted ? (
-            <div className="max-w-md p-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-xs text-emerald-300 font-medium">
-              Request received for <strong>{demoEmail}</strong>. Our team will reach out shortly.
-            </div>
-          ) : (
-            <form onSubmit={handleDemoSubmit} className="max-w-md flex flex-col sm:flex-row gap-2">
-              <input
-                type="email"
-                required
-                value={demoEmail}
-                onChange={(e) => setDemoEmail(e.target.value)}
-                placeholder="you@company.com"
-                className="flex-1 px-3.5 py-2 rounded-lg border border-white/[0.08] bg-[#101113] text-sm text-[#f7f8f8] placeholder:text-[#5e646e] outline-none focus:border-white/25"
-              />
-              <button
-                type="submit"
-                className="px-4 py-2 rounded-lg bg-[#f7f8f8] hover:bg-white text-[#08090a] text-xs font-medium transition-colors cursor-pointer"
-              >
-                Request a demo
-              </button>
-            </form>
-          )}
+            {demoSubmitted ? (
+              <div className="max-w-md p-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-xs text-emerald-300 font-medium">
+                Request received for <strong>{demoEmail}</strong>. Our team will reach out shortly.
+              </div>
+            ) : (
+              <form onSubmit={handleDemoSubmit} className="max-w-md flex flex-col sm:flex-row gap-2">
+                <input
+                  type="email"
+                  required
+                  value={demoEmail}
+                  onChange={(e) => setDemoEmail(e.target.value)}
+                  placeholder="you@company.com"
+                  className="flex-1 px-3.5 py-2 rounded-lg border border-white/[0.08] bg-[#101113] text-sm text-[#f7f8f8] placeholder:text-[#5e646e] outline-none focus:border-white/25"
+                />
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-lg bg-[#f7f8f8] hover:bg-white text-[#08090a] text-xs font-medium transition-colors cursor-pointer"
+                >
+                  Request a demo
+                </button>
+              </form>
+            )}
+          </div>
         </div>
       </section>
 
-      {/* ── Footer ──────────────────────────────────────────────────────────── */}
-      <footer className="border-t border-white/[0.06] py-12 px-5 bg-[#08090a]">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      <footer className="border-t border-white/[0.06] py-12 px-5 sm:px-8 bg-[#08090a] text-[#f7f8f8]">
+        <div className="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="flex items-center gap-2.5">
-            <AffynkLogo size={18} />
-            <span className="text-xs font-medium text-[#f7f8f8]">Affynk</span>
+            <AffynkLogo size={18} className="shrink-0" />
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-xs font-semibold text-[#f7f8f8]">OverlaySEO</span>
+              <span className="text-[11px] text-[#8a8f98]">by affynk</span>
+            </div>
             <span className="text-xs text-[#5e646e]">· © 2026 Affynk Inc.</span>
           </div>
           <div className="flex flex-wrap gap-6 text-xs text-[#8a8f98]">
             <Link href="/tool" className="hover:text-[#f7f8f8] transition-colors">Studio</Link>
             <a href="#foundation" className="hover:text-[#f7f8f8] transition-colors">Foundation</a>
-            <a href="#engines" className="hover:text-[#f7f8f8] transition-colors">Engines</a>
+            <a href="#studio" className="hover:text-[#f7f8f8] transition-colors">Surf &amp; Audit</a>
+            <a href="#dashboard" className="hover:text-[#f7f8f8] transition-colors">Dashboard</a>
             <a href="#pricing" className="hover:text-[#f7f8f8] transition-colors">Pricing</a>
-            <a href="#demo" className="hover:text-[#f7f8f8] transition-colors">Contact</a>
           </div>
         </div>
       </footer>
