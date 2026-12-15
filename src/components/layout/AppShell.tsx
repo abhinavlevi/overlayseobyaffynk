@@ -378,6 +378,8 @@ export function AppShell({
       <div className="space-y-1.5 pt-3 border-t border-[var(--border-hairline)]">
         <Link
           href="/"
+          target="_blank"
+          rel="noopener noreferrer"
           title={isCollapsed && !isMobile ? 'Public Website' : undefined}
           aria-label="Public Website"
           className={`flex items-center ${

@@ -28,6 +28,7 @@ import {
   type CustomPermissions,
   type WorkspacePermission,
 } from '@/lib/saas/rbac';
+import { DEFAULT_PLAN_CATALOG } from '@/lib/saas/planCatalog';
 
 type TabKey = 'general' | 'domain' | 'team' | 'permissions' | 'billing' | 'activity';
 
@@ -97,6 +98,10 @@ export default function WorkspaceSettingsPage() {
   });
   const [invoices, setInvoices] = useState<Array<Record<string, unknown>>>([]);
   const [savingBilling, setSavingBilling] = useState(false);
+  const [currentPlanId, setCurrentPlanId] = useState<string>('free');
+  const [billingInterval, setBillingInterval] = useState<'monthly' | 'annual'>('monthly');
+  const [upgradingPlan, setUpgradingPlan] = useState<string | null>(null);
+  const [upgradeNotice, setUpgradeNotice] = useState<string | null>(null);
 
   // Activity filter
   const [activityFilter, setActivityFilter] = useState('');
@@ -136,6 +141,9 @@ export default function WorkspaceSettingsPage() {
       }
 
       if (billingRes?.ok) {
+        if (billingRes.subscription?.plan?.id) {
+          setCurrentPlanId(String(billingRes.subscription.plan.id));
+        }
         if (billingRes.billingDetails) {
           setBillingDetails({
             billing_email: billingRes.billingDetails.billing_email || '',
@@ -310,6 +318,51 @@ export default function WorkspaceSettingsPage() {
       notify({ tone: 'error', title: 'Billing error', description: err instanceof Error ? err.message : 'Error' });
     } finally {
       setSavingBilling(false);
+    }
+  };
+
+  const handleUpgradePlan = async (planId: string, requestUpgrade = false) => {
+    setUpgradingPlan(planId);
+    setUpgradeNotice(null);
+    try {
+      const res = await fetch('/api/workspaces/billing/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ planId, interval: billingInterval, requestUpgrade }),
+      });
+      const json = await res.json();
+      if (res.ok && json.checkoutUrl) {
+        window.location.href = json.checkoutUrl;
+        return;
+      }
+      if (res.ok && json.mode === 'request') {
+        setUpgradeNotice(json.message || 'Upgrade request submitted.');
+        notify({ tone: 'success', title: 'Upgrade requested', description: json.message });
+        return;
+      }
+      if (json.code === 'CHECKOUT_NOT_CONFIGURED' && !requestUpgrade) {
+        // Automatically submit a logged upgrade request when online card checkout is not enabled yet
+        const reqRes = await fetch('/api/workspaces/billing/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ planId, interval: billingInterval, requestUpgrade: true }),
+        });
+        const reqJson = await reqRes.json();
+        if (reqRes.ok && reqJson.ok) {
+          setUpgradeNotice(reqJson.message || 'Upgrade request submitted.');
+          notify({ tone: 'success', title: 'Upgrade request sent', description: reqJson.message });
+          return;
+        }
+      }
+      throw new Error(json.error || 'Unable to start upgrade.');
+    } catch (err) {
+      notify({
+        tone: 'error',
+        title: 'Upgrade error',
+        description: err instanceof Error ? err.message : 'Unable to start upgrade.',
+      });
+    } finally {
+      setUpgradingPlan(null);
     }
   };
 
@@ -869,6 +922,143 @@ export default function WorkspaceSettingsPage() {
                         </div>
                       );
                     })}
+                  </section>
+
+                  {/* Plans & Upgrade */}
+                  <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 space-y-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <h3 className="text-sm font-semibold">Plans &amp; Upgrade</h3>
+                        <p className="text-xs text-[var(--text-secondary)] mt-0.5">
+                          Current plan:{' '}
+                          <span className="font-semibold text-[var(--text-primary)]">
+                            {DEFAULT_PLAN_CATALOG[currentPlanId]?.name || 'Free'}
+                          </span>
+                        </p>
+                      </div>
+                      <div className="inline-flex rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] p-1 text-xs">
+                        <button
+                          type="button"
+                          onClick={() => setBillingInterval('monthly')}
+                          className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
+                            billingInterval === 'monthly'
+                              ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                              : 'text-[var(--text-secondary)]'
+                          }`}
+                        >
+                          Monthly
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setBillingInterval('annual')}
+                          className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
+                            billingInterval === 'annual'
+                              ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                              : 'text-[var(--text-secondary)]'
+                          }`}
+                        >
+                          Annual (Save 20%)
+                        </button>
+                      </div>
+                    </div>
+
+                    {upgradeNotice && (
+                      <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-500">
+                        {upgradeNotice}
+                      </div>
+                    )}
+
+                    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                      {[
+                        { id: 'starter', monthly: 149, annual: 119, highlight: false },
+                        { id: 'growth', monthly: 490, annual: 390, highlight: true },
+                        { id: 'pro', monthly: 990, annual: 790, highlight: false },
+                        { id: 'agency', monthly: null, annual: null, highlight: false },
+                      ].map((tier) => {
+                        const def = DEFAULT_PLAN_CATALOG[tier.id];
+                        const isCurrent = currentPlanId === tier.id;
+                        const price = billingInterval === 'annual' ? tier.annual : tier.monthly;
+                        const busy = upgradingPlan === tier.id;
+                        return (
+                          <div
+                            key={tier.id}
+                            className={`rounded-2xl border p-4 flex flex-col justify-between gap-4 ${
+                              tier.highlight
+                                ? 'border-[var(--border-strong)] bg-[var(--bg-page)]'
+                                : 'border-[var(--border-hairline)] bg-[var(--bg-page)]/60'
+                            }`}
+                          >
+                            <div className="space-y-3">
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-sm font-semibold">{def.name}</span>
+                                {isCurrent && (
+                                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500">
+                                    Current
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-xl font-bold tabular-nums">
+                                {price !== null ? (
+                                  <>
+                                    ${price}
+                                    <span className="text-xs font-normal text-[var(--text-muted)]">/mo</span>
+                                  </>
+                                ) : (
+                                  <span className="text-base font-semibold">Custom</span>
+                                )}
+                              </div>
+                              <ul className="space-y-1.5 text-[11px] text-[var(--text-secondary)]">
+                                <li className="flex items-center gap-1.5">
+                                  <Check className="w-3 h-3 text-emerald-500 shrink-0" />
+                                  {def.maxWorkspaces} workspaces
+                                </li>
+                                <li className="flex items-center gap-1.5">
+                                  <Check className="w-3 h-3 text-emerald-500 shrink-0" />
+                                  {def.maxMembers} team seats
+                                </li>
+                                <li className="flex items-center gap-1.5">
+                                  <Check className="w-3 h-3 text-emerald-500 shrink-0" />
+                                  {def.maxPagesPerAudit} pages / audit
+                                </li>
+                                <li className="flex items-center gap-1.5">
+                                  <Check className="w-3 h-3 text-emerald-500 shrink-0" />
+                                  {def.maxAiRequestsMonth.toLocaleString()} AI requests / mo
+                                </li>
+                                <li className="flex items-center gap-1.5">
+                                  <Check className="w-3 h-3 text-emerald-500 shrink-0" />
+                                  {def.mcpEnabled ? 'MCP API access' : 'Standard tools'}
+                                </li>
+                              </ul>
+                            </div>
+
+                            {isOwner ? (
+                              <button
+                                type="button"
+                                disabled={isCurrent || upgradingPlan !== null}
+                                onClick={() => handleUpgradePlan(tier.id)}
+                                className="w-full py-2 px-3 rounded-xl bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] text-xs font-semibold hover:opacity-90 disabled:opacity-45 transition-opacity inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                              >
+                                {busy ? (
+                                  <>
+                                    <Loader2 className="w-3.5 h-3.5 animate-spin" /> Processing…
+                                  </>
+                                ) : isCurrent ? (
+                                  'Active Plan'
+                                ) : price === null ? (
+                                  'Request Enterprise'
+                                ) : (
+                                  `Upgrade to ${def.name}`
+                                )}
+                              </button>
+                            ) : (
+                              <div className="text-[11px] text-[var(--text-muted)] text-center py-1">
+                                Owner required to upgrade
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
                   </section>
 
                   <form
