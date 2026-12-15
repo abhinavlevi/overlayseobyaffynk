@@ -38,7 +38,7 @@ function fetchViaHttp2(targetUrl: string): Promise<{ status: number; location?: 
 
     const timer = setTimeout(() => {
       finishErr(new Error('HTTP/2 request timed out.'));
-    }, 10000);
+    }, 4500);
 
     client.on('error', (err) => {
       clearTimeout(timer);
@@ -103,7 +103,7 @@ function fetchViaNodeHttp(targetUrl: string): Promise<{ status: number; location
       parsed,
       {
         method: 'GET',
-        timeout: 10000,
+        timeout: 4500,
         headers: {
           'User-Agent': DEFAULT_UA,
           Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
@@ -155,7 +155,7 @@ export async function fetchHtml(targetUrl: string): Promise<FetchHtmlResult> {
 
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 10000);
+    const timer = setTimeout(() => controller.abort(), 4500);
 
     try {
       const res = await fetch(currentUrl, {

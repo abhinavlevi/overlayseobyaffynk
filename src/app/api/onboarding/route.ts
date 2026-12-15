@@ -348,49 +348,7 @@ export async function POST(req: Request) {
       websiteId = inserted.id;
     }
 
-    await supabase.from('brand_profiles').upsert(
-      {
-        website_id: websiteId,
-        business_description: businessDesc,
-        value_proposition: String(body?.differentiators || ''),
-        industry: String(body?.industry || nicheVal),
-        niche: nicheVal,
-        products_services: String(body?.offerings || ''),
-        tone_style: toneStyles[0] || '',
-        tone_styles: toneStyles,
-        content_length_preference: ['short', 'balanced', 'detailed'].includes(
-          body?.contentLengthPreference
-        )
-          ? body.contentLengthPreference
-          : 'balanced',
-        preferred_vocabulary: Array.isArray(body?.preferredVocabulary) ? body.preferredVocabulary : [],
-        avoid_phrases: Array.isArray(body?.avoidPhrases) ? body.avoidPhrases : [],
-        seo_goals: seoGoals,
-        target_keywords: kwList,
-        competitors,
-        inferred_metadata: body?.inferredBrand || {},
-        user_confirmed: confirmed && businessDesc.length >= 25 && toneStyles.length > 0,
-      },
-      { onConflict: 'website_id' }
-    );
-
-    await supabase.from('audience_profiles').upsert(
-      {
-        website_id: websiteId,
-        primary_audience: primaryAudience,
-        customer_problems: customerProb ? [customerProb] : [],
-        target_locations: Array.isArray(body?.targetLocations) ? body.targetLocations : [],
-        customer_type: ['individuals', 'businesses', 'both'].includes(body?.customerType)
-          ? body.customerType
-          : 'both',
-        knowledge_level: String(body?.knowledgeLevel || 'intermediate'),
-        inferred_metadata: body?.inferredAudience || {},
-        user_confirmed: confirmed && primaryAudience.length >= 10,
-      },
-      { onConflict: 'website_id' }
-    );
-
-    // Recalculate readiness strictly from real persisted evidence
+    // Run brand, audience, and readiness upserts in parallel (cuts 3 sequential round-trips to 1)
     const pagesCrawled = Number(body?.pagesCrawled || 0);
     const assessment = calculateAIReadiness({
       websiteConnected: true,
@@ -411,18 +369,58 @@ export async function POST(req: Request) {
       userFeedbackCount: confirmed ? 1 : 0,
     });
 
-    await supabase.from('ai_readiness_assessments').upsert(
-      {
-        website_id: websiteId,
-        overall_score: assessment.overallScore,
-        state: assessment.state,
-        dimensions: assessment.dimensions,
-        missing_items: assessment.missingItems,
-      },
-      { onConflict: 'website_id' }
-    );
-
-    const gate = await getWorkspaceAccessGate();
+    await Promise.all([
+      supabase.from('brand_profiles').upsert(
+        {
+          website_id: websiteId,
+          business_description: businessDesc,
+          value_proposition: String(body?.differentiators || ''),
+          industry: String(body?.industry || nicheVal),
+          niche: nicheVal,
+          products_services: String(body?.offerings || ''),
+          tone_style: toneStyles[0] || '',
+          tone_styles: toneStyles,
+          content_length_preference: ['short', 'balanced', 'detailed'].includes(
+            body?.contentLengthPreference
+          )
+            ? body.contentLengthPreference
+            : 'balanced',
+          preferred_vocabulary: Array.isArray(body?.preferredVocabulary) ? body.preferredVocabulary : [],
+          avoid_phrases: Array.isArray(body?.avoidPhrases) ? body.avoidPhrases : [],
+          seo_goals: seoGoals,
+          target_keywords: kwList,
+          competitors,
+          inferred_metadata: body?.inferredBrand || {},
+          user_confirmed: confirmed && businessDesc.length >= 25 && toneStyles.length > 0,
+        },
+        { onConflict: 'website_id' }
+      ),
+      supabase.from('audience_profiles').upsert(
+        {
+          website_id: websiteId,
+          primary_audience: primaryAudience,
+          customer_problems: customerProb ? [customerProb] : [],
+          target_locations: Array.isArray(body?.targetLocations) ? body.targetLocations : [],
+          customer_type: ['individuals', 'businesses', 'both'].includes(body?.customerType)
+            ? body.customerType
+            : 'both',
+          knowledge_level: String(body?.knowledgeLevel || 'intermediate'),
+          inferred_metadata: body?.inferredAudience || {},
+          user_confirmed: confirmed && primaryAudience.length >= 10,
+        },
+        { onConflict: 'website_id' }
+      ),
+      supabase.from('ai_readiness_assessments').upsert(
+        {
+          website_id: websiteId,
+          overall_score: assessment.overallScore,
+          state: assessment.state,
+          dimensions: assessment.dimensions,
+          missing_items: assessment.missingItems,
+        },
+        { onConflict: 'website_id' }
+      ),
+    ]);
 
     return NextResponse.json({
       ok: true,
@@ -431,7 +429,10 @@ export async function POST(req: Request) {
       websiteId,
       verificationToken,
       assessment,
-      gate,
+      gate: {
+        basicOnboardingCompleted: true,
+        readinessScore: assessment.overallScore,
+      },
     });
   } catch (err) {
     return NextResponse.json(
