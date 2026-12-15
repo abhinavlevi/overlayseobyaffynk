@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getActiveWorkspace } from "@/lib/supabase/workspace";
-import { checkCanAddWebsite } from "@/lib/saas/planLimits";
+import { checkEntitlement } from "@/lib/saas/entitlements";
 import { getWorkspaceAccessGate } from "@/lib/security/studioGate";
 import { parseWorkspaceDomain, isUrlAllowedForWorkspaceDomain } from "@/lib/security/domainGuard";
 import { assertWorkspacePermission } from "@/lib/saas/rbac";
@@ -77,29 +77,30 @@ export async function POST(req: Request) {
     const normalizedUrl = parsedDomain.normalizedUrl;
     const domain = parsedDomain.rootDomain;
 
-    const planCheck = await checkCanAddWebsite(ctx.workspaceId, domain);
-    if (!planCheck.allowed) {
-      return NextResponse.json(
-        { ok: false, code: "PLAN_LIMIT_REACHED", error: planCheck.reason },
-        { status: 403 }
-      );
-    }
-
     const supabase = await createSupabaseServerClient();
 
     let { data: website } = await supabase
       .from("websites")
       .select("id")
       .eq("workspace_id", ctx.workspaceId)
-      .eq("domain", domain)
+      .or(`root_domain.eq.${domain},domain.eq.${domain}`)
+      .limit(1)
       .maybeSingle();
 
     if (!website) {
+      const planCheck = await checkEntitlement(ctx.workspaceId, "websites");
+      if (!planCheck.allowed) {
+        return NextResponse.json(
+          { ok: false, code: "PLAN_LIMIT_REACHED", error: planCheck.reason, entitlement: planCheck },
+          { status: 403 }
+        );
+      }
       const { data: created, error: createErr } = await supabase
         .from("websites")
         .insert({
           workspace_id: ctx.workspaceId,
           domain,
+          root_domain: domain,
           root_url: normalizedUrl,
           name: domain,
         })

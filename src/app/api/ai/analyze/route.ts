@@ -3,7 +3,6 @@ import { AIProviderId, DEFAULT_MODELS, runAICompletion } from '@/lib/ai/provider
 import { checkRateLimit, getClientScopeKey } from '@/lib/security/rateLimit';
 import { getActiveWorkspace } from '@/lib/supabase/workspace';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
-import { checkCanRunAiRequest } from '@/lib/saas/planLimits';
 import { apiErrorResponse } from '@/lib/errors/apiResponse';
 import { getWorkspaceAccessGate } from '@/lib/security/studioGate';
 import { assertWorkspacePermission } from '@/lib/saas/rbac';
