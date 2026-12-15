@@ -13,6 +13,7 @@ export function DiscoverabilityChecklistCard({
   compact?: boolean;
 }) {
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<'all' | 'passed' | 'needs_attention' | 'not_connected'>('all');
 
   if (compact) {
     return (
@@ -84,8 +85,34 @@ export function DiscoverabilityChecklistCard({
         />
       </div>
 
+      <div className="flex flex-wrap gap-1.5 text-xs">
+        {[
+          { id: 'all' as const, label: `All (${checklist.total})` },
+          { id: 'passed' as const, label: `Passed (${checklist.completed})` },
+          { id: 'needs_attention' as const, label: 'Needs Fix' },
+          { id: 'not_connected' as const, label: 'Not Connected' },
+        ].map((f) => (
+          <button
+            key={f.id}
+            type="button"
+            onClick={() => setStatusFilter(f.id)}
+            className={`px-2.5 py-1 rounded-lg border text-[11px] font-medium cursor-pointer transition-colors ${
+              statusFilter === f.id
+                ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] border-transparent'
+                : 'bg-[var(--bg-page)] text-[var(--text-secondary)] border-[var(--border-hairline)] hover:border-[var(--border-strong)]'
+            }`}
+          >
+            {f.label}
+          </button>
+        ))}
+      </div>
+
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {checklist.categories.map((cat) => (
+        {checklist.categories.map((cat) => {
+          const visibleItems =
+            statusFilter === 'all' ? cat.items : cat.items.filter((it) => it.status === statusFilter);
+          if (visibleItems.length === 0) return null;
+          return (
           <div
             key={cat.name}
             className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] p-4 space-y-3"
@@ -97,7 +124,7 @@ export function DiscoverabilityChecklistCard({
               </span>
             </div>
             <ul className="space-y-3">
-              {cat.items.map((item) => {
+              {visibleItems.map((item) => {
                 const isOpen = expandedId === item.id;
                 const needsFix = item.status !== 'passed';
                 return (
@@ -157,7 +184,8 @@ export function DiscoverabilityChecklistCard({
               })}
             </ul>
           </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

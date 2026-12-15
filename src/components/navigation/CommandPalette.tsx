@@ -167,6 +167,16 @@ export function CommandPalette() {
         icon: FileBarChart2,
       },
       {
+        id: 'nav-agents',
+        label: 'AI Agents & Automations',
+        description: 'Run SEO, Technical, AEO & GEO agents and review approvals',
+        category: 'Tools',
+        href: '/dashboard/agents',
+        shortcut: 'G A',
+        keywords: ['ai', 'agent', 'approvals', 'automations', 'memory', 'assistant'],
+        icon: Sparkles,
+      },
+      {
         id: 'nav-studio',
         label: 'Open Visual Studio',
         description: 'Inspect live pages, run Surf/Audit mode, and edit SEO/AEO/GEO',
