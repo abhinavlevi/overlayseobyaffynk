@@ -52,7 +52,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ isScanning, onOpenModal, d
           <Link href="/dashboard" className="px-2.5 py-1 rounded-md text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors">
             Overview
           </Link>
-          <Link href="/tool" className="px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--text-primary)]">
+          <Link href="/dashboard/tool" className="px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[var(--text-primary)]">
             Studio
           </Link>
           <Link href="/onboarding" className="px-2.5 py-1 rounded-md text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors">

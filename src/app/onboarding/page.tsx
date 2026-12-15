@@ -1734,7 +1734,7 @@ export default function OnboardingPage() {
                     </button>
                     <div className="flex items-center gap-2.5">
                       <Link
-                        href={`/tool${websiteUrl ? `?url=${encodeURIComponent(websiteUrl)}` : ''}`}
+                        href={`/dashboard/tool${websiteUrl ? `?url=${encodeURIComponent(websiteUrl)}` : ''}`}
                         className="px-4 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] text-xs font-medium hover:border-[var(--border-strong)]"
                       >
                         Open Visual Studio

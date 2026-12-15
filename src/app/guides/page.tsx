@@ -134,7 +134,7 @@ export default function GuidesPage() {
               </div>
               <div className="pt-2">
                 <Link
-                  href="/tool"
+                  href="/dashboard/tool"
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)] hover:underline"
                 >
                   Test your website in OverlaySEO Studio <ArrowRight className="w-3.5 h-3.5" />

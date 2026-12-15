@@ -157,7 +157,7 @@ const PRICING_TIERS = [
     annual: 119,
     desc: 'For lean growth teams auditing core marketing pages.',
     cta: 'Get started',
-    href: '/tool',
+    href: '/dashboard/tool',
     featured: false,
     features: [
       'Up to 25 monitored URLs',
@@ -380,7 +380,7 @@ function ProductShowcase() {
                 {autoTour ? 'Live Preview' : 'Paused'}
               </button>
               <Link
-                href="/tool"
+                href="/dashboard/tool"
                 className="px-2.5 py-1 rounded-md bg-[#f7f8f8] hover:bg-white text-[#08090a] text-[11px] font-semibold transition-colors whitespace-nowrap"
               >
                 Open Studio →
@@ -660,7 +660,7 @@ function StudioDeepDive() {
 
         <div className="pt-2">
           <Link
-            href="/tool"
+            href="/dashboard/tool"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#f7f8f8] hover:bg-white text-[#08090a] text-xs font-semibold transition-colors"
           >
             Launch Studio <ArrowRight className="w-3.5 h-3.5" />
@@ -1028,7 +1028,7 @@ export default function LandingPage() {
   const handleQuickAudit = (e: React.FormEvent) => {
     e.preventDefault();
     const target = quickUrl.trim() || 'https://example.com';
-    router.push(`/tool?url=${encodeURIComponent(target)}`);
+    router.push(`/dashboard/tool?url=${encodeURIComponent(target)}`);
   };
 
   const handleDemoSubmit = (e: React.FormEvent) => {
@@ -1046,7 +1046,7 @@ export default function LandingPage() {
             <span className="font-semibold truncate">OverlaySEO 2.0 by affynk</span>
             <span className="text-[#5e646e] hidden sm:inline">Live Surf Mode, AEO/GEO scoring, and real-time DOM patching.</span>
           </div>
-          <Link href="/tool" className="font-medium hover:underline shrink-0 flex items-center gap-1 whitespace-nowrap">
+          <Link href="/dashboard/tool" className="font-medium hover:underline shrink-0 flex items-center gap-1 whitespace-nowrap">
             Open Studio <ArrowRight className="w-3 h-3" />
           </Link>
         </div>
@@ -1088,7 +1088,7 @@ export default function LandingPage() {
                   Dashboard
                 </Link>
                 <Link
-                  href="/tool"
+                  href="/dashboard/tool"
                   className="hidden sm:inline-flex text-[13px] text-[#8a8f98] hover:text-[#f7f8f8] transition-colors whitespace-nowrap"
                 >
                   Open Studio
@@ -1103,7 +1103,7 @@ export default function LandingPage() {
             ) : (
               <>
                 <Link
-                  href="/tool"
+                  href="/dashboard/tool"
                   className="hidden md:inline-flex text-[13px] text-[#8a8f98] hover:text-[#f7f8f8] transition-colors whitespace-nowrap"
                 >
                   Studio
@@ -1171,7 +1171,7 @@ export default function LandingPage() {
                       Dashboard
                     </Link>
                     <Link
-                      href="/tool"
+                      href="/dashboard/tool"
                       onClick={() => setMobileMenuOpen(false)}
                       className="py-2.5 px-4 rounded-lg bg-[#f7f8f8] text-center text-xs font-semibold text-[#08090a]"
                     >
@@ -1216,7 +1216,7 @@ export default function LandingPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex flex-wrap items-center gap-3">
                 <Link
-                  href="/tool"
+                  href="/dashboard/tool"
                   className="px-4 py-2 rounded-lg bg-[#f7f8f8] hover:bg-white text-[#08090a] text-[13px] font-medium transition-colors"
                 >
                   Get started

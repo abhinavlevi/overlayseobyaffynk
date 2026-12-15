@@ -10,7 +10,7 @@ import { createSupabaseBrowserClient, isSupabaseConfigured } from '@/lib/supabas
 
 const PUBLIC_NAV = [
   { label: 'Product', href: '/#product' },
-  { label: 'Studio', href: '/tool' },
+  { label: 'Studio', href: '/dashboard/tool' },
   { label: 'Guides', href: '/guides' },
   { label: 'Pricing', href: '/#pricing' },
   { label: 'Security', href: '/security' },
@@ -161,7 +161,7 @@ export function PublicHeader({ surface = 'auto' }: { surface?: 'auto' | 'dark' }
                   Dashboard
                 </Link>
                 <Link
-                  href="/tool"
+                  href="/dashboard/tool"
                   onClick={() => setMobileOpen(false)}
                   className="py-2.5 px-4 rounded-xl bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] text-center text-xs font-semibold"
                 >

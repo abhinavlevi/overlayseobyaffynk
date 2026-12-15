@@ -20,7 +20,7 @@ const NAV_GROUPS = [
     heading: 'Platform',
     links: [
       { label: 'Dashboard', href: '/dashboard', desc: 'Workspace overview' },
-      { label: 'Visual Studio', href: '/tool', desc: 'Live page optimizer' },
+      { label: 'Visual Studio', href: '/dashboard/tool', desc: 'Live page optimizer' },
       { label: 'Onboarding', href: '/onboarding', desc: 'AI readiness setup' },
       { label: 'Settings & MCP', href: '/settings', desc: 'AI providers & tokens' },
     ],

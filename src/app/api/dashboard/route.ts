@@ -75,7 +75,7 @@ export async function GET() {
         id: "meta",
         title: `Fix ${missingMetaPages.length} page${missingMetaPages.length > 1 ? "s" : ""} with missing meta descriptions`,
         reason: "Clear meta descriptions help search engines and AI answer engines summarize your pages accurately.",
-        href: `/tool?url=${encodeURIComponent(website.root_url)}`,
+        href: `/dashboard/tool?url=${encodeURIComponent(website.root_url)}`,
         cta: "Open in Studio",
       });
     }
@@ -104,7 +104,7 @@ export async function GET() {
       id: "studio",
       title: "Inspect live pages in Visual Studio",
       reason: "Click any heading, paragraph, or CTA on your live site to preview Traditional SEO, AEO, and GEO improvements.",
-      href: `/tool?url=${encodeURIComponent(website.root_url)}`,
+      href: `/dashboard/tool?url=${encodeURIComponent(website.root_url)}`,
       cta: "Launch Studio",
     });
 

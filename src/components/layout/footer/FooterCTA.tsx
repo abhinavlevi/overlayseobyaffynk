@@ -20,7 +20,7 @@ export function FooterCTA() {
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <Link
-              href="/tool"
+              href="/dashboard/tool"
               className="group px-5 py-2.5 rounded-xl bg-[#f7f8f8] hover:bg-white text-[#08090a] text-xs sm:text-sm font-semibold inline-flex items-center gap-2 transition-all"
             >
               Start analysing your website

@@ -178,7 +178,7 @@ export default function DashboardPage() {
       headerActions={
         data?.website ? (
           <Link
-            href={`/tool?url=${encodeURIComponent(data.website.root_url)}`}
+            href={`/dashboard/tool?url=${encodeURIComponent(data.website.root_url)}`}
             className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] text-xs font-semibold hover:opacity-90 transition-opacity"
           >
             Open Studio <ArrowRight className="w-3.5 h-3.5" />
@@ -251,7 +251,7 @@ export default function DashboardPage() {
                 <Edit3 className="w-3.5 h-3.5" /> Edit Profile
               </Link>
               <Link
-                href={`/tool?url=${encodeURIComponent(data.website.root_url)}`}
+                href={`/dashboard/tool?url=${encodeURIComponent(data.website.root_url)}`}
                 className="px-4 py-2 rounded-xl bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] text-xs font-semibold inline-flex items-center gap-1.5 hover:opacity-90 transition-opacity"
               >
                 {data.gate?.studioUnlocked ? (

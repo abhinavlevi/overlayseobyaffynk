@@ -46,7 +46,7 @@ const CAPABILITIES = [
     description:
       'Preview tone-calibrated copy improvements inside Visual Studio that respect navigation labels, CTA length, and brand voice.',
     checks: ['Element-Role Length Guard', 'Brand Voice Alignment', 'Before / After Preview'],
-    href: '/tool',
+    href: '/dashboard/tool',
     cta: 'Open Visual Studio',
   },
 ];

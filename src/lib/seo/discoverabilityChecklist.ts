@@ -82,7 +82,7 @@ export function buildDiscoverabilityChecklist(input: {
       whatItIs: 'Optimizes page titles, meta descriptions, and H1/H2 headings so Google knows what each page is about.',
       howToFix: 'Open your page in Visual Studio to inspect and rewrite missing titles, meta descriptions, or duplicate H1s.',
       actionLabel: 'Open Visual Studio',
-      actionHref: '/tool',
+      actionHref: '/dashboard/tool',
     },
     {
       id: 'off_page_seo',
@@ -115,7 +115,7 @@ export function buildDiscoverabilityChecklist(input: {
       whatItIs: 'Descriptive alt text and lightweight image formats help image search rankings and accessibility.',
       howToFix: 'Scan your page in Visual Studio → Page tab to see the exact count of images missing alt attributes.',
       actionLabel: 'Check in Visual Studio',
-      actionHref: '/tool',
+      actionHref: '/dashboard/tool',
     },
     {
       id: 'video_seo',
@@ -163,7 +163,7 @@ export function buildDiscoverabilityChecklist(input: {
       whatItIs: 'Large Language Model Optimization ensures clear, unambiguous facts so LLMs understand what your product does.',
       howToFix: 'Complete your Brand Knowledge profile and expand thin pages in Visual Studio.',
       actionLabel: 'Improve in Studio',
-      actionHref: '/tool',
+      actionHref: '/dashboard/tool',
     },
     {
       id: 'ai_visibility',
@@ -233,7 +233,7 @@ export function buildDiscoverabilityChecklist(input: {
       whatItIs: 'Prevents duplicate-content penalties by telling Google which URL is the primary version of a page.',
       howToFix: 'Add a self-referencing <link rel="canonical" href="..."> tag on every indexable page.',
       actionLabel: 'Check in Studio',
-      actionHref: '/tool',
+      actionHref: '/dashboard/tool',
     },
     {
       id: 'schema_markup',
@@ -244,7 +244,7 @@ export function buildDiscoverabilityChecklist(input: {
       whatItIs: 'Machine-readable JSON-LD tags that describe your organization, FAQs, products, and articles.',
       howToFix: 'Add JSON-LD structured data to key landing pages (not just the homepage).',
       actionLabel: 'Inspect in Studio',
-      actionHref: '/tool',
+      actionHref: '/dashboard/tool',
     },
     {
       id: 'core_web_vitals',
@@ -266,7 +266,7 @@ export function buildDiscoverabilityChecklist(input: {
       whatItIs: 'Ensures your pages render cleanly on mobile devices since Google uses mobile-first indexing.',
       howToFix: 'Switch to Mobile viewport in Visual Studio to preview your live pages on mobile screens.',
       actionLabel: 'Test in Visual Studio',
-      actionHref: '/tool',
+      actionHref: '/dashboard/tool',
     },
 
     // 4. Content and authority (6)
@@ -290,7 +290,7 @@ export function buildDiscoverabilityChecklist(input: {
       whatItIs: 'Covers a topic thoroughly with related subtopics and structured H2/H3 sections rather than keyword stuffing.',
       howToFix: 'Use Visual Studio → Improve tab or Content Intelligence Agent to expand thin sections.',
       actionLabel: 'Optimize in Studio',
-      actionHref: '/tool',
+      actionHref: '/dashboard/tool',
     },
     {
       id: 'topic_clusters',
@@ -345,7 +345,7 @@ export function buildDiscoverabilityChecklist(input: {
       whatItIs: 'Controls how your links look (title, description, preview image) when shared on LinkedIn, Slack, or WhatsApp.',
       howToFix: 'Inspect og:title, og:description, and og:image in Visual Studio → Page & SERP Preview.',
       actionLabel: 'Preview in Studio',
-      actionHref: '/tool',
+      actionHref: '/dashboard/tool',
     },
     {
       id: 'social_media_optimization',
@@ -367,7 +367,7 @@ export function buildDiscoverabilityChecklist(input: {
       whatItIs: 'Conversion Rate Optimization turns organic visitors into signups or demos with clear headlines and CTAs.',
       howToFix: 'Test stronger hero headlines and CTAs in Visual Studio → Improve tab.',
       actionLabel: 'Optimize CTAs in Studio',
-      actionHref: '/tool',
+      actionHref: '/dashboard/tool',
     },
     {
       id: 'orm',
@@ -389,7 +389,7 @@ export function buildDiscoverabilityChecklist(input: {
       whatItIs: 'Ensures every key page has a clean, compelling snippet when shared in feeds or messaging apps.',
       howToFix: 'Use Visual Studio → SERP & Social Preview to polish your headline and summary.',
       actionLabel: 'Preview in Studio',
-      actionHref: '/tool',
+      actionHref: '/dashboard/tool',
     },
   ];
 

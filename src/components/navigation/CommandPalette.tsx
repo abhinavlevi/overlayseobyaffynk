@@ -181,7 +181,7 @@ export function CommandPalette() {
         label: 'Open Visual Studio',
         description: 'Inspect live pages, run Surf/Audit mode, and edit SEO/AEO/GEO',
         category: 'Tools',
-        href: '/tool',
+        href: '/dashboard/tool',
         shortcut: 'G S',
         keywords: ['studio', 'inspector', 'surf', 'audit', 'editor'],
         icon: Sparkles,

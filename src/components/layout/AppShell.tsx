@@ -131,7 +131,7 @@ export function AppShell({
         { label: 'AI Agents', href: '/dashboard/agents', icon: Bot },
         {
           label: 'Visual Studio',
-          href: '/tool',
+          href: '/dashboard/tool',
           icon: Compass,
           badge: typeof studioUnlocked === 'boolean' ? (studioUnlocked ? 'ready' : 'locked') : null,
         },

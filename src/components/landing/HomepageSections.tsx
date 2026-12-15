@@ -169,7 +169,7 @@ const ECOSYSTEM_PILLARS = [
     title: 'Content Intelligence',
     desc: 'Website content understanding, semantic coverage, brand voice alignment, and context-aware optimization.',
     points: ['Section & intent classification', 'Brand voice preservation', 'Topic depth analysis'],
-    href: '/tool',
+    href: '/dashboard/tool',
     cta: 'See Visual Studio',
     span: 'lg:col-span-4',
   },
@@ -411,7 +411,7 @@ export function MultiLayerInspectorSection() {
               <p className="text-sm text-[#8a8f98] leading-relaxed">{layer.finding}</p>
             </div>
             <Link
-              href="/tool"
+              href="/dashboard/tool"
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#f7f8f8] text-[#08090a] text-xs font-semibold hover:bg-white transition-colors"
             >
               Inspect your own site in Visual Studio <ArrowRight className="w-3.5 h-3.5" />
@@ -531,7 +531,7 @@ export function BeforeAfterWorkflowSection() {
                 </button>
               ))}
             </div>
-            <Link href="/tool" className="text-xs font-medium text-emerald-400 hover:underline inline-flex items-center gap-1">
+            <Link href="/dashboard/tool" className="text-xs font-medium text-emerald-400 hover:underline inline-flex items-center gap-1">
               Open Visual Studio <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
