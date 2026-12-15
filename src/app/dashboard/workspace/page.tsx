@@ -70,6 +70,10 @@ export default function WorkspaceSettingsPage() {
   // Danger zone
   const [transferTarget, setTransferTarget] = useState('');
   const [deleteConfirmName, setDeleteConfirmName] = useState('');
+  const [transferring, setTransferring] = useState(false);
+  const [requestingDelete, setRequestingDelete] = useState(false);
+  const [busyInviteId, setBusyInviteId] = useState<string | null>(null);
+  const [busyMemberId, setBusyMemberId] = useState<string | null>(null);
 
   // Team
   const [members, setMembers] = useState<MemberRow[]>([]);
@@ -202,26 +206,38 @@ export default function WorkspaceSettingsPage() {
   };
 
   const handleRevokeInvite = async (invitationId: string) => {
-    const res = await fetch(`/api/workspaces/members?invitationId=${encodeURIComponent(invitationId)}`, {
-      method: 'DELETE',
-    });
-    if (res.ok) {
-      notify({ tone: 'info', title: 'Invitation revoked' });
-      loadAll();
+    if (busyInviteId) return;
+    setBusyInviteId(invitationId);
+    try {
+      const res = await fetch(`/api/workspaces/members?invitationId=${encodeURIComponent(invitationId)}`, {
+        method: 'DELETE',
+      });
+      if (res.ok) {
+        notify({ tone: 'info', title: 'Invitation revoked' });
+        loadAll();
+      }
+    } finally {
+      setBusyInviteId(null);
     }
   };
 
   const handleRemoveMember = async (userId: string) => {
-    const res = await fetch(`/api/workspaces/members?userId=${encodeURIComponent(userId)}`, {
-      method: 'DELETE',
-    });
-    const json = await res.json().catch(() => null);
-    if (!res.ok) {
-      notify({ tone: 'error', title: 'Failed', description: json?.error || 'Could not remove member' });
-      return;
+    if (busyMemberId) return;
+    setBusyMemberId(userId);
+    try {
+      const res = await fetch(`/api/workspaces/members?userId=${encodeURIComponent(userId)}`, {
+        method: 'DELETE',
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        notify({ tone: 'error', title: 'Failed', description: json?.error || 'Could not remove member' });
+        return;
+      }
+      notify({ tone: 'info', title: 'Member removed' });
+      loadAll();
+    } finally {
+      setBusyMemberId(null);
     }
-    notify({ tone: 'info', title: 'Member removed' });
-    loadAll();
   };
 
   const handleUpdateMemberRole = async (userId: string, nextRole: string) => {
@@ -298,34 +314,45 @@ export default function WorkspaceSettingsPage() {
   };
 
   const handleTransferOwnership = async () => {
-    if (!transferTarget) return;
-    const res = await fetch('/api/workspaces/settings', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'transfer_ownership', targetUserId: transferTarget }),
-    });
-    const json = await res.json();
-    if (!res.ok || !json.ok) {
-      notify({ tone: 'error', title: 'Transfer failed', description: json.error });
-      return;
+    if (!transferTarget || transferring) return;
+    setTransferring(true);
+    try {
+      const res = await fetch('/api/workspaces/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'transfer_ownership', targetUserId: transferTarget }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        notify({ tone: 'error', title: 'Transfer failed', description: json.error });
+        return;
+      }
+      notify({ tone: 'success', title: 'Ownership transferred' });
+      loadAll();
+    } finally {
+      setTransferring(false);
     }
-    notify({ tone: 'success', title: 'Ownership transferred' });
-    loadAll();
   };
 
   const handleRequestDeletion = async () => {
-    const res = await fetch('/api/workspaces/settings', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'request_deletion', confirmName: deleteConfirmName }),
-    });
-    const json = await res.json();
-    if (!res.ok || !json.ok) {
-      notify({ tone: 'error', title: 'Deletion request failed', description: json.error });
-      return;
+    if (requestingDelete) return;
+    setRequestingDelete(true);
+    try {
+      const res = await fetch('/api/workspaces/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'request_deletion', confirmName: deleteConfirmName }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        notify({ tone: 'error', title: 'Deletion request failed', description: json.error });
+        return;
+      }
+      notify({ tone: 'warning', title: 'Workspace staged for deletion' });
+      loadAll();
+    } finally {
+      setRequestingDelete(false);
     }
-    notify({ tone: 'warning', title: 'Workspace staged for deletion' });
-    loadAll();
   };
 
   const tabs: Array<{ id: TabKey; label: string; icon: React.ComponentType<{ className?: string }> }> = [
@@ -487,10 +514,11 @@ export default function WorkspaceSettingsPage() {
                         <button
                           type="button"
                           onClick={handleTransferOwnership}
-                          disabled={!transferTarget}
-                          className="px-3.5 py-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] text-xs font-medium disabled:opacity-40 cursor-pointer shrink-0"
+                          disabled={!transferTarget || transferring}
+                          className="px-3.5 py-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] text-xs font-medium inline-flex items-center gap-1.5 disabled:opacity-40 cursor-pointer shrink-0"
                         >
-                          Transfer
+                          {transferring && <Loader2 className="w-3 h-3 animate-spin" />}
+                          {transferring ? 'Transferring…' : 'Transfer'}
                         </button>
                       </div>
                     </div>
@@ -511,10 +539,11 @@ export default function WorkspaceSettingsPage() {
                         <button
                           type="button"
                           onClick={handleRequestDeletion}
-                          disabled={deleteConfirmName !== wsName}
-                          className="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold disabled:opacity-40 cursor-pointer shrink-0"
+                          disabled={deleteConfirmName !== wsName || requestingDelete}
+                          className="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-40 cursor-pointer shrink-0"
                         >
-                          Stage Delete
+                          {requestingDelete && <Loader2 className="w-3 h-3 animate-spin" />}
+                          {requestingDelete ? 'Staging…' : 'Stage Delete'}
                         </button>
                       </div>
                     </div>

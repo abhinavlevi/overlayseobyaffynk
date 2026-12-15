@@ -16,6 +16,7 @@ import {
   LayoutDashboard,
   Lock,
   LogOut,
+  Loader2,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -99,7 +100,13 @@ export function AppShell({
   const [collapsed, setCollapsed] = useState<boolean>(() => readLocalCollapsed(null));
   const [userId, setUserId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
   const mobileMenuBtnRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    setPendingHref(null);
+  }, [pathname]);
 
   const navGroups: NavGroup[] = [
     {
@@ -224,9 +231,14 @@ export function AppShell({
   }, [mobileNavOpen]);
 
   const handleSignOut = async () => {
-    if (!isSupabaseConfigured()) return;
-    await createSupabaseBrowserClient().auth.signOut();
-    router.push('/login');
+    if (!isSupabaseConfigured() || signingOut) return;
+    setSigningOut(true);
+    try {
+      await createSupabaseBrowserClient().auth.signOut();
+      router.push('/login');
+    } catch {
+      setSigningOut(false);
+    }
   };
 
   const isRouteActive = (item: NavItem) => {
@@ -325,17 +337,24 @@ export function AppShell({
                       title={isCollapsed && !isMobile ? item.label : undefined}
                       aria-label={item.label}
                       aria-current={active ? 'page' : undefined}
-                      onClick={() => setMobileNavOpen(false)}
+                      onClick={() => {
+                        if (item.href !== pathname) setPendingHref(item.href);
+                        setMobileNavOpen(false);
+                      }}
                       className={`group relative flex items-center ${
                         isCollapsed && !isMobile ? 'justify-center px-2 py-2.5' : 'justify-between px-2.5 py-2'
-                      } rounded-xl text-xs font-medium transition-all motion-reduce:transition-none ${
+                      } rounded-xl text-xs font-medium transition-all motion-reduce:transition-none active:scale-[0.98] ${
                         active
                           ? 'bg-[var(--bg-page)] text-[var(--text-primary)] border border-[var(--border-hairline)] shadow-xs'
                           : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-page)]/60 border border-transparent'
                       }`}
                     >
                       <span className="inline-flex items-center gap-2.5 min-w-0">
-                        <Icon className="w-4 h-4 shrink-0" />
+                        {pendingHref === item.href ? (
+                          <Loader2 className="w-4 h-4 shrink-0 animate-spin text-emerald-500" />
+                        ) : (
+                          <Icon className="w-4 h-4 shrink-0" />
+                        )}
                         {(!isCollapsed || isMobile) && <span className="truncate">{item.label}</span>}
                       </span>
                       {(!isCollapsed || isMobile) && (
@@ -381,14 +400,19 @@ export function AppShell({
         <button
           type="button"
           onClick={handleSignOut}
+          disabled={signingOut}
           title={isCollapsed && !isMobile ? 'Sign out' : undefined}
           aria-label="Sign out"
           className={`w-full flex items-center ${
             isCollapsed && !isMobile ? 'justify-center p-2.5' : 'gap-2 px-2.5 py-2'
-          } rounded-xl text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-page)]/60 transition-colors cursor-pointer`}
+          } rounded-xl text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-page)]/60 transition-colors cursor-pointer disabled:opacity-50`}
         >
-          <LogOut className="w-3.5 h-3.5 shrink-0" />
-          {(!isCollapsed || isMobile) && <span>Sign out</span>}
+          {signingOut ? (
+            <Loader2 className="w-3.5 h-3.5 shrink-0 animate-spin" />
+          ) : (
+            <LogOut className="w-3.5 h-3.5 shrink-0" />
+          )}
+          {(!isCollapsed || isMobile) && <span>{signingOut ? 'Signing out…' : 'Sign out'}</span>}
         </button>
       </div>
     </div>

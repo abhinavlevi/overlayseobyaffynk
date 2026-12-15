@@ -183,6 +183,8 @@ export default function OnboardingPage() {
   const [siteWarning, setSiteWarning] = useState<string | null>(null);
   const [platformSupported, setPlatformSupported] = useState<boolean>(true);
   const [platformRequested, setPlatformRequested] = useState<boolean>(false);
+  const [requestingPlatform, setRequestingPlatform] = useState<boolean>(false);
+  const [savingStep, setSavingStep] = useState<boolean>(false);
   const [siteValidated, setSiteValidated] = useState(false);
   const [sitePreview, setSitePreview] = useState<{
     domain: string;
@@ -971,20 +973,28 @@ export default function OnboardingPage() {
                           ) : (
                             <button
                               type="button"
+                              disabled={requestingPlatform}
                               onClick={async () => {
-                                await fetch('/api/platform-requests', {
-                                  method: 'POST',
-                                  headers: { 'Content-Type': 'application/json' },
-                                  body: JSON.stringify({
-                                    platform: sitePreview.detectedPlatform,
-                                    domain: sitePreview.domain,
-                                  }),
-                                });
-                                setPlatformRequested(true);
+                                if (requestingPlatform) return;
+                                setRequestingPlatform(true);
+                                try {
+                                  await fetch('/api/platform-requests', {
+                                    method: 'POST',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    body: JSON.stringify({
+                                      platform: sitePreview.detectedPlatform,
+                                      domain: sitePreview.domain,
+                                    }),
+                                  });
+                                  setPlatformRequested(true);
+                                } finally {
+                                  setRequestingPlatform(false);
+                                }
                               }}
-                              className="px-3 py-1.5 rounded-lg bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] text-[11px] font-semibold cursor-pointer"
+                              className="px-3 py-1.5 rounded-lg bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] text-[11px] font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                             >
-                              Request {sitePreview.detectedPlatform} Support
+                              {requestingPlatform && <Loader2 className="w-3 h-3 animate-spin" />}
+                              {requestingPlatform ? 'Submitting…' : `Request ${sitePreview.detectedPlatform} Support`}
                             </button>
                           )}
                         </div>
@@ -1066,14 +1076,28 @@ export default function OnboardingPage() {
                   </button>
                   <button
                     type="button"
-                    disabled={!siteValidated || fullName.trim().length < 2 || workspaceName.trim().length < 2}
+                    disabled={savingStep || !siteValidated || fullName.trim().length < 2 || workspaceName.trim().length < 2}
                     onClick={async () => {
-                      const saved = await persistToSupabase(2, false, 'save_basic');
-                      if (saved || syncStatus === 'local') setStep(2);
+                      if (savingStep) return;
+                      setSavingStep(true);
+                      try {
+                        const saved = await persistToSupabase(2, false, 'save_basic');
+                        if (saved || syncStatus === 'local') setStep(2);
+                      } finally {
+                        setSavingStep(false);
+                      }
                     }}
-                    className="px-5 py-2.5 rounded-xl bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-40 cursor-pointer"
+                    className="px-5 py-2.5 rounded-xl bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-40 cursor-pointer active:scale-[0.98] transition-all"
                   >
-                    Save &amp; Continue <ArrowRight className="w-3.5 h-3.5" />
+                    {savingStep ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" /> Saving…
+                      </>
+                    ) : (
+                      <>
+                        Save &amp; Continue <ArrowRight className="w-3.5 h-3.5" />
+                      </>
+                    )}
                   </button>
                 </div>
               </section>
