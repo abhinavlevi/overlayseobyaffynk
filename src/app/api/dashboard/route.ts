@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getActiveWorkspace } from "@/lib/supabase/workspace";
 import { getWorkspaceAccessGate } from "@/lib/security/studioGate";
+import { buildDiscoverabilityChecklist } from "@/lib/seo/discoverabilityChecklist";
 
 export async function GET() {
   try {
@@ -51,7 +52,7 @@ export async function GET() {
         supabase.from("audience_profiles").select("*").eq("website_id", website.id).maybeSingle(),
         supabase.from("ai_readiness_assessments").select("*").eq("website_id", website.id).maybeSingle(),
         supabase.from("audit_runs").select("*").eq("website_id", website.id).order("started_at", { ascending: false }).limit(1).maybeSingle(),
-        supabase.from("website_pages").select("url, title, meta_description, word_count").eq("website_id", website.id).limit(20),
+        supabase.from("website_pages").select("url, title, meta_description, word_count, h1_count, schema_types, canonical_url").eq("website_id", website.id).limit(20),
       ]);
 
     // Build dynamic next steps from actual database findings
@@ -107,6 +108,14 @@ export async function GET() {
       cta: "Launch Studio",
     });
 
+    const discoverabilityChecklist = buildDiscoverabilityChecklist({
+      website,
+      latestAudit,
+      pages: pages || [],
+      brand,
+      audience,
+    });
+
     return NextResponse.json({
       authenticated: true,
       userFirstName: firstName,
@@ -116,6 +125,7 @@ export async function GET() {
       audience,
       readiness,
       latestAudit,
+      discoverabilityChecklist,
       pagesCount: pages?.length || latestAudit?.pages_discovered || 0,
       pages: pages || [],
       nextSteps: nextSteps.slice(0, 5),
