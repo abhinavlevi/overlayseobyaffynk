@@ -238,6 +238,13 @@ export default function OnboardingPage() {
       if (saved) {
         const d = JSON.parse(saved);
         if (typeof d.step === 'number') setStep(d.step);
+        if (d.fullName) setFullName(d.fullName);
+        if (d.workspaceName) setWorkspaceName(d.workspaceName);
+        if (d.company) setCompany(d.company);
+        if (d.jobTitle) setJobTitle(d.jobTitle);
+        if (d.basicSaved) setBasicSaved(Boolean(d.basicSaved));
+        if (d.verificationToken) setVerificationToken(d.verificationToken);
+        if (d.domainVerified) setDomainVerified(Boolean(d.domainVerified));
         if (d.websiteUrl) setWebsiteUrl(d.websiteUrl);
         if (d.websiteName) setWebsiteName(d.websiteName);
         if (d.primaryCountry) setPrimaryCountry(d.primaryCountry);
@@ -344,13 +351,21 @@ export default function OnboardingPage() {
       .finally(() => setLoadingResume(false));
   }, []);
 
-  // Auto-persist local draft
+  // Auto-persist local draft (skip until initial hydration completes so reload never clobbers saved state)
   useEffect(() => {
+    if (loadingResume) return;
     try {
       localStorage.setItem(
         'overlayseo-onboarding-v2',
         JSON.stringify({
           step,
+          fullName,
+          workspaceName,
+          company,
+          jobTitle,
+          basicSaved,
+          verificationToken,
+          domainVerified,
           websiteUrl,
           websiteName,
           primaryCountry,
@@ -378,7 +393,8 @@ export default function OnboardingPage() {
       );
     } catch {}
   }, [
-    step, websiteUrl, websiteName, primaryCountry, primaryLanguage, siteValidated, sitePreview,
+    loadingResume, step, fullName, workspaceName, company, jobTitle, basicSaved, verificationToken, domainVerified,
+    websiteUrl, websiteName, primaryCountry, primaryLanguage, siteValidated, sitePreview,
     businessDescription, niche, offerings, differentiators, primaryAudience, targetLocations,
     customerProblem, customerType, toneStyles, contentLength, preferredWords, avoidPhrases,
     seoGoals, priorityPages, competitorsInput, targetKeywords, discoveryStats,
@@ -1485,6 +1501,25 @@ export default function OnboardingPage() {
                     );
                   })}
                 </div>
+
+                {!discoveryRunning && !discoveryStats && !discoveryError && (
+                  <div className="flex items-center justify-between pt-3 border-t border-[var(--border-hairline)]">
+                    <button
+                      type="button"
+                      onClick={() => goToStep(6)}
+                      className="px-4 py-2 rounded-xl border border-[var(--border-hairline)] text-xs font-medium cursor-pointer"
+                    >
+                      Back
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleRunDiscovery}
+                      className="px-5 py-2.5 rounded-xl bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" /> Start Website Discovery
+                    </button>
+                  </div>
+                )}
 
                 {discoveryError && (
                   <div className="p-4 rounded-xl border border-[var(--status-error-border)] bg-[var(--status-error-bg)] space-y-3">
