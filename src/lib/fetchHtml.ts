@@ -106,14 +106,16 @@ function fetchViaNodeHttp(targetUrl: string): Promise<{ status: number; location
       parsed,
       {
         method: 'GET',
-        timeout: 4500,
+        timeout: 15000,
         headers: {
           'User-Agent': DEFAULT_UA,
           'X-OverlaySEO-Crawler': '1',
           Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
           'Accept-Language': 'en-US,en;q=0.9',
+          'Accept-Encoding': 'identity',
+          Connection: 'close',
         },
-        ...(isHttps ? { rejectUnauthorized: false } : {}),
+        ...(isHttps ? { rejectUnauthorized: false, ALPNProtocols: ['http/1.1'] } : {}),
       },
       (res) => {
         const status = res.statusCode || 200;
@@ -208,9 +210,11 @@ export async function fetchHtml(targetUrl: string): Promise<FetchHtmlResult> {
       }
 
       let fallbackErr: Error | null = null;
+      const errDetail = `${err instanceof Error ? err.message : ''} ${(err as { cause?: { code?: string; message?: string } })?.cause?.code || ''} ${(err as { cause?: { message?: string } })?.cause?.message || ''}`.toLowerCase();
+      const isHttp2Err = errDetail.includes('nghttp2') || errDetail.includes('http2') || errDetail.includes('protocol_error');
 
-      // Fallback 1: Node HTTP/2 (for servers that require ALPN h2 or reject HTTP/1.1)
-      if (currentUrl.startsWith('https://')) {
+      // Fallback 1: Node HTTP/2 (skip if the primary error was already an HTTP/2 stream/protocol rejection)
+      if (currentUrl.startsWith('https://') && !isHttp2Err) {
         try {
           const h2Res = await fetchViaHttp2(currentUrl);
           if (h2Res.status >= 300 && h2Res.status < 400 && h2Res.location) {
@@ -227,7 +231,7 @@ export async function fetchHtml(targetUrl: string): Promise<FetchHtmlResult> {
         }
       }
 
-      // Fallback 2: Node HTTP/1.1
+      // Fallback 2: Node HTTP/1.1 (forces ALPN http/1.1 with 15s timeout for slow uncached origins)
       try {
         const nodeRes = await fetchViaNodeHttp(currentUrl);
         if (nodeRes.status >= 300 && nodeRes.status < 400 && nodeRes.location) {
@@ -240,18 +244,19 @@ export async function fetchHtml(targetUrl: string): Promise<FetchHtmlResult> {
         }
         return { html: nodeRes.html, status: nodeRes.status, finalUrl: currentUrl };
       } catch (e) {
-        if (!fallbackErr && e instanceof Error) fallbackErr = e;
+        if (e instanceof Error) fallbackErr = e;
       }
 
-      // Fallback 3: system curl (without -L to prevent unvalidated redirects)
+      // Fallback 3: system curl forced to HTTP/1.1 (without -L to prevent unvalidated redirects)
       try {
         const marker = '__AFFYNK_STATUS__:';
         const { stdout } = await execFileAsync(
           'curl',
           [
             '-sS',
+            '--http1.1',
             '--max-time',
-            '10',
+            '15',
             '--max-filesize',
             String(MAX_HTML_BYTES),
             '-A',

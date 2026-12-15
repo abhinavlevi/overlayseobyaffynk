@@ -10,6 +10,8 @@ import { assertWorkspacePermission } from "@/lib/saas/rbac";
 import { recordUsageOnce } from "@/lib/saas/entitlements";
 import { diagnoseCrawlFailure } from "@/lib/seo/platformSupport";
 
+export const maxDuration = 60;
+
 interface DiscoveredSection {
   section_type: string;
   label: string;
