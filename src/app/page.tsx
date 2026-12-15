@@ -1072,28 +1072,28 @@ export default function LandingPage() {
       {/* ── Section 1: Hero + Product Showcase (ALWAYS DARK) ────────────────── */}
       <section data-theme="dark" className="bg-[#08090a] text-[#f7f8f8] pt-16 pb-20 sm:pt-24 sm:pb-28 px-5 sm:px-8 border-b border-white/[0.06]">
         <div className="max-w-[1280px] mx-auto space-y-14">
-          <div className="space-y-7">
+          <div className="space-y-6">
             <h1 className="max-w-3xl text-4xl sm:text-5xl lg:text-[60px] font-medium tracking-[-0.035em] text-[#f7f8f8] leading-[1.05]">
-              Website intelligence for search, AI answers, and growth
+              Understand, audit, and optimize your website for Google and AI search.
             </h1>
             <p className="max-w-2xl text-sm sm:text-base text-[#8a8f98] leading-relaxed">
-              Understand your entire website, uncover Traditional SEO, AEO, and GEO opportunities, run specialist AI agents with approval controls, and preview improvements in Visual Studio.
+              OverlaySEO scans your live site, runs a 29-point SEO, AEO &amp; GEO check, and lets AI agents draft verified fixes you approve.
             </p>
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex flex-wrap items-center gap-3">
                 <Link
-                  href="/signup"
+                  href="/tool"
                   className="px-4 py-2 rounded-lg bg-[#f7f8f8] hover:bg-white text-[#08090a] text-[13px] font-medium transition-colors"
                 >
-                  Start analyzing free
+                  Get started
                 </Link>
-                <Link
-                  href="/tool"
+                <a
+                  href="#demo"
                   className="px-4 py-2 rounded-lg bg-[#16171a] hover:bg-[#1e2024] border border-white/[0.08] text-[#f7f8f8] text-[13px] font-medium transition-colors"
                 >
-                  Open Visual Studio
-                </Link>
+                  Request a demo
+                </a>
               </div>
 
               <Link
@@ -1101,7 +1101,7 @@ export default function LandingPage() {
                 className="inline-flex items-center gap-2 self-start sm:self-auto px-3 py-1.5 rounded-lg border border-white/[0.08] bg-[#101113] hover:border-white/[0.15] text-xs text-[#8a8f98] hover:text-[#f7f8f8] transition-colors"
               >
                 <span className="px-1.5 py-0.5 rounded bg-white/[0.08] text-[#f7f8f8] text-[10px] font-medium">New</span>
-                <span>AI Agents + 29-Point Audit</span>
+                <span>AI Agents &amp; Visual Studio</span>
                 <ArrowRight className="w-3 h-3" />
               </Link>
             </div>
@@ -1113,7 +1113,7 @@ export default function LandingPage() {
                   type="text"
                   value={quickUrl}
                   onChange={(e) => setQuickUrl(e.target.value)}
-                  placeholder="Enter any live URL to inspect (e.g. linear.app)"
+                  placeholder="Enter any live URL to inspect (e.g. stripe.com)"
                   className="w-full bg-transparent text-xs text-[#f7f8f8] placeholder:text-[#5e646e] outline-none py-1.5"
                 />
                 <button
