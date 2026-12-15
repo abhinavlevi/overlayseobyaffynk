@@ -4,8 +4,10 @@ import React, { useState } from 'react';
 import {
   CheckCircle2,
   Copy,
+  Download,
   FileCode2,
   Globe,
+  Info,
   Loader2,
   ShieldAlert,
   ShieldCheck,
@@ -33,7 +35,7 @@ export function DomainVerificationCard({
   onVerified?: () => void;
 }) {
   const { notify } = useToast();
-  const [method, setMethod] = useState<Method>('dns_txt');
+  const [method, setMethod] = useState<Method>('meta_tag');
   const [checking, setChecking] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(verificationError || null);
 
@@ -44,6 +46,33 @@ export function DomainVerificationCard({
   const copyValue = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
     notify({ tone: 'success', title: 'Copied', description: `${label} copied to clipboard.` });
+  };
+
+  const downloadVerificationFile = () => {
+    const blob = new Blob([verificationToken], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'overlayseo-verify.txt';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    notify({
+      tone: 'success',
+      title: 'Downloaded overlayseo-verify.txt',
+      description: 'Upload this file into /.well-known/ on your website.',
+    });
+  };
+
+  const copyTeammateInstructions = () => {
+    const text =
+      method === 'meta_tag'
+        ? `Hi! Please add this safe verification meta tag inside the <head> of https://${rootDomain} so we can verify ownership in OverlaySEO:\n\n${metaTag}`
+        : method === 'html_file'
+          ? `Hi! Please upload a plain text file at ${filePath} containing only this token so we can verify ownership in OverlaySEO:\n\n${verificationToken}`
+          : `Hi! Please add this passive DNS TXT record on ${rootDomain} (it does not affect website or email routing):\n\nType: TXT\nHost / Name: @\nValue: ${txtRecord}`;
+    copyValue(text, 'Instructions for your team');
   };
 
   const handleVerify = async () => {
@@ -114,20 +143,36 @@ export function DomainVerificationCard({
               Verify ownership of {rootDomain}
             </h2>
             <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">
-              Your domain is saved as <span className="font-semibold">pending verification</span>.
-              Visual Studio and full site operations unlock only after we verify that you control{' '}
-              <span className="font-mono">{rootDomain}</span>.
+              Pick whichever option is easiest for you or your team. All three methods are{' '}
+              <span className="font-semibold text-[var(--text-primary)]">read-only &amp; 100% safe</span>
+              —they only confirm you own <span className="font-mono">{rootDomain}</span> and never
+              change your site, traffic, or email.
             </p>
           </div>
         </div>
       </div>
 
       {/* Method Tabs */}
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         {[
-          { id: 'dns_txt' as Method, label: 'DNS TXT Record', icon: Globe },
-          { id: 'html_file' as Method, label: 'HTML File', icon: FileCode2 },
-          { id: 'meta_tag' as Method, label: 'Meta Tag', icon: Tag },
+          {
+            id: 'meta_tag' as Method,
+            label: 'HTML Meta Tag',
+            badge: 'Best for SEO / CMS',
+            icon: Tag,
+          },
+          {
+            id: 'dns_txt' as Method,
+            label: 'DNS TXT Record',
+            badge: 'Firewall-proof',
+            icon: Globe,
+          },
+          {
+            id: 'html_file' as Method,
+            label: 'Verification File',
+            badge: 'For Developers',
+            icon: FileCode2,
+          },
         ].map((tab) => {
           const Icon = tab.icon;
           const active = method === tab.id;
@@ -136,14 +181,25 @@ export function DomainVerificationCard({
               key={tab.id}
               type="button"
               onClick={() => setMethod(tab.id)}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border transition-colors ${
+              className={`flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-left text-xs font-medium border transition-colors ${
                 active
                   ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] border-transparent'
                   : 'bg-[var(--bg-page)] text-[var(--text-secondary)] border-[var(--border-hairline)] hover:border-[var(--border-strong)]'
               }`}
             >
-              <Icon className="w-3.5 h-3.5" />
-              {tab.label}
+              <span className="inline-flex items-center gap-1.5 font-semibold">
+                <Icon className="w-3.5 h-3.5 shrink-0" />
+                {tab.label}
+              </span>
+              <span
+                className={`text-[10px] px-1.5 py-0.5 rounded-md ${
+                  active
+                    ? 'bg-white/15 text-current'
+                    : 'bg-[var(--bg-subtle)] text-[var(--text-muted)]'
+                }`}
+              >
+                {tab.badge}
+              </span>
             </button>
           );
         })}
@@ -151,51 +207,15 @@ export function DomainVerificationCard({
 
       {/* Instructions */}
       <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] p-4 space-y-3 text-xs">
-        {method === 'dns_txt' && (
-          <>
-            <p className="text-[var(--text-secondary)]">
-              Add the following <span className="font-semibold">TXT record</span> to the DNS
-              settings for <span className="font-mono font-semibold">{rootDomain}</span>:
-            </p>
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2 font-mono text-[11px]">
-              <span className="truncate">{txtRecord}</span>
-              <button
-                type="button"
-                onClick={() => copyValue(txtRecord, 'DNS TXT record')}
-                className="p-1 rounded hover:bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] shrink-0"
-                aria-label="Copy DNS TXT record"
-              >
-                <Copy className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </>
-        )}
-
-        {method === 'html_file' && (
-          <>
-            <p className="text-[var(--text-secondary)]">
-              Create a plain text file accessible at{' '}
-              <span className="font-mono font-semibold break-all">{filePath}</span> containing:
-            </p>
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2 font-mono text-[11px]">
-              <span className="truncate">{verificationToken}</span>
-              <button
-                type="button"
-                onClick={() => copyValue(verificationToken, 'Verification token')}
-                className="p-1 rounded hover:bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] shrink-0"
-                aria-label="Copy verification token"
-              >
-                <Copy className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </>
-        )}
-
         {method === 'meta_tag' && (
           <>
-            <p className="text-[var(--text-secondary)]">
-              Add this meta tag inside the <span className="font-mono">&lt;head&gt;</span> of{' '}
-              <span className="font-mono font-semibold">https://{rootDomain}</span>:
+            <p className="text-[var(--text-secondary)] leading-relaxed">
+              <span className="font-semibold text-[var(--text-primary)]">No DNS or server access needed.</span>{' '}
+              Paste this tag into your site&apos;s <span className="font-mono">&lt;head&gt;</span>{' '}
+              (in WordPress via <span className="font-medium">WPCode / Header &amp; Footer</span>,
+              Webflow <span className="font-medium">Custom Code</span>, Shopify{' '}
+              <span className="font-medium">theme.liquid</span>, or{' '}
+              <span className="font-medium">Google Tag Manager</span>):
             </p>
             <div className="flex items-center justify-between gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2 font-mono text-[11px]">
               <span className="truncate">{metaTag}</span>
@@ -208,6 +228,82 @@ export function DomainVerificationCard({
                 <Copy className="w-3.5 h-3.5" />
               </button>
             </div>
+            <p className="flex items-start gap-1.5 text-[11px] text-[var(--text-muted)]">
+              <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              Note: If your site has an aggressive bot firewall (like SiteGround Anti-Bot), use{' '}
+              <button
+                type="button"
+                onClick={() => setMethod('dns_txt')}
+                className="underline font-medium text-[var(--text-primary)]"
+              >
+                DNS TXT Record
+              </button>{' '}
+              instead so verification never gets blocked.
+            </p>
+          </>
+        )}
+
+        {method === 'dns_txt' && (
+          <>
+            <p className="text-[var(--text-secondary)] leading-relaxed">
+              Add a passive <span className="font-semibold text-[var(--text-primary)]">TXT record</span>{' '}
+              in your domain registrar or DNS provider (Cloudflare, GoDaddy, Namecheap, SiteGround).
+              This is a harmless text label—it will <span className="font-semibold">never</span> affect
+              your website, email, or traffic:
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+              <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2">
+                <div className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">Type</div>
+                <div className="font-mono font-semibold mt-0.5">TXT</div>
+              </div>
+              <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2">
+                <div className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">Host / Name</div>
+                <div className="font-mono font-semibold mt-0.5">@ (or {rootDomain})</div>
+              </div>
+              <div className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2 flex items-center justify-between gap-2 sm:col-span-1">
+                <div className="min-w-0">
+                  <div className="text-[10px] uppercase tracking-wide text-[var(--text-muted)]">Value</div>
+                  <div className="font-mono truncate mt-0.5">{txtRecord}</div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => copyValue(txtRecord, 'DNS TXT record')}
+                  className="p-1 rounded hover:bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)] shrink-0"
+                  aria-label="Copy DNS TXT record"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+
+        {method === 'html_file' && (
+          <>
+            <p className="text-[var(--text-secondary)] leading-relaxed">
+              Download the verification file and upload it to your website so it is reachable at{' '}
+              <span className="font-mono font-semibold break-all">{filePath}</span>:
+            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-3 py-2 font-mono text-[11px]">
+              <span className="truncate">{verificationToken}</span>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={downloadVerificationFile}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded border border-[var(--border-hairline)] hover:bg-[var(--bg-subtle)] text-[var(--text-primary)] font-sans text-[11px] font-medium"
+                >
+                  <Download className="w-3 h-3" /> Download .txt
+                </button>
+                <button
+                  type="button"
+                  onClick={() => copyValue(verificationToken, 'Verification token')}
+                  className="p-1 rounded hover:bg-[var(--bg-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  aria-label="Copy verification token"
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
           </>
         )}
       </div>
@@ -218,7 +314,14 @@ export function DomainVerificationCard({
         </div>
       )}
 
-      <div className="flex items-center justify-end">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={copyTeammateInstructions}
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[var(--border-hairline)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors"
+        >
+          <Copy className="w-3.5 h-3.5" /> Copy instructions for dev / IT
+        </button>
         <button
           type="button"
           onClick={handleVerify}
