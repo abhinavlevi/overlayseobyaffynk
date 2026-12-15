@@ -12,6 +12,7 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url);
   const targetUrl = searchParams.get('url');
+  const staticDom = searchParams.get('static') === '1';
 
   if (!targetUrl) {
     return new Response('URL parameter is missing', { status: 400 });
@@ -51,6 +52,11 @@ export async function GET(request: Request) {
       );
     }
     const $ = cheerio.load(rawHtml);
+    if (staticDom) {
+      // Static DOM mode: strip target page <script> tags so hostname-lock / anti-clone JS
+      // cannot hijack the Studio canvas while preserving HTML, CSS, fonts, and images.
+      $('script').remove();
+    }
     const urlObj = new URL(cleanUrl);
     const origin = urlObj.origin;
 

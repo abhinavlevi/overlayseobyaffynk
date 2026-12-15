@@ -53,6 +53,7 @@ export const TargetCanvas: React.FC<TargetCanvasProps> = ({
   const [urlDraft, setUrlDraft] = useState(urlInput);
   const [viewport, setViewport] = useState<DeviceViewport>('desktop');
   const [sections, setSections] = useState<SectionLink[]>([]);
+  const [staticDom, setStaticDom] = useState(true);
 
   const [history, setHistory] = useState<string[]>([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
@@ -61,13 +62,13 @@ export const TargetCanvas: React.FC<TargetCanvasProps> = ({
     setUrlDraft(urlInput);
   }, [urlInput]);
 
-  const buildProxy = useCallback((url: string) => (
-    url ? `/api/proxy?url=${encodeURIComponent(url)}` : ''
-  ), []);
+  const buildProxy = useCallback((url: string, useStatic = staticDom) => (
+    url ? `/api/proxy?url=${encodeURIComponent(url)}${useStatic ? '&static=1' : ''}` : ''
+  ), [staticDom]);
 
   useEffect(() => {
     if (!urlInput) return;
-    const src = buildProxy(urlInput);
+    const src = buildProxy(urlInput, staticDom);
     if (src !== iframeSrc) {
       setIframeSrc(src);
       setIframeStatus('loading');
@@ -80,7 +81,7 @@ export const TargetCanvas: React.FC<TargetCanvasProps> = ({
       setHistoryIndex(prev => prev + 1);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [urlInput]);
+  }, [urlInput, staticDom]);
 
   const navigateTo = useCallback((url: string, addToHistory = true) => {
     let cleanUrl = url.trim();
@@ -297,6 +298,20 @@ export const TargetCanvas: React.FC<TargetCanvasProps> = ({
               <Eye className="w-3 h-3" /> Audit
             </button>
           </div>
+
+          {/* Static DOM / Live JS Toggle */}
+          <button
+            type="button"
+            onClick={() => setStaticDom((v) => !v)}
+            title="Static DOM prevents site anti-clone scripts from blocking Studio; switch to Live JS for interactive apps."
+            className={`px-2.5 py-1 text-xs font-medium rounded-lg border transition-colors cursor-pointer shrink-0 ${
+              staticDom
+                ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                : 'border-[var(--border-hairline)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]'
+            }`}
+          >
+            {staticDom ? 'Static DOM' : 'Live JS'}
+          </button>
 
           {/* Scan CTA */}
           <button
