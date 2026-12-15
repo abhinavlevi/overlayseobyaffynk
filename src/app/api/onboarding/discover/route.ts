@@ -48,6 +48,7 @@ function extractSections($: cheerio.CheerioAPI): DiscoveredSection[] {
 }
 
 export async function POST(req: Request) {
+  const wantsStream = new URL(req.url).searchParams.get("stream") === "1";
   const ctx = await getActiveWorkspace();
   if (!ctx) {
     return NextResponse.json({ ok: false, error: "Authentication required" }, { status: 401 });
@@ -66,21 +67,21 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "Discovery rate limit reached. Please wait a minute." }, { status: 429 });
   }
 
-  try {
+  const runDiscovery = async (emit?: (message: string) => void): Promise<{ statusCode: number; payload: Record<string, unknown> }> => {
     const body = await req.json();
     const rawUrl = String(body?.websiteUrl || "").trim();
     if (!rawUrl) {
-      return NextResponse.json({ ok: false, error: "Website URL is required for discovery." }, { status: 400 });
+      return { statusCode: 400, payload: { ok: false, error: "Website URL is required for discovery." } };
     }
 
     let parsedDomain;
     try {
       parsedDomain = parseWorkspaceDomain(rawUrl);
     } catch (err) {
-      return NextResponse.json(
-        { ok: false, error: err instanceof Error ? err.message : "Enter a valid website URL." },
-        { status: 400 }
-      );
+      return {
+        statusCode: 400,
+        payload: { ok: false, error: err instanceof Error ? err.message : "Enter a valid website URL." },
+      };
     }
 
     const supabaseCheck = await createSupabaseServerClient();
@@ -93,34 +94,30 @@ export async function POST(req: Request) {
     const workspaceRoot = (wsRow?.primary_root_domain as string | null) || parsedDomain.rootDomain;
     const domainCheck = isUrlAllowedForWorkspaceDomain(rawUrl, workspaceRoot);
     if (!domainCheck.allowed) {
-      return NextResponse.json(
-        { ok: false, code: "DOMAIN_LOCKED_TO_WORKSPACE", error: domainCheck.reason },
-        { status: 409 }
-      );
+      return {
+        statusCode: 409,
+        payload: { ok: false, code: "DOMAIN_LOCKED_TO_WORKSPACE", error: domainCheck.reason },
+      };
     }
 
     const origin = parsedDomain.origin;
     const domain = workspaceRoot;
 
     // 1. Fetch homepage
+    emit?.(`Connecting to ${domain} over HTTPS…`);
     let homeRes;
     try {
       homeRes = await fetchHtml(origin);
     } catch (err) {
       const reason = diagnoseCrawlFailure(0, "", err instanceof Error ? err.message : "Connection failed");
-      return NextResponse.json(
-        { ok: false, error: `Could not crawl ${domain}: ${reason}` },
-        { status: 422 }
-      );
+      return { statusCode: 422, payload: { ok: false, error: `Could not crawl ${domain}: ${reason}` } };
     }
     if (homeRes.status >= 400 || !homeRes.html || homeRes.html.trim().length < 40) {
       const reason = diagnoseCrawlFailure(homeRes.status, homeRes.html);
-      return NextResponse.json(
-        { ok: false, error: `Could not crawl ${domain}: ${reason}` },
-        { status: 422 }
-      );
+      return { statusCode: 422, payload: { ok: false, error: `Could not crawl ${domain}: ${reason}` } };
     }
 
+    emit?.("Mapping homepage sections, navigation & metadata…");
     const $home = cheerio.load(homeRes.html);
     const homeTitle = $home("title").first().text().trim() || domain;
     const homeMeta = ($home("meta[name='description']").attr("content") || "").trim();
@@ -141,6 +138,7 @@ export async function POST(req: Request) {
     });
 
     // 3. Probe sitemap.xml for additional real URLs (up to 25)
+    emit?.(`Checking ${domain}/sitemap.xml for key pages…`);
     let hasSitemap = false;
     try {
       const smRes = await fetchHtml(`${origin}/sitemap.xml`);
@@ -174,8 +172,11 @@ export async function POST(req: Request) {
     const topicTokens = new Set<string>();
     const stopWords = new Set(["about", "home", "your", "with", "from", "this", "that", "more", "learn", "page", "site", "privacy", "terms"]);
 
-    for (const pageUrl of pagesToAnalyze) {
+    for (let idx = 0; idx < pagesToAnalyze.length; idx++) {
+      const pageUrl = pagesToAnalyze[idx];
       try {
+        const shortPath = new URL(pageUrl).pathname || "/";
+        emit?.(`Analyzing page ${idx + 1} of ${pagesToAnalyze.length}: ${shortPath}…`);
         const res = pageUrl === origin ? homeRes : await fetchHtml(pageUrl);
         if (res.status >= 400 || !res.html) continue;
         const $p = pageUrl === origin ? $home : cheerio.load(res.html);
@@ -227,6 +228,7 @@ export async function POST(req: Request) {
     const missingMetaCount = analyzedPages.filter((p) => p.missingMeta).length;
 
     // Compute real scores from crawled pages
+    emit?.("Calculating Traditional SEO, AEO, GEO & AI Readiness…");
     const avgWords = analyzedPages.reduce((s, p) => s + p.word_count, 0) / pagesAnalyzed;
     const hasSchema = analyzedPages.some((p) => p.schema_types.length > 0);
     const tradScore = Math.min(96, Math.round(52 + (homeMeta ? 14 : 0) + (hasSitemap ? 10 : 0) + (hasSchema ? 10 : 0) + Math.min(10, pagesAnalyzed * 2)));
@@ -398,25 +400,61 @@ export async function POST(req: Request) {
       }
     }
 
-    return NextResponse.json({
-      ok: true,
-      jobId,
-      websiteId,
-      discovery: {
-        domain,
-        origin,
-        hasSitemap,
-        pagesDiscovered,
-        pagesAnalyzed,
-        sectionsIdentified,
-        topicsFound,
-        missingMetaCount,
-        topics: Array.from(topicTokens),
-        discoveredUrls: discoveredList.slice(0, 12),
-        scores: { overall: overallAuditScore, trad: tradScore, aeo: aeoScore, geo: geoScore },
+    return {
+      statusCode: 200,
+      payload: {
+        ok: true,
+        jobId,
+        websiteId,
+        discovery: {
+          domain,
+          origin,
+          hasSitemap,
+          pagesDiscovered,
+          pagesAnalyzed,
+          sectionsIdentified,
+          topicsFound,
+          missingMetaCount,
+          topics: Array.from(topicTokens),
+          discoveredUrls: discoveredList.slice(0, 12),
+          scores: { overall: overallAuditScore, trad: tradScore, aeo: aeoScore, geo: geoScore },
+        },
+        assessment,
       },
-      assessment,
+    };
+  };
+
+  if (wantsStream) {
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      async start(controller) {
+        const send = (obj: unknown) => {
+          controller.enqueue(encoder.encode(`${JSON.stringify(obj)}\n`));
+        };
+        try {
+          const out = await runDiscovery((message) => send({ type: "progress", message }));
+          send({ type: "result", data: out.payload });
+        } catch (err) {
+          send({
+            type: "result",
+            data: { ok: false, error: err instanceof Error ? err.message : "Website discovery failed." },
+          });
+        } finally {
+          controller.close();
+        }
+      },
     });
+    return new Response(stream, {
+      headers: {
+        "Content-Type": "application/x-ndjson; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform",
+      },
+    });
+  }
+
+  try {
+    const out = await runDiscovery();
+    return NextResponse.json(out.payload, { status: out.statusCode });
   } catch (err) {
     return NextResponse.json(
       { ok: false, error: err instanceof Error ? err.message : "Website discovery failed." },

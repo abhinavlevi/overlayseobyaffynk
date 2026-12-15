@@ -24,6 +24,8 @@ import { AffynkLogo } from '@/components/AffynkLogo';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { ScoreRing, StatusBadge } from '@/components/ui/DesignSystem';
 import { CustomSelect, CharCount } from '@/components/ui/FormControls';
+import { LiveStatusPill } from '@/components/ui/LiveStatusPill';
+import { readNdjsonStream } from '@/lib/streaming/readNdjsonStream';
 import { cleanText, cleanUrlInput, INPUT_LIMITS } from '@/lib/security/sanitizeInput';
 import { calculateAIReadiness, type ReadinessAssessment } from '@/lib/readiness/score';
 import { DomainVerificationCard } from '@/components/onboarding/DomainVerificationCard';
@@ -179,6 +181,8 @@ export default function OnboardingPage() {
   const [primaryCountry, setPrimaryCountry] = useState('US');
   const [primaryLanguage, setPrimaryLanguage] = useState('en');
   const [validatingSite, setValidatingSite] = useState(false);
+  const [verifyProgress, setVerifyProgress] = useState('');
+  const [discoveryProgress, setDiscoveryProgress] = useState('');
   const [siteError, setSiteError] = useState<string | null>(null);
   const [siteWarning, setSiteWarning] = useState<string | null>(null);
   const [platformSupported, setPlatformSupported] = useState<boolean>(true);
@@ -532,18 +536,20 @@ export default function OnboardingPage() {
       return;
     }
     setValidatingSite(true);
+    setVerifyProgress('Starting website check…');
     setSiteError(null);
     setSiteWarning(null);
     setPlatformSupported(true);
     setPlatformRequested(false);
     try {
-      const res = await fetch('/api/onboarding/validate-website', {
+      const res = await fetch('/api/onboarding/validate-website?stream=1', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson' },
         body: JSON.stringify({ url: websiteUrl }),
       });
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const data = await readNdjsonStream<any>(res, (msg) => setVerifyProgress(msg));
+      if (!data.ok) {
         setSiteValidated(false);
         setSitePreview(null);
         throw new Error(data.error || 'Could not validate website.');
@@ -585,6 +591,7 @@ export default function OnboardingPage() {
       setSiteError(err instanceof Error ? err.message : 'Validation failed.');
     } finally {
       setValidatingSite(false);
+      setVerifyProgress('');
     }
   };
 
@@ -593,17 +600,13 @@ export default function OnboardingPage() {
     setDiscoveryRunning(true);
     setDiscoveryError(null);
     setDiscoveryStage(0);
+    setDiscoveryProgress('Starting website discovery…');
     await persistToSupabase(7, false);
 
-    // Advance stage indicator sequentially only while waiting for real backend discovery response
-    const stageTimer = setInterval(() => {
-      setDiscoveryStage((prev) => (prev < 6 ? prev + 1 : prev));
-    }, 650);
-
     try {
-      const res = await fetch('/api/onboarding/discover', {
+      const res = await fetch('/api/onboarding/discover?stream=1', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson' },
         body: JSON.stringify({
           websiteUrl,
           websiteName,
@@ -616,14 +619,23 @@ export default function OnboardingPage() {
           targetKeywords,
         }),
       });
-      const data = await res.json();
-      clearInterval(stageTimer);
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const data = await readNdjsonStream<any>(res, (msg) => {
+        setDiscoveryProgress(msg);
+        const lower = msg.toLowerCase();
+        if (lower.includes('connecting')) setDiscoveryStage(0);
+        else if (lower.includes('sitemap')) setDiscoveryStage(1);
+        else if (lower.includes('mapping')) setDiscoveryStage(2);
+        else if (lower.includes('analyzing page')) setDiscoveryStage(3);
+        else if (lower.includes('calculating')) setDiscoveryStage(6);
+      });
 
-      if (!res.ok || !data.ok) {
+      if (!data.ok) {
         throw new Error(data.error || 'Website discovery failed.');
       }
 
       setDiscoveryStage(7);
+      setDiscoveryProgress('');
       setDiscoveryStats({
         pagesDiscovered: data.discovery.pagesDiscovered,
         pagesAnalyzed: data.discovery.pagesAnalyzed,
@@ -639,8 +651,8 @@ export default function OnboardingPage() {
         setStep(8);
       }, 650);
     } catch (err) {
-      clearInterval(stageTimer);
       setDiscoveryRunning(false);
+      setDiscoveryProgress('');
       setDiscoveryError(err instanceof Error ? err.message : 'Discovery encountered an issue.');
     }
   };
@@ -950,6 +962,12 @@ export default function OnboardingPage() {
                       </button>
                     </div>
                   </div>
+
+                  {validatingSite && verifyProgress && (
+                    <div className="pt-1">
+                      <LiveStatusPill message={verifyProgress} />
+                    </div>
+                  )}
 
                   {siteError && (
                     <div className="p-3 rounded-xl border border-[var(--status-error-border)] bg-[var(--status-error-bg)] text-xs flex items-start gap-2" style={{ color: 'var(--status-error)' }}>
@@ -1520,6 +1538,11 @@ export default function OnboardingPage() {
                   <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
                     OverlaySEO is exploring your pages, understanding your content and building a knowledge base around your business.
                   </p>
+                  {discoveryRunning && discoveryProgress && (
+                    <div className="pt-2">
+                      <LiveStatusPill message={discoveryProgress} />
+                    </div>
+                  )}
                 </div>
 
                 {discoveryStats && (

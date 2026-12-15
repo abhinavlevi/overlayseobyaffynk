@@ -86,6 +86,7 @@ button:not(:disabled):active {
 button:disabled {
   cursor: not-allowed;
 }
+
 @media (prefers-reduced-motion: reduce) {
   button:not(:disabled):active {
     transform: none;
@@ -119,6 +120,26 @@ dialog::backdrop {
 }
 .animate-bus-pulse {
   animation: bus-pulse 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes live-shimmer {
+  0% { background-position: 150% 0; }
+  100% { background-position: -150% 0; }
+}
+.live-status-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--text-secondary) 0%,
+    var(--text-secondary) 35%,
+    var(--text-primary) 50%,
+    var(--text-secondary) 65%,
+    var(--text-secondary) 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: live-shimmer 2.1s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

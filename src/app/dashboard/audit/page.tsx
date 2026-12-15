@@ -7,6 +7,8 @@ import { AppShell } from '@/components/layout/AppShell';
 import { DashboardSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState } from '@/components/ui/StateCards';
 import { ScoreRing } from '@/components/ui/DesignSystem';
+import { LiveStatusPill } from '@/components/ui/LiveStatusPill';
+import { readNdjsonStream } from '@/lib/streaming/readNdjsonStream';
 import { useToast } from '@/components/feedback/ToastProvider';
 import type { WorkspaceGateContext } from '@/lib/security/studioGate';
 
@@ -15,6 +17,7 @@ export default function DashboardAuditPage() {
   const { notify } = useToast();
   const [loading, setLoading] = useState(true);
   const [running, setRunning] = useState(false);
+  const [auditProgress, setAuditProgress] = useState('');
   const [gate, setGate] = useState<WorkspaceGateContext | null>(null);
   const [website, setWebsite] = useState<{ root_url: string; domain: string } | null>(null);
   const [latestAudit, setLatestAudit] = useState<{
@@ -48,14 +51,16 @@ export default function DashboardAuditPage() {
   const handleRunAudit = async () => {
     if (!website?.root_url) return;
     setRunning(true);
+    setAuditProgress(`Starting live audit for ${website.domain}…`);
     try {
-      const res = await fetch('/api/onboarding/discover', {
+      const res = await fetch('/api/onboarding/discover?stream=1', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/x-ndjson' },
         body: JSON.stringify({ websiteUrl: website.root_url }),
       });
-      const json = await res.json();
-      if (!res.ok || !json.ok) throw new Error(json.error || 'Audit failed.');
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const json = await readNdjsonStream<any>(res, (msg) => setAuditProgress(msg));
+      if (!json.ok) throw new Error(json.error || 'Audit failed.');
       notify({ tone: 'success', title: 'Audit completed', description: 'Updated scores saved to Supabase.' });
       loadAudit();
     } catch (err) {
@@ -66,6 +71,7 @@ export default function DashboardAuditPage() {
       });
     } finally {
       setRunning(false);
+      setAuditProgress('');
     }
   };
 
@@ -91,6 +97,11 @@ export default function DashboardAuditPage() {
         ) : undefined
       }
     >
+      {running && auditProgress && (
+        <div className="mb-4">
+          <LiveStatusPill message={auditProgress} />
+        </div>
+      )}
       {loading ? (
         <DashboardSkeleton />
       ) : !website ? (

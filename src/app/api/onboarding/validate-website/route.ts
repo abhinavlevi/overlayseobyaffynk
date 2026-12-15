@@ -77,6 +77,7 @@ function inferIndustryAndTopics(title: string, description: string, bodyText: st
 }
 
 export async function POST(req: Request) {
+  const wantsStream = new URL(req.url).searchParams.get("stream") === "1";
   const ctx = await getActiveWorkspace();
   if (!ctx) {
     return NextResponse.json({ ok: false, error: "Authentication required" }, { status: 401 });
@@ -92,23 +93,28 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "Rate limit exceeded. Wait a moment and try again." }, { status: 429 });
   }
 
-  try {
+  const runValidation = async (emit?: (message: string) => void) => {
     const body = await req.json();
     const rawUrl = String(body?.url || "").trim();
     if (!rawUrl) {
-      return NextResponse.json({ ok: false, error: "Please enter a website URL." }, { status: 400 });
+      return { statusCode: 400, payload: { ok: false, error: "Please enter a website URL." } };
     }
 
+    emit?.("Validating domain format…");
     let parsedDomain;
     try {
       parsedDomain = parseWorkspaceDomain(rawUrl);
     } catch (err) {
-      return NextResponse.json(
-        { ok: false, error: err instanceof Error ? err.message : "That doesn't look like a valid domain or URL (e.g. yourwebsite.com)." },
-        { status: 400 }
-      );
+      return {
+        statusCode: 400,
+        payload: {
+          ok: false,
+          error: err instanceof Error ? err.message : "That doesn't look like a valid domain or URL (e.g. yourwebsite.com).",
+        },
+      };
     }
 
+    emit?.(`Checking workspace rules for ${parsedDomain.rootDomain}…`);
     const supabase = await createSupabaseServerClient();
     const { data: workspace } = await supabase
       .from("workspaces")
@@ -119,11 +125,15 @@ export async function POST(req: Request) {
     if (workspace?.primary_root_domain) {
       const match = isUrlAllowedForWorkspaceDomain(rawUrl, workspace.primary_root_domain);
       if (!match.allowed) {
-        return NextResponse.json({ ok: false, code: "DOMAIN_LOCKED_TO_WORKSPACE", error: match.reason }, { status: 409 });
+        return {
+          statusCode: 409,
+          payload: { ok: false, code: "DOMAIN_LOCKED_TO_WORKSPACE", error: match.reason },
+        };
       }
     }
 
     const domain = parsedDomain.rootDomain;
+    emit?.(`Connecting to ${domain} over HTTPS…`);
     let html = "";
     let status = 0;
     let fetchErrMsg = "";
@@ -136,38 +146,42 @@ export async function POST(req: Request) {
     }
 
     if (status >= 400 || !html || html.trim().length < 40) {
+      emit?.(`Checking fallback diagnostics for ${domain}…`);
       const cleanBrand =
         domain.split(".")[0]?.replace(/^./, (c) => c.toUpperCase()) || domain;
       const reason = diagnoseCrawlFailure(status, html, fetchErrMsg);
       const platformGuess = detectWebsitePlatform(html, parsedDomain.hostname);
-      return NextResponse.json({
-        ok: true,
-        reachable: false,
-        warning: `Connected ${domain}, but it could not be crawled automatically: ${reason}`,
-        platformSupported: platformGuess.supported,
-        supportNote: platformGuess.supportNote || null,
-        website: {
-          normalizedUrl: parsedDomain.origin,
-          domain: parsedDomain.hostname,
-          rootDomain: parsedDomain.rootDomain,
-          brandName: cleanBrand.slice(0, 60),
-          siteTitle: cleanBrand,
-          metaDescription: "",
-          faviconUrl: `${parsedDomain.origin}/favicon.ico`,
-          detectedPlatform: platformGuess.platform === "Custom Web" ? "" : platformGuess.platform,
-          h1: "",
+      return {
+        statusCode: 200,
+        payload: {
+          ok: true,
+          reachable: false,
+          warning: `Connected ${domain}, but it could not be crawled automatically: ${reason}`,
+          platformSupported: platformGuess.supported,
+          supportNote: platformGuess.supportNote || null,
+          website: {
+            normalizedUrl: parsedDomain.origin,
+            domain: parsedDomain.hostname,
+            rootDomain: parsedDomain.rootDomain,
+            brandName: cleanBrand.slice(0, 60),
+            siteTitle: cleanBrand,
+            metaDescription: "",
+            faviconUrl: `${parsedDomain.origin}/favicon.ico`,
+            detectedPlatform: platformGuess.platform === "Custom Web" ? "" : platformGuess.platform,
+            h1: "",
+          },
+          inferred: {},
         },
-        inferred: {},
-      });
+      };
     }
 
+    emit?.("Reading title, headings & platform signals…");
     const $ = cheerio.load(html);
     const title = ($("title").first().text() || $("meta[property='og:title']").attr("content") || domain).trim();
     const metaDescription = ($("meta[name='description']").attr("content") || $("meta[property='og:description']").attr("content") || "").trim();
     const h1 = $("h1").first().text().trim();
     const bodySnippet = $("p").slice(0, 4).map((_, el) => $(el).text().trim()).get().join(" ").slice(0, 500);
 
-    // Resolve favicon
     const iconHref =
       $("link[rel='icon']").attr("href") ||
       $("link[rel='shortcut icon']").attr("href") ||
@@ -179,6 +193,7 @@ export async function POST(req: Request) {
       faviconUrl = new URL(iconHref, parsedDomain.origin).toString();
     } catch {}
 
+    emit?.("Inferring industry, audience & core topics…");
     const platformInfo = detectWebsitePlatform(html, parsedDomain.hostname);
     const detectedPlatform = platformInfo.platform;
     const inferred = inferIndustryAndTopics(title, metaDescription, `${h1} ${bodySnippet}`);
@@ -188,31 +203,67 @@ export async function POST(req: Request) {
       domain.split(".")[0]?.replace(/^./, (c) => c.toUpperCase()) ||
       domain;
 
-    return NextResponse.json({
-      ok: true,
-      reachable: true,
-      platformSupported: platformInfo.supported,
-      supportNote: platformInfo.supportNote || null,
-      warning: platformInfo.supported ? null : platformInfo.supportNote,
-      website: {
-        normalizedUrl: parsedDomain.origin,
-        domain: parsedDomain.hostname,
-        rootDomain: parsedDomain.rootDomain,
-        brandName: cleanBrand.slice(0, 60),
-        siteTitle: title.slice(0, 140),
-        metaDescription: metaDescription.slice(0, 300),
-        faviconUrl,
-        detectedPlatform,
-        h1: h1.slice(0, 160),
+    return {
+      statusCode: 200,
+      payload: {
+        ok: true,
+        reachable: true,
+        platformSupported: platformInfo.supported,
+        supportNote: platformInfo.supportNote || null,
+        warning: platformInfo.supported ? null : platformInfo.supportNote,
+        website: {
+          normalizedUrl: parsedDomain.origin,
+          domain: parsedDomain.hostname,
+          rootDomain: parsedDomain.rootDomain,
+          brandName: cleanBrand.slice(0, 60),
+          siteTitle: title.slice(0, 140),
+          metaDescription: metaDescription.slice(0, 300),
+          faviconUrl,
+          detectedPlatform,
+          h1: h1.slice(0, 160),
+        },
+        inferred: {
+          industry: inferred.industry,
+          businessDescription: metaDescription || (h1 ? `${cleanBrand}: ${h1}` : ""),
+          primaryAudience: inferred.suggestedAudience,
+          customerProblems: inferred.suggestedProblems,
+          topics: inferred.suggestedTopics,
+        },
       },
-      inferred: {
-        industry: inferred.industry,
-        businessDescription: metaDescription || (h1 ? `${cleanBrand}: ${h1}` : ""),
-        primaryAudience: inferred.suggestedAudience,
-        customerProblems: inferred.suggestedProblems,
-        topics: inferred.suggestedTopics,
+    };
+  };
+
+  if (wantsStream) {
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream({
+      async start(controller) {
+        const send = (obj: unknown) => {
+          controller.enqueue(encoder.encode(`${JSON.stringify(obj)}\n`));
+        };
+        try {
+          const out = await runValidation((message) => send({ type: "progress", message }));
+          send({ type: "result", data: out.payload });
+        } catch (err) {
+          send({
+            type: "result",
+            data: { ok: false, error: err instanceof Error ? err.message : "Validation failed" },
+          });
+        } finally {
+          controller.close();
+        }
       },
     });
+    return new Response(stream, {
+      headers: {
+        "Content-Type": "application/x-ndjson; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform",
+      },
+    });
+  }
+
+  try {
+    const out = await runValidation();
+    return NextResponse.json(out.payload, { status: out.statusCode });
   } catch (err) {
     return apiErrorResponse(err, {
       route: "/api/onboarding/validate-website",
