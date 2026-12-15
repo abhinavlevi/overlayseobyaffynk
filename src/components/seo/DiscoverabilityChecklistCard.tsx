@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { AlertCircle, ArrowRight, CheckCircle2, Link2Off } from 'lucide-react';
+import { AlertCircle, ArrowRight, CheckCircle2, HelpCircle, Link2Off } from 'lucide-react';
 import type { DiscoverabilityChecklistSummary } from '@/lib/seo/discoverabilityChecklist';
 
 export function DiscoverabilityChecklistCard({
@@ -12,6 +12,8 @@ export function DiscoverabilityChecklistCard({
   checklist: DiscoverabilityChecklistSummary;
   compact?: boolean;
 }) {
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+
   if (compact) {
     return (
       <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-5 space-y-4">
@@ -26,7 +28,7 @@ export function DiscoverabilityChecklistCard({
             href="/dashboard/audit"
             className="inline-flex items-center gap-1 text-xs font-medium text-[var(--text-primary)] hover:underline"
           >
-            View all 29 checks <ArrowRight className="w-3.5 h-3.5" />
+            View all 29 checks &amp; how to fix <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
@@ -62,7 +64,7 @@ export function DiscoverabilityChecklistCard({
             Complete website discoverability checklist
           </h2>
           <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-            Evaluated from your real crawl, schema, metadata, and workspace brand signals.
+            Plain-English breakdown of every SEO, AI Search, Infrastructure, Authority &amp; Conversion signal—with 1-click fixes in OverlaySEO.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -94,22 +96,65 @@ export function DiscoverabilityChecklistCard({
                 {cat.completed}/{cat.total}
               </span>
             </div>
-            <ul className="space-y-2.5">
-              {cat.items.map((item) => (
-                <li key={item.id} className="flex items-start gap-2 text-xs">
-                  {item.status === 'passed' ? (
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
-                  ) : item.status === 'not_connected' ? (
-                    <Link2Off className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0 mt-0.5" />
-                  ) : (
-                    <AlertCircle className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
-                  )}
-                  <div className="min-w-0">
-                    <div className="font-medium text-[var(--text-primary)]">{item.label}</div>
-                    <div className="text-[11px] text-[var(--text-muted)] leading-snug">{item.detail}</div>
-                  </div>
-                </li>
-              ))}
+            <ul className="space-y-3">
+              {cat.items.map((item) => {
+                const isOpen = expandedId === item.id;
+                const needsFix = item.status !== 'passed';
+                return (
+                  <li
+                    key={item.id}
+                    className="rounded-lg border border-[var(--border-hairline)]/70 bg-[var(--bg-elevated)]/50 p-2.5 space-y-1.5 text-xs"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-start gap-2 min-w-0">
+                        {item.status === 'passed' ? (
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0 mt-0.5" />
+                        ) : item.status === 'not_connected' ? (
+                          <Link2Off className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0 mt-0.5" />
+                        ) : (
+                          <AlertCircle className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
+                        )}
+                        <div className="min-w-0">
+                          <div className="font-semibold text-[var(--text-primary)]">{item.label}</div>
+                          <div className="text-[11px] text-[var(--text-secondary)] leading-snug">{item.detail}</div>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setExpandedId(isOpen ? null : item.id)}
+                        className="text-[10px] text-[var(--text-muted)] hover:text-[var(--text-primary)] inline-flex items-center gap-0.5 shrink-0 cursor-pointer"
+                        title="What is this & how to fix?"
+                      >
+                        <HelpCircle className="w-3 h-3" />
+                        {isOpen ? 'Hide' : 'Guide'}
+                      </button>
+                    </div>
+
+                    {(isOpen || needsFix) && (
+                      <div className="pl-5 space-y-1.5 pt-1 border-t border-[var(--border-hairline)]/50">
+                        {isOpen && (
+                          <p className="text-[11px] text-[var(--text-secondary)] leading-snug">
+                            <span className="font-semibold text-[var(--text-primary)]">What it is:</span>{' '}
+                            {item.whatItIs}
+                          </p>
+                        )}
+                        <p className="text-[11px] text-[var(--text-muted)] leading-snug">
+                          <span className="font-semibold text-[var(--text-secondary)]">How to fix:</span>{' '}
+                          {item.howToFix}
+                        </p>
+                        {item.actionHref && item.actionLabel && (
+                          <Link
+                            href={item.actionHref}
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-primary)] hover:underline"
+                          >
+                            {item.actionLabel} <ArrowRight className="w-3 h-3" />
+                          </Link>
+                        )}
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ))}
