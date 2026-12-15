@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  --font-sans: 'Inter', 'SF Pro Display', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', 'Fira Code', ui-monospace, monospace;
+  --bg-page: #08090a;
+  --bg-elevated: #0e0f11;
+  --bg-subtle: #141518;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-primary: #f7f8f8;
+  --text-secondary: #8a8f98;
+  --text-muted: #5e646e;
+  --btn-primary-bg: #f7f8f8;
+  --btn-primary-text: #08090a;
+  --btn-secondary-bg: #16171a;
+}
+
+[data-theme="light"] {
+  --bg-page: #ffffff;
+  --bg-elevated: #f8f9fb;
+  --bg-subtle: #f1f3f5;
+  --border-hairline: rgba(9, 9, 11, 0.09);
+  --border-strong: rgba(9, 9, 11, 0.18);
+  --text-primary: #09090b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+  --btn-primary-bg: #09090b;
+  --btn-primary-text: #ffffff;
+  --btn-secondary-bg: #f4f4f5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  min-height: 100%;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #52525b; }
+
+/* Terminal monospace */
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* Native Modal Dialogs (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+/* Scanline animation */
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100%); }
+}
+.animate-scanline {
+  animation: scanline 1.6s linear infinite;
+}
+
+/* Selection */
+::selection {
+  background: rgba(16, 185, 129, 0.28);
+  color: #ecfdf5;
+}
+
+/* Focus ring */
+*:focus-visible {
+  outline: 2px solid rgba(16, 185, 129, 0.55);
+  outline-offset: 2px;
+}
