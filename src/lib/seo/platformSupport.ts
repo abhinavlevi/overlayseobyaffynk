@@ -97,8 +97,11 @@ export function diagnoseCrawlFailure(status: number, html: string, errorMessage?
   }
   if (errorMessage) {
     const msg = errorMessage.toLowerCase();
+    if (msg.includes('nghttp2_protocol_error')) {
+      return 'The website server or firewall closed the HTTP/2 connection (NGHTTP2_PROTOCOL_ERROR), likely due to datacenter or bot filtering.';
+    }
     if (msg.includes('timed out') || msg.includes('abort')) {
-      return 'Connection timed out after 10 seconds while waiting for the website to respond.';
+      return 'Connection timed out while waiting for the website to respond.';
     }
     if (msg.includes('enotfound')) {
       return 'Domain name could not be resolved via DNS.';

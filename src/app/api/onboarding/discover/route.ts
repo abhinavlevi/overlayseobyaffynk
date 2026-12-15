@@ -101,7 +101,16 @@ export async function POST(req: Request) {
     const domain = workspaceRoot;
 
     // 1. Fetch homepage
-    const homeRes = await fetchHtml(origin);
+    let homeRes;
+    try {
+      homeRes = await fetchHtml(origin);
+    } catch (err) {
+      const reason = diagnoseCrawlFailure(0, "", err instanceof Error ? err.message : "Connection failed");
+      return NextResponse.json(
+        { ok: false, error: `Could not crawl ${domain}: ${reason}` },
+        { status: 422 }
+      );
+    }
     if (homeRes.status >= 400 || !homeRes.html || homeRes.html.trim().length < 40) {
       const reason = diagnoseCrawlFailure(homeRes.status, homeRes.html);
       return NextResponse.json(

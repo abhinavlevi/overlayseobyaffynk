@@ -1595,7 +1595,7 @@ export default function OnboardingPage() {
                       <AlertTriangle className="w-4 h-4 shrink-0" />
                       <span>{discoveryError}</span>
                     </div>
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-2">
                       <button
                         type="button"
                         onClick={handleRunDiscovery}
@@ -1603,6 +1603,19 @@ export default function OnboardingPage() {
                       >
                         <RefreshCw className="w-3.5 h-3.5" /> Retry Discovery
                       </button>
+                      <button
+                        type="button"
+                        onClick={() => setStep(8)}
+                        className="px-3.5 py-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] text-xs font-medium cursor-pointer"
+                      >
+                        Continue to Readiness &amp; Verification
+                      </button>
+                      <Link
+                        href="/dashboard"
+                        className="px-3.5 py-2 rounded-lg border border-[var(--border-hairline)] text-xs font-medium inline-flex items-center gap-1"
+                      >
+                        Go to Dashboard <ArrowRight className="w-3 h-3" />
+                      </Link>
                       <button
                         type="button"
                         onClick={() => goToStep(6)}
