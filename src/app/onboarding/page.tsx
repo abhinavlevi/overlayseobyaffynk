@@ -645,7 +645,7 @@ export default function OnboardingPage() {
     <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)] font-sans antialiased flex flex-col">
       {/* Top Header */}
       <header className="border-b border-[var(--border-hairline)] px-4 sm:px-6 h-14 flex items-center justify-between sticky top-0 z-30 bg-[var(--bg-page)]/90 backdrop-blur-md">
-        <Link href="/" className="flex items-center gap-2.5">
+        <Link href="/dashboard" className="flex items-center gap-2.5">
           <AffynkLogo size={20} />
           <span className="font-semibold text-sm tracking-tight">OverlaySEO</span>
           <span className="text-[11px] text-[var(--text-muted)] hidden sm:inline">by affynk</span>

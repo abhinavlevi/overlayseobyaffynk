@@ -30,7 +30,9 @@ export function StudioLockedView({ gate }: { gate: WorkspaceGateContext }) {
             <ArrowLeft className="w-3.5 h-3.5" /> Dashboard
           </Link>
           <span className="text-[var(--border-strong)]">/</span>
-          <AffynkLogo size={20} />
+          <Link href="/dashboard" aria-label="OverlaySEO Dashboard" className="inline-flex items-center">
+            <AffynkLogo size={20} />
+          </Link>
         </div>
         <ThemeToggle compact />
       </header>
