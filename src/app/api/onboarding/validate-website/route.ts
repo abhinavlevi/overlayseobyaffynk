@@ -5,19 +5,8 @@ import { checkRateLimit, getClientScopeKey } from "@/lib/security/rateLimit";
 import { getActiveWorkspace } from "@/lib/supabase/workspace";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { parseWorkspaceDomain, isUrlAllowedForWorkspaceDomain } from "@/lib/security/domainGuard";
+import { detectWebsitePlatform, diagnoseCrawlFailure } from "@/lib/seo/platformSupport";
 import { apiErrorResponse } from "@/lib/errors/apiResponse";
-
-function detectPlatform(html: string): string {
-  const lower = html.toLowerCase();
-  if (lower.includes("__next_data__") || lower.includes("/_next/static")) return "Next.js";
-  if (lower.includes("wp-content") || lower.includes("wp-includes")) return "WordPress";
-  if (lower.includes("cdn.shopify.com") || lower.includes("shopify-section")) return "Shopify";
-  if (lower.includes("w-webflow-badge") || lower.includes("data-wf-site")) return "Webflow";
-  if (lower.includes("framerusercontent.com") || lower.includes("data-framer-")) return "Framer";
-  if (lower.includes("wixstatic.com") || lower.includes("x-wix-")) return "Wix";
-  if (lower.includes("ghost-url") || lower.includes("content=\"ghost")) return "Ghost";
-  return "Custom Web";
-}
 
 function inferIndustryAndTopics(title: string, description: string, bodyText: string) {
   const combined = `${title} ${description} ${bodyText}`.toLowerCase();
@@ -137,21 +126,26 @@ export async function POST(req: Request) {
     const domain = parsedDomain.rootDomain;
     let html = "";
     let status = 0;
+    let fetchErrMsg = "";
     try {
       const res = await fetchHtml(parsedDomain.origin);
       html = res.html;
       status = res.status;
-    } catch {
-      // Allow domain connection to proceed if the domain is valid/public but blocks datacenter crawlers
+    } catch (err) {
+      fetchErrMsg = err instanceof Error ? err.message : "Connection failed";
     }
 
     if (status >= 400 || !html || html.trim().length < 40) {
       const cleanBrand =
         domain.split(".")[0]?.replace(/^./, (c) => c.toUpperCase()) || domain;
+      const reason = diagnoseCrawlFailure(status, html, fetchErrMsg);
+      const platformGuess = detectWebsitePlatform(html, parsedDomain.hostname);
       return NextResponse.json({
         ok: true,
         reachable: false,
-        warning: `Connected ${domain}. Live preview could not be fetched (HTTP ${status || "firewall/TLS"}), so you can verify ownership via DNS TXT.`,
+        warning: `Connected ${domain}, but it could not be crawled automatically: ${reason}`,
+        platformSupported: platformGuess.supported,
+        supportNote: platformGuess.supportNote || null,
         website: {
           normalizedUrl: parsedDomain.origin,
           domain: parsedDomain.hostname,
@@ -160,7 +154,7 @@ export async function POST(req: Request) {
           siteTitle: cleanBrand,
           metaDescription: "",
           faviconUrl: `${parsedDomain.origin}/favicon.ico`,
-          detectedPlatform: "",
+          detectedPlatform: platformGuess.platform === "Custom Web" ? "" : platformGuess.platform,
           h1: "",
         },
         inferred: {},
@@ -185,7 +179,8 @@ export async function POST(req: Request) {
       faviconUrl = new URL(iconHref, parsedDomain.origin).toString();
     } catch {}
 
-    const detectedPlatform = detectPlatform(html);
+    const platformInfo = detectWebsitePlatform(html, parsedDomain.hostname);
+    const detectedPlatform = platformInfo.platform;
     const inferred = inferIndustryAndTopics(title, metaDescription, `${h1} ${bodySnippet}`);
 
     const cleanBrand =
@@ -195,6 +190,10 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       ok: true,
+      reachable: true,
+      platformSupported: platformInfo.supported,
+      supportNote: platformInfo.supportNote || null,
+      warning: platformInfo.supported ? null : platformInfo.supportNote,
       website: {
         normalizedUrl: parsedDomain.origin,
         domain: parsedDomain.hostname,

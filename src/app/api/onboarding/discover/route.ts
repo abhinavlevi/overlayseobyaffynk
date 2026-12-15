@@ -8,6 +8,7 @@ import { checkRateLimit, getClientScopeKey } from "@/lib/security/rateLimit";
 import { parseWorkspaceDomain, isUrlAllowedForWorkspaceDomain } from "@/lib/security/domainGuard";
 import { assertWorkspacePermission } from "@/lib/saas/rbac";
 import { recordUsageOnce } from "@/lib/saas/entitlements";
+import { diagnoseCrawlFailure } from "@/lib/seo/platformSupport";
 
 interface DiscoveredSection {
   section_type: string;
@@ -101,9 +102,10 @@ export async function POST(req: Request) {
 
     // 1. Fetch homepage
     const homeRes = await fetchHtml(origin);
-    if (homeRes.status >= 400 || !homeRes.html) {
+    if (homeRes.status >= 400 || !homeRes.html || homeRes.html.trim().length < 40) {
+      const reason = diagnoseCrawlFailure(homeRes.status, homeRes.html);
       return NextResponse.json(
-        { ok: false, error: `Could not reach ${domain} (HTTP ${homeRes.status || "unreachable"}).` },
+        { ok: false, error: `Could not crawl ${domain}: ${reason}` },
         { status: 422 }
       );
     }

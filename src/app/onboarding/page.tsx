@@ -180,6 +180,9 @@ export default function OnboardingPage() {
   const [primaryLanguage, setPrimaryLanguage] = useState('en');
   const [validatingSite, setValidatingSite] = useState(false);
   const [siteError, setSiteError] = useState<string | null>(null);
+  const [siteWarning, setSiteWarning] = useState<string | null>(null);
+  const [platformSupported, setPlatformSupported] = useState<boolean>(true);
+  const [platformRequested, setPlatformRequested] = useState<boolean>(false);
   const [siteValidated, setSiteValidated] = useState(false);
   const [sitePreview, setSitePreview] = useState<{
     domain: string;
@@ -528,6 +531,9 @@ export default function OnboardingPage() {
     }
     setValidatingSite(true);
     setSiteError(null);
+    setSiteWarning(null);
+    setPlatformSupported(true);
+    setPlatformRequested(false);
     try {
       const res = await fetch('/api/onboarding/validate-website', {
         method: 'POST',
@@ -541,6 +547,8 @@ export default function OnboardingPage() {
         throw new Error(data.error || 'Could not validate website.');
       }
 
+      if (data.warning) setSiteWarning(data.warning);
+      if (typeof data.platformSupported === 'boolean') setPlatformSupported(data.platformSupported);
       setWebsiteUrl(data.website.normalizedUrl);
       if (!websiteName.trim()) setWebsiteName(data.website.brandName);
       setSitePreview({
@@ -945,6 +953,42 @@ export default function OnboardingPage() {
                     <div className="p-3 rounded-xl border border-[var(--status-error-border)] bg-[var(--status-error-bg)] text-xs flex items-start gap-2" style={{ color: 'var(--status-error)' }}>
                       <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                       <span>{siteError}</span>
+                    </div>
+                  )}
+
+                  {siteWarning && (
+                    <div className="p-3.5 rounded-xl border border-[var(--status-warning-border)] bg-[var(--status-warning-bg)] text-xs space-y-2" style={{ color: 'var(--status-warning)' }}>
+                      <div className="flex items-start gap-2">
+                        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                        <span>{siteWarning}</span>
+                      </div>
+                      {!platformSupported && sitePreview?.detectedPlatform && (
+                        <div className="pl-6">
+                          {platformRequested ? (
+                            <span className="inline-flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
+                              <CheckCircle2 className="w-3.5 h-3.5" /> Support request submitted for {sitePreview.detectedPlatform}.
+                            </span>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await fetch('/api/platform-requests', {
+                                  method: 'POST',
+                                  headers: { 'Content-Type': 'application/json' },
+                                  body: JSON.stringify({
+                                    platform: sitePreview.detectedPlatform,
+                                    domain: sitePreview.domain,
+                                  }),
+                                });
+                                setPlatformRequested(true);
+                              }}
+                              className="px-3 py-1.5 rounded-lg bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] text-[11px] font-semibold cursor-pointer"
+                            >
+                              Request {sitePreview.detectedPlatform} Support
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </div>
                   )}
 
