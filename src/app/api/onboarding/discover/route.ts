@@ -357,6 +357,7 @@ export async function POST(req: Request) {
           pages_discovered: pagesDiscovered,
           pages_analyzed: pagesAnalyzed,
           scores: { overall: overallAuditScore, trad: tradScore, aeo: aeoScore, geo: geoScore },
+          summary: { hasSitemap, discoveredUrls: discoveredList.slice(0, 60) },
           completed_at: new Date().toISOString(),
         });
 

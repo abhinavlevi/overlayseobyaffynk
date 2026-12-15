@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import { Activity, Loader2, RefreshCw } from 'lucide-react';
+import { Activity, ChevronDown, ChevronUp, ExternalLink, Loader2, RefreshCw } from 'lucide-react';
 import { AppShell } from '@/components/layout/AppShell';
 import { DashboardSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState } from '@/components/ui/StateCards';
@@ -24,10 +24,20 @@ export default function DashboardAuditPage() {
   const [website, setWebsite] = useState<{ root_url: string; domain: string } | null>(null);
   const [latestAudit, setLatestAudit] = useState<{
     scores?: { overall?: number; trad?: number; aeo?: number; geo?: number };
+    summary?: { hasSitemap?: boolean; discoveredUrls?: string[] };
     pages_discovered?: number;
     pages_analyzed?: number;
     completed_at?: string;
   } | null>(null);
+  const [pages, setPages] = useState<Array<{
+    url: string;
+    title?: string;
+    meta_description?: string;
+    word_count?: number;
+    h1_count?: number;
+    schema_types?: string[];
+  }>>([]);
+  const [showDiscovered, setShowDiscovered] = useState(false);
   const [checklist, setChecklist] = useState<DiscoverabilityChecklistSummary | null>(null);
 
   const loadAudit = useCallback(() => {
@@ -42,6 +52,7 @@ export default function DashboardAuditPage() {
         setGate(d?.gate || null);
         setWebsite(d?.website || null);
         setLatestAudit(d?.latestAudit || null);
+        setPages(Array.isArray(d?.pages) ? d.pages : []);
         setChecklist(d?.discoverabilityChecklist || null);
       })
       .catch(() => {})
@@ -146,14 +157,89 @@ export default function DashboardAuditPage() {
             ))}
           </div>
 
-          <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 text-xs text-[var(--text-secondary)] flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <span className="font-semibold text-[var(--text-primary)]">Latest crawl summary:</span>{' '}
-              {latestAudit.pages_discovered ?? 0} discovered · {latestAudit.pages_analyzed ?? 0} analyzed
+          <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--text-secondary)]">
+              <div>
+                <span className="font-semibold text-[var(--text-primary)]">Latest crawl summary:</span>{' '}
+                <span className="font-mono font-semibold text-[var(--text-primary)]">
+                  {latestAudit.pages_discovered ?? 0} discovered
+                </span>{' '}
+                ·{' '}
+                <span className="font-mono font-semibold text-[var(--text-primary)]">
+                  {latestAudit.pages_analyzed ?? 0} analyzed
+                </span>
+                <p className="text-[11px] text-[var(--text-muted)] mt-1">
+                  <strong>Discovered</strong> = unique internal links + <span className="font-mono">sitemap.xml</span> URLs found on your site.{' '}
+                  <strong>Analyzed</strong> = top pages deep-crawled for HTML, metadata, headings, word depth &amp; schema to compute your scores.
+                </p>
+              </div>
+              {latestAudit.completed_at && (
+                <div className="font-mono text-[11px] text-[var(--text-muted)]">
+                  Completed {new Date(latestAudit.completed_at).toLocaleString()}
+                </div>
+              )}
             </div>
-            {latestAudit.completed_at && (
-              <div className="font-mono text-[11px] text-[var(--text-muted)]">
-                Completed {new Date(latestAudit.completed_at).toLocaleString()}
+
+            {pages.length > 0 && (
+              <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] overflow-hidden">
+                <div className="px-4 py-2.5 border-b border-[var(--border-hairline)] flex items-center justify-between text-xs font-semibold">
+                  <span>Analyzed Pages ({pages.length})</span>
+                  {Array.isArray(latestAudit.summary?.discoveredUrls) && latestAudit.summary.discoveredUrls.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowDiscovered((v) => !v)}
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+                    >
+                      {showDiscovered ? 'Hide' : 'View'} {latestAudit.summary.discoveredUrls.length} discovered URLs
+                      {showDiscovered ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                    </button>
+                  )}
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-[var(--bg-elevated)] text-[var(--text-muted)]">
+                      <tr>
+                        <th className="px-4 py-2 font-medium">Page URL</th>
+                        <th className="px-4 py-2 font-medium">Title</th>
+                        <th className="px-4 py-2 font-medium">Words</th>
+                        <th className="px-4 py-2 font-medium">H1</th>
+                        <th className="px-4 py-2 font-medium">Schema</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--border-hairline)]">
+                      {pages.map((p) => (
+                        <tr key={p.url}>
+                          <td className="px-4 py-2.5 font-mono text-[11px] max-w-[220px] truncate">
+                            <a href={p.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:underline">
+                              {p.url} <ExternalLink className="w-3 h-3 shrink-0" />
+                            </a>
+                          </td>
+                          <td className="px-4 py-2.5 max-w-[220px] truncate">{p.title || '-'}</td>
+                          <td className="px-4 py-2.5 font-mono tabular-nums">{p.word_count ?? 0}</td>
+                          <td className="px-4 py-2.5 font-mono tabular-nums">{p.h1_count ?? 0}</td>
+                          <td className="px-4 py-2.5 text-[11px] text-[var(--text-muted)]">
+                            {Array.isArray(p.schema_types) && p.schema_types.length > 0 ? p.schema_types.join(', ') : 'None'}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+
+            {showDiscovered && Array.isArray(latestAudit.summary?.discoveredUrls) && (
+              <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] p-4 space-y-2">
+                <div className="text-xs font-semibold">
+                  Discovered URLs ({latestAudit.summary.discoveredUrls.length})
+                </div>
+                <div className="max-h-48 overflow-y-auto grid sm:grid-cols-2 gap-1.5 text-[11px] font-mono text-[var(--text-secondary)]">
+                  {latestAudit.summary.discoveredUrls.map((u) => (
+                    <a key={u} href={u} target="_blank" rel="noopener noreferrer" className="truncate hover:underline">
+                      {u}
+                    </a>
+                  ))}
+                </div>
               </div>
             )}
           </section>
