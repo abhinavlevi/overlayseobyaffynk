@@ -1,5 +1,9 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import { buildPageMetadata } from '@/lib/seo/siteConfig';
+import { getActiveWorkspace } from '@/lib/supabase/workspace';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = buildPageMetadata({
   title: 'Settings & Integrations — OverlaySEO by affynk',
@@ -8,6 +12,10 @@ export const metadata: Metadata = buildPageMetadata({
   noIndex: true,
 });
 
-export default function SettingsLayout({ children }: { children: React.ReactNode }) {
+export default async function SettingsLayout({ children }: { children: React.ReactNode }) {
+  const ctx = await getActiveWorkspace();
+  if (!ctx) {
+    redirect('/login?next=%2Fsettings');
+  }
   return <>{children}</>;
 }

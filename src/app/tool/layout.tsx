@@ -1,27 +1,29 @@
 import type { Metadata } from 'next';
-import { buildPageMetadata } from '@/lib/seo/siteConfig';
-import { getBreadcrumbSchema } from '@/lib/seo/schema';
+import { redirect } from 'next/navigation';
+import { getWorkspaceAccessGate } from '@/lib/security/studioGate';
+import { StudioLockedView } from '@/components/studio/StudioLockedView';
 
-export const metadata: Metadata = buildPageMetadata({
-  title: 'OverlaySEO Studio — Live Website Audit, Surf Mode & AI Search Inspector',
-  description:
-    'Scan any live website URL, browse in Surf Mode across Desktop/Tablet/Mobile, inspect DOM elements in Audit Mode, and preview Google, ChatGPT & Perplexity results.',
-  path: '/tool',
-});
+export const dynamic = 'force-dynamic';
 
-export default function ToolLayout({ children }: { children: React.ReactNode }) {
-  const breadcrumb = getBreadcrumbSchema([
-    { name: 'Home', path: '/' },
-    { name: 'OverlaySEO Studio', path: '/tool' },
-  ]);
+export const metadata: Metadata = {
+  title: 'OverlaySEO Visual Studio',
+  robots: { index: false, follow: false },
+};
 
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb) }}
-      />
-      {children}
-    </>
-  );
+export default async function ToolLayout({ children }: { children: React.ReactNode }) {
+  const gate = await getWorkspaceAccessGate();
+
+  if (!gate.authenticated) {
+    redirect('/login?next=%2Ftool');
+  }
+
+  if (!gate.basicOnboardingCompleted) {
+    redirect('/onboarding');
+  }
+
+  if (!gate.studioUnlocked) {
+    return <StudioLockedView gate={gate} />;
+  }
+
+  return <>{children}</>;
 }

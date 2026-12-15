@@ -1,1 +1,7 @@
-export { default } from '@/app/tool/page';
+import { redirect } from 'next/navigation';
+
+export const dynamic = 'force-dynamic';
+
+export default function StudioRedirectPage() {
+  redirect('/tool');
+}
