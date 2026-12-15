@@ -1,4 +1,6 @@
 import { execFile } from 'node:child_process';
+import http from 'node:http';
+import https from 'node:https';
 import { promisify } from 'node:util';
 import { validatePublicUrl } from '@/lib/security/urlGuard';
 
@@ -15,6 +17,59 @@ const DEFAULT_UA =
 
 const MAX_HTML_BYTES = 5 * 1024 * 1024; // 5 MB safety cap
 const MAX_REDIRECTS = 3;
+
+function fetchViaNodeHttp(targetUrl: string): Promise<{ status: number; location?: string; html: string }> {
+  return new Promise((resolve, reject) => {
+    const parsed = new URL(targetUrl);
+    const isHttps = parsed.protocol === 'https:';
+    const client = isHttps ? https : http;
+
+    const req = client.request(
+      parsed,
+      {
+        method: 'GET',
+        timeout: 10000,
+        headers: {
+          'User-Agent': DEFAULT_UA,
+          Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+          'Accept-Language': 'en-US,en;q=0.9',
+        },
+        ...(isHttps ? { rejectUnauthorized: false } : {}),
+      },
+      (res) => {
+        const status = res.statusCode || 200;
+        const location = typeof res.headers.location === 'string' ? res.headers.location : undefined;
+        if (status >= 300 && status < 400 && location) {
+          res.resume();
+          resolve({ status, location, html: '' });
+          return;
+        }
+
+        const chunks: Buffer[] = [];
+        let total = 0;
+        res.on('data', (chunk: Buffer) => {
+          total += chunk.length;
+          if (total > MAX_HTML_BYTES) {
+            req.destroy(new Error('Target page exceeds 5 MB maximum crawl limit.'));
+            return;
+          }
+          chunks.push(chunk);
+        });
+        res.on('end', () => {
+          const html = Buffer.concat(chunks).toString('utf8');
+          resolve({ status, html });
+        });
+        res.on('error', reject);
+      }
+    );
+
+    req.on('timeout', () => {
+      req.destroy(new Error('Request to target website timed out.'));
+    });
+    req.on('error', reject);
+    req.end();
+  });
+}
 
 /**
  * Fetches HTML for a target URL with SSRF validation on every redirect hop
@@ -33,7 +88,7 @@ export async function fetchHtml(targetUrl: string): Promise<FetchHtmlResult> {
         redirect: 'manual',
         headers: {
           'User-Agent': DEFAULT_UA,
-          'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+          Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
           'Accept-Language': 'en-US,en;q=0.9',
         },
       });
@@ -63,10 +118,32 @@ export async function fetchHtml(targetUrl: string): Promise<FetchHtmlResult> {
       return { html, status: res.status, finalUrl: currentUrl };
     } catch (err) {
       clearTimeout(timer);
-      if (err instanceof Error && (err.message.includes('blocked') || err.message.includes('private') || err.message.includes('5 MB'))) {
+      if (
+        err instanceof Error &&
+        (err.message.includes('blocked') ||
+          err.message.includes('private') ||
+          err.message.includes('5 MB'))
+      ) {
         throw err;
       }
-      // Fallback to system curl (without -L to prevent unvalidated redirects) when Node TLS rejects OS chain
+
+      // Fallback 1: pure Node http/https (works on Vercel Serverless where curl is absent and handles incomplete TLS chains)
+      try {
+        const nodeRes = await fetchViaNodeHttp(currentUrl);
+        if (nodeRes.status >= 300 && nodeRes.status < 400 && nodeRes.location) {
+          if (hop === MAX_REDIRECTS) {
+            return { html: '', status: nodeRes.status, finalUrl: currentUrl };
+          }
+          const nextUrl = new URL(nodeRes.location, currentUrl).toString();
+          currentUrl = (await validatePublicUrl(nextUrl)).toString();
+          continue;
+        }
+        return { html: nodeRes.html, status: nodeRes.status, finalUrl: currentUrl };
+      } catch {
+        // Fall through to curl fallback
+      }
+
+      // Fallback 2: system curl (without -L to prevent unvalidated redirects)
       try {
         const marker = '__AFFYNK_STATUS__:';
         const { stdout } = await execFileAsync(
