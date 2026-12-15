@@ -29,27 +29,20 @@ export default function SerpModal({
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (isOpen && !dialog.open) {
-      dialog.showModal();
-    } else if (!isOpen && dialog.open) {
-      dialog.close();
-    }
+    if (isOpen && !dialog.open) dialog.showModal();
+    else if (!isOpen && dialog.open) dialog.close();
   }, [isOpen]);
 
-  // Fallback light-dismiss for browsers without closedby="any" (e.g. Safari)
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
-
     const outside = (e: PointerEvent) => {
       const r = dialog.getBoundingClientRect();
       return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
     };
-
     let pressedOutside = false;
     const onDown = (e: PointerEvent) => { pressedOutside = outside(e); };
     const onUp = (e: PointerEvent) => { if (pressedOutside && outside(e)) onClose(); };
-
     dialog.addEventListener('pointerdown', onDown);
     dialog.addEventListener('pointerup', onUp);
     return () => {
@@ -60,7 +53,7 @@ export default function SerpModal({
 
   const truncatedMeta = metaDescription.length > 160
     ? metaDescription.slice(0, 157) + '...'
-    : metaDescription || 'No meta description set. Search engines will auto-extract a snippet from page body copy.';
+    : metaDescription || 'No summary set yet. Search engines will pull text automatically from your page.';
 
   return (
     <dialog
@@ -68,46 +61,46 @@ export default function SerpModal({
       {...({ closedby: 'any' } as any)}
       onClose={onClose}
       aria-labelledby="serp-modal-title"
-      className="m-auto w-full max-w-2xl rounded-2xl border border-zinc-800 bg-zinc-950 text-zinc-100 shadow-2xl p-0 backdrop:bg-black/75"
+      className="m-auto w-[calc(100%-2rem)] max-w-2xl rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-page)] text-[var(--text-primary)] shadow-2xl p-0"
     >
-      {/* Header */}
-      <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800/80 bg-zinc-900/50">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center">
-            <Search className="w-4 h-4 text-emerald-400" />
+      <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-[var(--border-hairline)] bg-[var(--bg-elevated)]">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-hairline)] flex items-center justify-center">
+            <Search className="w-4 h-4 text-[var(--text-primary)]" />
           </div>
           <div>
-            <h1 id="serp-modal-title" className="text-sm font-bold text-zinc-100">
-              Multi-Engine SERP & AI Citation Emulator
+            <h1 id="serp-modal-title" className="text-sm font-semibold text-[var(--text-primary)]">
+              Search &amp; AI Preview
             </h1>
-            <p className="text-[11px] text-zinc-500">Live preview across Google, ChatGPT Search & Perplexity</p>
+            <p className="text-xs text-[var(--text-secondary)]">
+              Simulated preview of how your page may appear in Google, ChatGPT &amp; Perplexity
+            </p>
           </div>
         </div>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close SERP preview"
-          className="p-2 rounded-xl text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 transition-colors cursor-pointer"
+          aria-label="Close preview"
+          className="p-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
       </div>
 
-      {/* Engine Tabs */}
-      <div className="flex gap-1 px-6 pt-4 border-b border-zinc-900">
+      <div className="flex gap-1 px-5 sm:px-6 pt-3 border-b border-[var(--border-hairline)]">
         {([
-          { id: 'google', label: 'Google SERP' },
+          { id: 'google', label: 'Google Search' },
           { id: 'chatgpt', label: 'ChatGPT Search' },
-          { id: 'perplexity', label: 'Perplexity Grid' },
+          { id: 'perplexity', label: 'Perplexity' },
         ] as const).map(tab => (
           <button
             key={tab.id}
             type="button"
             onClick={() => setActiveTab(tab.id)}
-            className={`px-4 py-2 text-xs font-bold rounded-t-xl border-b-2 transition-all cursor-pointer ${
+            className={`px-4 py-2 text-xs font-medium rounded-t-lg border-b-2 transition-colors cursor-pointer ${
               activeTab === tab.id
-                ? 'border-emerald-500 text-emerald-400 bg-zinc-900/60'
-                : 'border-transparent text-zinc-500 hover:text-zinc-300'
+                ? 'border-[var(--text-primary)] text-[var(--text-primary)] bg-[var(--bg-elevated)]'
+                : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             {tab.label}
@@ -115,101 +108,91 @@ export default function SerpModal({
         ))}
       </div>
 
-      {/* Body */}
-      <div className="p-6 max-h-[65vh] overflow-y-auto">
+      <div className="p-5 sm:p-6 max-h-[60vh] overflow-y-auto space-y-4">
         {activeTab === 'google' && (
-          <div className="rounded-2xl bg-white p-6 text-zinc-900 shadow-inner space-y-2">
+          <div className="rounded-xl bg-white p-5 text-zinc-900 border border-zinc-200 space-y-2">
             <div className="flex items-center gap-2.5 text-xs">
               <div className="w-7 h-7 rounded-full bg-zinc-100 border border-zinc-200 flex items-center justify-center">
                 <Globe className="w-3.5 h-3.5 text-zinc-600" />
               </div>
               <div>
                 <div className="font-semibold text-zinc-800 leading-tight">{domain}</div>
-                <div className="text-[11px] text-zinc-500">https://{domain} › overview</div>
+                <div className="text-[11px] text-zinc-500">https://{domain}</div>
               </div>
             </div>
-            <h2 className="text-xl font-medium text-[#1a0dab] hover:underline cursor-pointer leading-snug pt-1">
-              {heroHeadline || `${domain} — Enterprise Platform`}
+            <h2 className="text-lg font-medium text-[#1a0dab] leading-snug pt-1">
+              {heroHeadline || `${domain}`}
             </h2>
-            <p className="text-sm text-[#4d5156] leading-relaxed">
-              {truncatedMeta}
-            </p>
-            <div className="pt-2 flex items-center gap-4 text-xs text-zinc-500 border-t border-zinc-100 mt-3">
-              <span>Meta length: <strong className={metaDescription.length <= 160 && metaDescription.length >= 110 ? 'text-emerald-600' : 'text-amber-600'}>{metaDescription.length}/160 chars</strong></span>
-              <span>•</span>
-              <span>Rich Sitelinks: Eligible</span>
+            <p className="text-sm text-[#4d5156] leading-relaxed">{truncatedMeta}</p>
+            <div className="pt-2 text-xs text-zinc-500 border-t border-zinc-100">
+              Summary length: <strong>{metaDescription.length}/160 characters</strong>
             </div>
           </div>
         )}
 
         {activeTab === 'chatgpt' && (
-          <div className="rounded-2xl bg-zinc-900 border border-zinc-800 p-5 space-y-4">
-            <div className="flex items-center gap-2 text-xs text-zinc-400">
-              <Sparkles className="w-4 h-4 text-emerald-400" />
-              <span className="font-semibold text-zinc-200">ChatGPT Search Answer</span>
-              <span className="ml-auto text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                Grounded Citation
+          <div className="rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] p-5 space-y-3">
+            <div className="flex items-center justify-between text-xs">
+              <span className="font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5" /> Simulated ChatGPT Answer
               </span>
+              <span className="text-[11px] text-[var(--text-muted)]">Preview only</span>
             </div>
-            <div className="space-y-3 text-sm text-zinc-300 leading-relaxed">
-              <p>
-                Based on verified documentation, <strong className="text-white">{heroHeadline}</strong>{' '}
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-zinc-800 border border-zinc-700 text-[11px] font-medium text-emerald-300 align-middle">
-                  Source: {domain} <ExternalLink className="w-2.5 h-2.5" />
-                </span>
+            <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+              <strong className="text-[var(--text-primary)]">{heroHeadline}</strong>{' '}
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-hairline)] text-[11px] font-medium text-[var(--text-primary)]">
+                Source: {domain} <ExternalLink className="w-2.5 h-2.5" />
+              </span>
+            </p>
+            {featureDescription && (
+              <p className="text-xs text-[var(--text-secondary)] border-l-2 border-[var(--border-strong)] pl-3">
+                {featureDescription}
               </p>
-              {featureDescription && (
-                <p className="text-zinc-400 text-xs leading-relaxed border-l-2 border-emerald-500/40 pl-3">
-                  {featureDescription}
-                </p>
-              )}
-              {pricingSubtext && (
-                <div className="p-3 rounded-xl bg-zinc-950 border border-zinc-800 text-xs text-zinc-300 flex items-start gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                  <span>{pricingSubtext}</span>
-                </div>
-              )}
-            </div>
+            )}
+            {pricingSubtext && (
+              <div className="p-3 rounded-lg bg-[var(--bg-page)] border border-[var(--border-hairline)] text-xs text-[var(--text-secondary)] flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                <span>{pricingSubtext}</span>
+              </div>
+            )}
           </div>
         )}
 
         {activeTab === 'perplexity' && (
-          <div className="space-y-4">
+          <div className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {[
-                { idx: 1, title: heroHeadline.slice(0, 42) + '…', tag: 'Primary Entity' },
-                { idx: 2, title: featureDescription.slice(0, 42) + '…', tag: 'Capabilities' },
-                { idx: 3, title: pricingSubtext.slice(0, 42) + '…', tag: 'Scale Proof' },
+                { idx: 1, title: heroHeadline.slice(0, 42) + '…', tag: 'Main Headline' },
+                { idx: 2, title: (featureDescription || 'Page details').slice(0, 42) + '…', tag: 'Features' },
+                { idx: 3, title: (pricingSubtext || 'Supporting proof').slice(0, 42) + '…', tag: 'Context' },
               ].map(card => (
-                <div key={card.idx} className="p-3 rounded-xl bg-zinc-900 border border-zinc-800 space-y-1.5">
-                  <div className="flex items-center justify-between text-[10px]">
-                    <span className="font-mono text-emerald-400 font-bold">[{card.idx}] {domain}</span>
-                    <span className="text-zinc-500">{card.tag}</span>
+                <div key={card.idx} className="p-3 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] space-y-1">
+                  <div className="flex items-center justify-between text-[11px]">
+                    <span className="font-mono font-semibold text-[var(--text-primary)]">[{card.idx}] {domain}</span>
+                    <span className="text-[var(--text-muted)]">{card.tag}</span>
                   </div>
-                  <p className="text-xs text-zinc-300 font-medium line-clamp-2">{card.title}</p>
+                  <p className="text-xs text-[var(--text-secondary)] line-clamp-2">{card.title}</p>
                 </div>
               ))}
             </div>
-            <div className="p-4 rounded-xl bg-zinc-900/60 border border-zinc-800 space-y-2 text-xs text-zinc-300 leading-relaxed">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-zinc-500">Synthesized Perplexity Summary</div>
-              <p>
-                {heroHeadline} <sup className="text-emerald-400 font-bold">[1]</sup>{' '}
-                {featureDescription} <sup className="text-emerald-400 font-bold">[2]</sup>{' '}
-                {pricingSubtext} <sup className="text-emerald-400 font-bold">[3]</sup>
-              </p>
+            <div className="p-4 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-xs text-[var(--text-secondary)] leading-relaxed">
+              {heroHeadline} <strong>[1]</strong> {featureDescription} <strong>[2]</strong> {pricingSubtext} <strong>[3]</strong>
             </div>
           </div>
         )}
+
+        <p className="text-[11px] text-[var(--text-muted)]">
+          Simulated preview based on your current page copy. Actual search snippets and AI citations depend on each engine&apos;s live ranking systems.
+        </p>
       </div>
 
-      {/* Footer */}
-      <div className="flex justify-end px-6 py-3 border-t border-zinc-900 bg-zinc-900/30">
+      <div className="flex justify-end px-5 sm:px-6 py-3 border-t border-[var(--border-hairline)] bg-[var(--bg-elevated)]">
         <button
           type="button"
           onClick={onClose}
-          className="px-4 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-zinc-200 transition-colors cursor-pointer"
+          className="px-4 py-1.5 rounded-lg bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
         >
-          Close Preview
+          Close
         </button>
       </div>
     </dialog>

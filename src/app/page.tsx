@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { AffynkLogo } from '@/components/AffynkLogo';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { PublicFooter } from '@/components/layout/PublicFooter';
+import { createSupabaseBrowserClient, isSupabaseConfigured } from '@/lib/supabase/client';
 
 // ─── Scroll Reveal Helper (Linear-style smooth entrance) ──────────────────────
 function Reveal({
@@ -61,7 +63,7 @@ const NAV_ITEMS = [
   { label: 'Product', href: '#product' },
   { label: 'Foundation', href: '#foundation' },
   { label: 'Studio', href: '#studio' },
-  { label: 'Dashboard', href: '#dashboard' },
+  { label: 'Guides', href: '/guides' },
   { label: 'Pricing', href: '#pricing' },
 ];
 
@@ -224,7 +226,7 @@ function ProductShowcase() {
           <div className="space-y-4">
             <div className="flex items-center justify-between px-2 py-1">
               <div className="flex items-center gap-2 min-w-0">
-                <AffynkLogo size={16} className="shrink-0" />
+                <AffynkLogo size={16} variant="light" className="shrink-0" />
                 <div className="flex items-baseline gap-1 truncate">
                   <span className="text-xs font-medium text-[#f7f8f8]">OverlaySEO</span>
                   <span className="text-[10px] text-[#5e646e]">by affynk</span>
@@ -783,27 +785,31 @@ function RoiCalculator() {
           <div className="text-base font-semibold text-[var(--text-secondary)] mt-1">{fmt(baseRevenue)}</div>
         </div>
         <div className="p-3.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)]">
-          <div className="text-[11px] text-[var(--text-muted)]">Trad SEO</div>
+          <div className="text-[11px] text-[var(--text-muted)]">Trad SEO Target</div>
           <div className="text-base font-semibold text-[var(--text-primary)] mt-1">{fmt(withTrad)}</div>
         </div>
         <div className="p-3.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10">
-          <div className="text-[11px] text-emerald-500 font-medium">With OverlaySEO</div>
+          <div className="text-[11px] text-emerald-500 font-medium">OverlaySEO Target</div>
           <div className="text-base font-semibold text-emerald-500 mt-1">{fmt(withAffynk)}</div>
         </div>
       </div>
 
       <div className="flex items-center justify-between p-4 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-page)] tabular-nums">
         <div>
-          <div className="text-[11px] text-[var(--text-secondary)]">Projected Monthly Uplift</div>
+          <div className="text-[11px] text-[var(--text-secondary)]">Modeled Monthly Uplift</div>
           <div className="text-2xl font-semibold text-[var(--text-primary)] mt-0.5">
             {fmt(uplift)}<span className="text-xs font-normal text-[var(--text-muted)]">/mo</span>
           </div>
         </div>
         <div className="text-right">
-          <div className="text-[11px] text-[var(--text-secondary)]">Annualized</div>
+          <div className="text-[11px] text-[var(--text-secondary)]">Annualized Target</div>
           <div className="text-lg font-semibold text-emerald-500 mt-0.5">{fmt(uplift * 12)}</div>
         </div>
       </div>
+
+      <p className="text-[10px] text-[var(--text-muted)] leading-relaxed">
+        * Illustrative target projection (+41% traditional lift / +284% AI discovery target). These figures represent the growth outcomes OverlaySEO is engineered to help teams pursue, not guaranteed or historical customer results.
+      </p>
     </div>
   );
 }
@@ -817,6 +823,15 @@ export default function LandingPage() {
   const [quickUrl, setQuickUrl] = useState('');
   const [demoEmail, setDemoEmail] = useState('');
   const [demoSubmitted, setDemoSubmitted] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+    createSupabaseBrowserClient()
+      .auth.getUser()
+      .then(({ data }) => setIsAuthenticated(Boolean(data.user)))
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     setDemoSubmitted(false);
@@ -838,26 +853,26 @@ export default function LandingPage() {
     <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)] font-sans antialiased transition-colors duration-300">
       {/* ── Top Announcement Strip ──────────────────────────────────────────── */}
       <div className="bg-[#f7f8f8] text-[#08090a] border-b border-black/10">
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 h-9 flex items-center justify-between text-xs">
-          <div className="flex items-center gap-2 truncate">
-            <span className="font-semibold">Introducing OverlaySEO 2.0 by affynk</span>
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-8 h-9 flex items-center justify-between gap-2 text-xs">
+          <div className="flex items-center gap-2 min-w-0 truncate">
+            <span className="font-semibold truncate">OverlaySEO 2.0 by affynk</span>
             <span className="text-[#5e646e] hidden sm:inline">Live Surf Mode, AEO/GEO scoring, and real-time DOM patching.</span>
           </div>
-          <Link href="/tool" className="font-medium hover:underline shrink-0 flex items-center gap-1">
+          <Link href="/tool" className="font-medium hover:underline shrink-0 flex items-center gap-1 whitespace-nowrap">
             Open Studio <ArrowRight className="w-3 h-3" />
           </Link>
         </div>
       </div>
 
       {/* ── Navigation (Always Dark) ────────────────────────────────────────── */}
-      <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#08090a]/92 backdrop-blur-md text-[#f7f8f8]">
-        <div className="max-w-[1280px] mx-auto px-5 sm:px-8 h-14 flex items-center justify-between">
+      <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-[#08090a]/95 backdrop-blur-md text-[#f7f8f8]">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-3">
           <div className="flex items-center gap-8 min-w-0">
-            <Link href="/" className="flex items-center gap-2 shrink-0">
-              <AffynkLogo size={20} className="shrink-0" />
-              <div className="flex items-baseline gap-1 whitespace-nowrap">
-                <span className="font-semibold text-xs sm:text-sm tracking-tight text-[#f7f8f8]">OverlaySEO</span>
-                <span className="text-[10px] sm:text-[11px] text-[#8a8f98] font-normal">by affynk</span>
+            <Link href="/" className="flex items-center gap-2.5 shrink-0">
+              <AffynkLogo size={22} variant="light" className="shrink-0" />
+              <div className="flex items-baseline gap-1.5 whitespace-nowrap">
+                <span className="font-semibold text-sm tracking-tight text-[#f7f8f8]">OverlaySEO</span>
+                <span className="text-[11px] text-[#8a8f98] font-normal">by affynk</span>
               </div>
             </Link>
 
@@ -874,47 +889,128 @@ export default function LandingPage() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            <ThemeToggle compact />
-            <Link
-              href="/tool"
-              className="hidden sm:inline-flex text-[13px] text-[#8a8f98] hover:text-[#f7f8f8] transition-colors whitespace-nowrap"
-            >
-              Open Studio
-            </Link>
-            <Link
-              href="/tool"
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-[#f7f8f8] hover:bg-white text-[#08090a] text-xs sm:text-[13px] font-medium transition-colors whitespace-nowrap"
-            >
-              Get started
-            </Link>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <ThemeToggle compact surface="dark" />
+            {isAuthenticated ? (
+              <>
+                <Link
+                  href="/dashboard"
+                  className="hidden sm:inline-flex text-[13px] text-[#8a8f98] hover:text-[#f7f8f8] transition-colors whitespace-nowrap"
+                >
+                  Dashboard
+                </Link>
+                <Link
+                  href="/tool"
+                  className="hidden sm:inline-flex text-[13px] text-[#8a8f98] hover:text-[#f7f8f8] transition-colors whitespace-nowrap"
+                >
+                  Open Studio
+                </Link>
+                <Link
+                  href="/account"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#f7f8f8] hover:bg-white text-[#08090a] text-[13px] font-medium transition-colors whitespace-nowrap"
+                >
+                  Account
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/tool"
+                  className="hidden md:inline-flex text-[13px] text-[#8a8f98] hover:text-[#f7f8f8] transition-colors whitespace-nowrap"
+                >
+                  Studio
+                </Link>
+                <Link
+                  href="/login"
+                  className="hidden sm:inline-flex text-[13px] text-[#8a8f98] hover:text-[#f7f8f8] transition-colors whitespace-nowrap"
+                >
+                  Log in
+                </Link>
+                <Link
+                  href="/signup"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#f7f8f8] hover:bg-white text-[#08090a] text-[13px] font-medium transition-colors whitespace-nowrap"
+                >
+                  Get started
+                </Link>
+              </>
+            )}
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label="Toggle menu"
-              className="md:hidden p-1.5 text-[#8a8f98] hover:text-[#f7f8f8] cursor-pointer"
+              aria-expanded={mobileMenuOpen}
+              className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-white/[0.1] bg-[#121316] text-[#f7f8f8] hover:bg-[#1a1b1f] transition-colors cursor-pointer"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
           </div>
         </div>
 
+        {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-white/[0.07] bg-[#08090a] px-5 py-4 space-y-2">
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="block py-2 text-sm text-[#8a8f98] hover:text-[#f7f8f8]"
-              >
-                {item.label}
-              </a>
-            ))}
-            <Link href="/tool" className="block py-2 text-sm font-medium text-[#f7f8f8]">
-              Open Live Studio →
-            </Link>
-          </div>
+          <>
+            <div
+              className="md:hidden fixed inset-0 top-[93px] bg-black/60 backdrop-blur-xs z-30"
+              onClick={() => setMobileMenuOpen(false)}
+              aria-hidden="true"
+            />
+            <div className="md:hidden absolute inset-x-0 top-full z-40 border-b border-white/[0.1] bg-[#0b0c0e] px-4 pt-3 pb-5 shadow-2xl">
+              <div className="divide-y divide-white/[0.06] rounded-xl border border-white/[0.08] bg-[#101114] overflow-hidden">
+                {NAV_ITEMS.map((item, idx) => (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center justify-between px-4 py-3 text-sm font-medium text-[#f7f8f8] hover:bg-white/[0.04] transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="font-mono text-[10px] text-[#5e646e]">0{idx + 1}</span>
+                      <span>{item.label}</span>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-[#5e646e]" />
+                  </a>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5 pt-4">
+                {isAuthenticated ? (
+                  <>
+                    <Link
+                      href="/dashboard"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="py-2.5 px-4 rounded-lg border border-white/[0.1] bg-[#141518] text-center text-xs font-medium text-[#f7f8f8]"
+                    >
+                      Dashboard
+                    </Link>
+                    <Link
+                      href="/tool"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="py-2.5 px-4 rounded-lg bg-[#f7f8f8] text-center text-xs font-semibold text-[#08090a]"
+                    >
+                      Open Studio →
+                    </Link>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      href="/login"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="py-2.5 px-4 rounded-lg border border-white/[0.1] bg-[#141518] text-center text-xs font-medium text-[#f7f8f8]"
+                    >
+                      Log in
+                    </Link>
+                    <Link
+                      href="/signup"
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="py-2.5 px-4 rounded-lg bg-[#f7f8f8] text-center text-xs font-semibold text-[#08090a]"
+                    >
+                      Get started
+                    </Link>
+                  </>
+                )}
+              </div>
+            </div>
+          </>
         )}
       </header>
 
@@ -1079,7 +1175,7 @@ export default function LandingPage() {
             </p>
             <div className="space-y-2.5 pt-2">
               {[
-                '3.2x higher conversion intent from AI-referred sessions',
+                'Designed to capture high-intent AI-referred traffic',
                 'Zero engineering sprint overhead for metadata & copy patches',
                 'Exportable executive reports in Markdown and JSON',
               ].map((point) => (
@@ -1089,6 +1185,9 @@ export default function LandingPage() {
                 </div>
               ))}
             </div>
+            <p className="text-[11px] text-[var(--text-muted)] leading-relaxed">
+              Figures shown in the model reflect target optimization benchmarks we are building OverlaySEO to achieve.
+            </p>
           </Reveal>
           <Reveal delay={100} className="lg:col-span-7">
             <RoiCalculator />
@@ -1256,25 +1355,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <footer className="border-t border-white/[0.06] py-12 px-5 sm:px-8 bg-[#08090a] text-[#f7f8f8]">
-        <div className="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-          <div className="flex items-center gap-2.5">
-            <AffynkLogo size={18} className="shrink-0" />
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-xs font-semibold text-[#f7f8f8]">OverlaySEO</span>
-              <span className="text-[11px] text-[#8a8f98]">by affynk</span>
-            </div>
-            <span className="text-xs text-[#5e646e]">· © 2026 Affynk Inc.</span>
-          </div>
-          <div className="flex flex-wrap gap-6 text-xs text-[#8a8f98]">
-            <Link href="/tool" className="hover:text-[#f7f8f8] transition-colors">Studio</Link>
-            <a href="#foundation" className="hover:text-[#f7f8f8] transition-colors">Foundation</a>
-            <a href="#studio" className="hover:text-[#f7f8f8] transition-colors">Surf &amp; Audit</a>
-            <a href="#dashboard" className="hover:text-[#f7f8f8] transition-colors">Dashboard</a>
-            <a href="#pricing" className="hover:text-[#f7f8f8] transition-colors">Pricing</a>
-          </div>
-        </div>
-      </footer>
+      <PublicFooter showClosingCta={false} />
     </div>
   );
 }

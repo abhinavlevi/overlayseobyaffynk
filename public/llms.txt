@@ -1,0 +1,13 @@
+# OverlaySEO by Affynk
+
+> Website intelligence platform for Traditional SEO, Answer Engine Optimization (AEO), and Generative Engine Optimization (GEO).
+
+## Canonical Public Pages
+- [Homepage](https://overlayseo.affynk.com/): Product overview, visual SEO/AEO/GEO workflow, and pricing.
+- [Guides](https://overlayseo.affynk.com/guides): Educational documentation on Traditional SEO, AEO, GEO, and AI search readiness.
+- [Security](https://overlayseo.affynk.com/security): Architecture, Row Level Security, SSRF protections, and data ownership.
+- [Privacy Policy](https://overlayseo.affynk.com/privacy): Data handling and user privacy commitments.
+- [Terms of Service](https://overlayseo.affynk.com/terms): Service terms for OverlaySEO.
+
+## Private & Authenticated Surfaces
+- Dashboard, Visual Studio, Onboarding, Settings, Account, and API endpoints require user authentication and are excluded from search indexing.

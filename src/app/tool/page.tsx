@@ -1,33 +1,65 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import SerpModal from '@/components/SerpModal';
-import ExportModal from '@/components/ExportModal';
+import dynamic from 'next/dynamic';
+import { useRouter } from 'next/navigation';
+import type { WorkspaceGateContext } from '@/lib/security/studioGate';
+import { StudioLockedView } from '@/components/studio/StudioLockedView';
+import { DashboardSkeleton } from '@/components/ui/Skeletons';
+
+const SerpModal = dynamic(() => import('@/components/SerpModal'), { ssr: false });
+const ExportModal = dynamic(() => import('@/components/ExportModal'), { ssr: false });
 import { NodeData, ScrapedStats, ToastInfo, ToneType, PageKeyType, ViewModeType, SidebarTab } from '@/types/types';
-import { INITIAL_STATS, INITIAL_PAGES_DATA, getExternalNodes } from '../constants';
 import { TopNavbar } from '@/components/TopNavbar';
 import { SidebarControls } from '@/components/SidebarControls';
 import { TargetCanvas } from '@/components/TargetCanvas';
 import { TerminalLog } from '@/components/TerminalLog';
 import { ToastFeed } from '@/components/ToastFeed';
+import { buildContextRecommendation, SectionKind } from '@/lib/seo/contextEngine';
+
+const EMPTY_STATS: ScrapedStats = {
+  linksCount: 0,
+  imagesCount: 0,
+  missingAltCount: 0,
+  h1Count: 0,
+  h2Count: 0,
+  h3Count: 0,
+  textWordCount: 0,
+  title: '',
+  metaDescription: '',
+  canonicalUrl: '',
+  robotsMeta: '',
+  schemaTypes: [],
+  openGraph: { title: '', description: '', image: '' },
+  twitterCard: '',
+  hasViewport: false,
+  hasCharset: false,
+  internalLinks: 0,
+  externalLinks: 0,
+  loadTime: 0,
+  pageSize: 0,
+  scores: { trad: 0, aeo: 0, geo: 0 },
+};
 
 export default function ToolPage() {
+  const router = useRouter();
+  const [gate, setGate] = useState<WorkspaceGateContext | null>(null);
+  const [gateLoading, setGateLoading] = useState(true);
   const [mode, setMode] = useState<ViewModeType>('audit');
   const [sidebarTab, setSidebarTab] = useState<SidebarTab>('overview');
-  const [currentPage, setCurrentPage] = useState<PageKeyType>('home');
+  const [currentPage, setCurrentPage] = useState<PageKeyType>('external');
   const [urlInput, setUrlInput] = useState<string>('');
   const [externalUrl, setExternalUrl] = useState<string>('');
+  const [hasScanned, setHasScanned] = useState<boolean>(false);
 
   const [pageStates, setPageStates] = useState<Record<string, NodeData[]>>({
-    home: INITIAL_PAGES_DATA.home,
-    product: INITIAL_PAGES_DATA.product,
-    pricing: INITIAL_PAGES_DATA.pricing,
-    docs: INITIAL_PAGES_DATA.docs,
-    external: getExternalNodes('https://example.com'),
+    external: [],
   });
 
-  const [pageStats, setPageStats] = useState<Record<string, ScrapedStats>>(INITIAL_STATS);
-  const [activeNodeId, setActiveNodeId] = useState<number | null>(1);
+  const [pageStats, setPageStats] = useState<Record<string, ScrapedStats>>({
+    external: EMPTY_STATS,
+  });
+  const [activeNodeId, setActiveNodeId] = useState<number | null>(null);
   const [selectedTone, setSelectedTone] = useState<ToneType>('professional');
   const [historyStack, setHistoryStack] = useState<{ states: Record<string, NodeData[]>; page: string }[]>([]);
 
@@ -58,9 +90,9 @@ export default function ToolPage() {
     setToasts(prev => prev.filter(t => t.id !== id));
   }, []);
 
-  const activeNodes = pageStates[currentPage] ?? pageStates.home ?? [];
+  const activeNodes = pageStates[currentPage] ?? [];
   const activeNode = activeNodes.find(n => n.id === activeNodeId);
-  const currentStats = pageStats[currentPage] ?? INITIAL_STATS.home;
+  const currentStats = pageStats[currentPage] ?? EMPTY_STATS;
 
   const getNodeScore = useCallback((node?: NodeData): number => {
     if (!node) return 0;
@@ -175,17 +207,32 @@ export default function ToolPage() {
         setCurrentPage('external');
         setExternalUrl(url);
         setUrlInput(url);
+        setHasScanned(true);
         setActiveNodeId(nodes[0]?.id ?? null);
 
         addLog(`[DONE] ${data.domain} — ${data.stats.textWordCount} words · ${data.stats.linksCount} links · ${data.stats.imagesCount} images`);
         addLog(`[SCORES] Trad: ${data.stats.scores?.trad ?? 0} · AEO: ${data.stats.scores?.aeo ?? 0} · GEO: ${data.stats.scores?.geo ?? 0}`);
         triggerToast(`${data.domain} analyzed`, 'success');
+
+        fetch('/api/audits', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            url,
+            mode: 'quick',
+            scores: data.stats.scores,
+            stats: data.stats,
+            h1Text: nodes[0]?.original || '',
+          }),
+        })
+          .then(r => { if (r.ok) addLog('[CLOUD] Audit run saved to Supabase workspace.'); })
+          .catch(() => {});
       } else {
         throw new Error(data.error || 'Scrape returned no data');
       }
     } catch (err: any) {
       addLog(`[ERROR] ${err.message}`);
-      triggerToast('Could not reach site — check URL.', 'warning');
+      triggerToast('Could not scan this website right now. Check the address or try another URL.', 'warning');
     } finally {
       setScanStep(0);
       setIsScanning(false);
@@ -211,33 +258,48 @@ export default function ToolPage() {
     addLog(`[NAV] → ${customUrl || path}`);
   }, [addLog]);
 
-  const handleIframeNodeSelected = useCallback((payload: { selector: string; text: string; tagName: string }) => {
+  const handleIframeNodeSelected = useCallback((payload: {
+    selector: string;
+    text: string;
+    tagName: string;
+    section?: SectionKind;
+    inHeader?: boolean;
+    inFooter?: boolean;
+    inNav?: boolean;
+    inForm?: boolean;
+    isButton?: boolean;
+    isLink?: boolean;
+  }) => {
     if (mode !== 'audit') return;
     const text = payload.text?.trim();
-    if (!text || text.length < 2) return;
+    if (!text || text.length < 1) return;
 
+    const rec = buildContextRecommendation(payload);
     const dynId = 999;
     const dynNode: NodeData = {
       id: dynId,
       selector: payload.selector,
-      name: `<${payload.tagName.toLowerCase()}> Live Element`,
+      name: rec.elementLabel,
       original: text,
       current: text,
       optimized: false,
-      originalScores: { trad: 42, aeo: 30, geo: 18 },
-      variants: {
-        technical: `${text.substring(0, 35)} — engineered for sub-200ms query resolution with structured semantic markup.`,
-        professional: `${text.substring(0, 35)} — built to drive measurable enterprise outcomes with precision targeting.`,
-        conversational: `${text.substring(0, 35)} — made clear and direct so visitors immediately see the value.`,
+      context: {
+        elementLabel: rec.elementLabel,
+        sectionLabel: rec.sectionLabel,
+        wordCount: rec.wordCount,
+        charCount: rec.charCount,
+        recommendedRange: rec.recommendedRange,
+        shouldKeep: rec.shouldKeep,
+        reason: rec.reason,
       },
-      variantScores: {
-        technical: { trad: 85, aeo: 91, geo: 93 },
-        professional: { trad: 90, aeo: 84, geo: 87 },
-        conversational: { trad: 80, aeo: 79, geo: 82 },
-      },
+      originalScores: rec.shouldKeep ? { trad: 88, aeo: 84, geo: 84 } : { trad: 46, aeo: 34, geo: 24 },
+      variants: rec.variants,
+      variantScores: rec.variantScores,
       diagnostics: {
-        original: `Live element captured: "${text.substring(0, 60)}". Generic phrasing reduces AI citation probability.`,
-        optimized: 'Entity-dense, fact-rich rewrites increase Perplexity/ChatGPT citation and Google SGE inclusion.',
+        original: rec.reason,
+        optimized: rec.shouldKeep
+          ? `Keep as "${text}". Recommended length for ${rec.elementLabel.toLowerCase()} is ${rec.recommendedRange}.`
+          : `Recommended length for ${rec.elementLabel.toLowerCase()} (${rec.sectionLabel}): ${rec.recommendedRange}.`,
       },
     };
 
@@ -247,9 +309,29 @@ export default function ToolPage() {
     }));
     setActiveNodeId(dynId);
     setSidebarTab('edit');
-    addLog(`[INSPECT] <${payload.tagName.toLowerCase()}> captured: "${text.substring(0, 40)}…"`);
-    triggerToast('Element captured — opened in Edit tab', 'success');
+    addLog(`[INSPECT] ${rec.sectionLabel} · ${rec.elementLabel} ("${text.substring(0, 35)}")`);
+    triggerToast(
+      rec.shouldKeep ? `"${text.slice(0, 24)}" already looks good` : `${rec.elementLabel} captured — see Improve tab`,
+      rec.shouldKeep ? 'info' : 'success'
+    );
   }, [mode, currentPage, addLog, triggerToast]);
+
+  const handleCustomEdit = useCallback((nodeId: number, customText: string) => {
+    const clean = customText.trim();
+    if (!clean) return;
+    const nodes = pageStates[currentPage];
+    const target = nodes?.find(n => n.id === nodeId);
+    if (!target) return;
+    setHistoryStack(prev => [...prev, { states: JSON.parse(JSON.stringify(pageStates)), page: currentPage }]);
+    setPageStates(prev => ({
+      ...prev,
+      [currentPage]: prev[currentPage].map(n =>
+        n.id === nodeId ? { ...n, current: clean, optimized: clean !== n.original } : n
+      ),
+    }));
+    addLog(`[EDIT] Updated "${target.name}" custom copy`);
+    triggerToast('Custom preview applied', 'success');
+  }, [pageStates, currentPage, addLog, triggerToast]);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -279,23 +361,51 @@ export default function ToolPage() {
     return () => window.removeEventListener('keydown', handler);
   }, [activeNodes, activeNodeId, isScanning, mode, handleOptimize, handleUndo, addLog]);
 
-  // Auto-run scan if ?url= query param is provided (e.g. from landing page)
+  // Load backend Studio access gate before exposing Visual Studio
   useEffect(() => {
-    if (initialQueryTriggered.current) return;
+    fetch('/api/onboarding')
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.gate) {
+          setGate(d.gate);
+          if (d.gate.authenticated && !d.gate.basicOnboardingCompleted) {
+            router.replace('/onboarding');
+          }
+        }
+      })
+      .catch(() => {})
+      .finally(() => setGateLoading(false));
+  }, [router]);
+
+  // Auto-run scan if ?url= query param is provided AND Studio is unlocked
+  useEffect(() => {
+    if (!gate?.studioUnlocked || initialQueryTriggered.current) return;
     const params = new URLSearchParams(window.location.search);
-    const qUrl = params.get('url');
+    const qUrl = params.get('url') || gate.websiteUrl;
     if (qUrl) {
       initialQueryTriggered.current = true;
       const clean = /^https?:\/\//i.test(qUrl) ? qUrl : `https://${qUrl}`;
       setUrlInput(clean);
       handleRunScan(clean);
     }
-  }, [handleRunScan]);
+  }, [gate, handleRunScan]);
 
   let domain: string | undefined;
   try {
     if (urlInput) domain = new URL(urlInput.includes('://') ? urlInput : `https://${urlInput}`).hostname;
   } catch {}
+
+  if (gateLoading) {
+    return (
+      <main className="min-h-screen bg-[var(--bg-page)] p-6">
+        <DashboardSkeleton />
+      </main>
+    );
+  }
+
+  if (gate && !gate.studioUnlocked) {
+    return <StudioLockedView gate={gate} />;
+  }
 
   return (
     <main className="h-screen bg-[var(--bg-page)] text-[var(--text-primary)] flex flex-col font-sans antialiased overflow-hidden transition-colors duration-300">
@@ -303,7 +413,7 @@ export default function ToolPage() {
         isScanning={isScanning}
         onOpenModal={m => setActiveModal(m)}
         domain={domain}
-        globalScore={activeNodes.length > 0 ? globalScore : undefined}
+        globalScore={hasScanned && activeNodes.length > 0 ? globalScore : undefined}
       />
 
       {/* Mobile View Switcher */}
@@ -329,8 +439,9 @@ export default function ToolPage() {
       </div>
 
       <div className="flex-1 flex min-h-0 overflow-hidden">
-        <aside data-theme="dark" className={`${mobilePanel === 'inspector' ? 'flex w-full' : 'hidden'} lg:flex lg:w-[320px] shrink-0 border-r border-[var(--border-hairline)] flex-col overflow-hidden bg-[#08090a] text-[#f7f8f8]`}>
+        <aside className={`${mobilePanel === 'inspector' ? 'flex w-full' : 'hidden'} lg:flex lg:w-[340px] shrink-0 border-r border-[var(--border-hairline)] flex-col overflow-hidden bg-[var(--bg-page)] text-[var(--text-primary)]`}>
           <SidebarControls
+            hasScanned={hasScanned}
             mode={mode}
             tab={sidebarTab}
             onTabChange={setSidebarTab}
@@ -347,6 +458,7 @@ export default function ToolPage() {
             getNodeScore={getNodeScore}
             onSelectTone={setSelectedTone}
             onOptimize={handleOptimize}
+            onCustomEdit={handleCustomEdit}
             onRevert={handleRevert}
             onUndo={handleUndo}
             onRevertAll={handleRevertAll}
@@ -355,7 +467,7 @@ export default function ToolPage() {
         </aside>
 
         <div className={`${mobilePanel === 'canvas' ? 'flex' : 'hidden'} lg:flex flex-1 flex-col overflow-hidden bg-[var(--bg-elevated)] p-3 gap-3 transition-colors duration-300`}>
-          <div data-theme="dark" className="flex-1 min-h-0">
+          <div className="flex-1 min-h-0">
             <TargetCanvas
               mode={mode}
               currentPage={currentPage}

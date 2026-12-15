@@ -1,12 +1,35 @@
 import * as cheerio from 'cheerio';
 import { fetchHtml } from '@/lib/fetchHtml';
+import { getActiveWorkspace } from '@/lib/supabase/workspace';
+import { getWorkspaceAccessGate } from '@/lib/security/studioGate';
+import { isUrlAllowedForWorkspaceDomain } from '@/lib/security/domainGuard';
 
 export async function GET(request: Request) {
+  const ctx = await getActiveWorkspace();
+  if (!ctx) {
+    return new Response('Authentication required', { status: 401 });
+  }
+
   const { searchParams } = new URL(request.url);
   const targetUrl = searchParams.get('url');
 
   if (!targetUrl) {
     return new Response('URL parameter is missing', { status: 400 });
+  }
+
+  const gate = await getWorkspaceAccessGate();
+  if (!gate.studioUnlocked || !gate.primaryRootDomain) {
+    return new Response(
+      gate.blockReasonMessage || 'Visual Studio is locked until onboarding, domain verification, and 90% AI readiness are complete.',
+      { status: 403 }
+    );
+  }
+
+  const domainMatch = isUrlAllowedForWorkspaceDomain(targetUrl, gate.primaryRootDomain);
+  if (!domainMatch.allowed) {
+    return new Response(domainMatch.reason || 'URL is outside the workspace primary root domain.', {
+      status: 403,
+    });
   }
 
   try {
@@ -151,12 +174,22 @@ export async function GET(request: Request) {
             }
           }
 
+          function resolveSemanticEl(raw) {
+            if (!raw || !raw.tagName) return raw;
+            var t = raw.tagName.toLowerCase();
+            if (t === 'span' || t === 'strong' || t === 'em' || t === 'b' || t === 'i' || t === 'small' || t === 'svg' || t === 'path') {
+              var parent = raw.closest && raw.closest('h1, h2, h3, h4, p, a, button, label');
+              if (parent) return parent;
+            }
+            return raw;
+          }
+
           document.addEventListener('mouseover', function(e) {
             if (!auditMode) return;
             if (lastHighlighted && lastHighlighted !== e.target) {
               lastHighlighted.classList.remove('__affynk_hover');
             }
-            var el = e.target;
+            var el = resolveSemanticEl(e.target);
             if (el && el !== document.body && el !== document.documentElement && el !== badgeEl) {
               el.classList.add('__affynk_hover');
               lastHighlighted = el;
@@ -181,14 +214,45 @@ export async function GET(request: Request) {
             if (auditMode) {
               e.preventDefault();
               e.stopPropagation();
-              var el = e.target;
+              var el = resolveSemanticEl(e.target);
+              document.querySelectorAll('[data-affynk-node="999"]').forEach(function(prev) {
+                prev.removeAttribute('data-affynk-node');
+              });
+              if (el && el.setAttribute) el.setAttribute('data-affynk-node', '999');
               var text = (el.innerText || el.value || el.alt || el.textContent || '').trim();
+              var tag = el.tagName.toLowerCase();
+              var inHeader = !!(el.closest && el.closest('header, [role="banner"]'));
+              var inFooter = !!(el.closest && el.closest('footer, [role="contentinfo"]'));
+              var inNav = !!(el.closest && el.closest('nav, [role="navigation"]'));
+              var inForm = !!(el.closest && el.closest('form'));
+              var isButton = tag === 'button' || (el.getAttribute && el.getAttribute('role') === 'button');
+              var isLink = tag === 'a' || !!(el.closest && el.closest('a'));
+
+              var section = 'main';
+              if (inFooter) section = 'footer';
+              else if (inHeader) section = 'header';
+              else {
+                var secEl = el.closest && el.closest('section');
+                var secText = secEl ? (secEl.id + ' ' + (secEl.className || '')).toLowerCase() : '';
+                if (secText.indexOf('pricing') !== -1) section = 'pricing';
+                else if (secText.indexOf('faq') !== -1) section = 'faq';
+                else if (secText.indexOf('hero') !== -1 || (el.getBoundingClientRect && el.getBoundingClientRect().top < 520)) section = 'hero';
+                else if (secText.indexOf('feature') !== -1) section = 'features';
+              }
+
               window.parent.postMessage({
                 type: 'PROXY_NODE_INTERCEPTED',
                 payload: {
                   selector: getSelector(el),
                   tagName: el.tagName,
-                  text: text.substring(0, 500)
+                  text: text.substring(0, 500),
+                  section: section,
+                  inHeader: inHeader,
+                  inFooter: inFooter,
+                  inNav: inNav,
+                  inForm: inForm,
+                  isButton: isButton,
+                  isLink: isLink
                 }
               }, '*');
               return;
@@ -243,13 +307,29 @@ export async function GET(request: Request) {
             }
             if (e.data.type === 'PATCH_NODE' && e.data.selector && typeof e.data.text === 'string') {
               var patchTarget = null;
-              try { patchTarget = document.querySelector(e.data.selector); } catch (_) {}
-              if (!patchTarget && e.data.selector === '#hero-h1') patchTarget = document.querySelector('h1');
-              if (!patchTarget && e.data.selector === '#feature-desc') patchTarget = document.querySelector('h2, p');
-              if (!patchTarget && e.data.selector === '#secondary-desc') patchTarget = document.querySelectorAll('h2, p')[1];
-              if (!patchTarget && e.data.selector === '#primary-cta') patchTarget = document.querySelector('a, button');
+              if (e.data.nodeId === 999) {
+                patchTarget = document.querySelector('[data-affynk-node="999"]');
+              }
+              if (!patchTarget && e.data.nodeId !== 999) {
+                try { patchTarget = document.querySelector(e.data.selector); } catch (_) {}
+                if (!patchTarget && e.data.selector === '#hero-h1') patchTarget = document.querySelector('h1');
+                if (!patchTarget && e.data.selector === '#feature-desc') patchTarget = document.querySelector('h2, p');
+                if (!patchTarget && e.data.selector === '#secondary-desc') patchTarget = document.querySelectorAll('h2, p')[1];
+                if (!patchTarget && e.data.selector === '#primary-cta') patchTarget = document.querySelector('a, button');
+                if (patchTarget && patchTarget.getAttribute('data-affynk-node') === '999') {
+                  patchTarget = null;
+                }
+              }
               if (patchTarget) {
-                patchTarget.textContent = e.data.text;
+                // Safe DOM patching: preserve <svg> icons if present, otherwise replace text cleanly
+                var iconEl = patchTarget.querySelector && patchTarget.querySelector('svg');
+                if (iconEl && patchTarget.children.length === 1) {
+                  var clonedIcon = iconEl.cloneNode(true);
+                  patchTarget.textContent = e.data.text + ' ';
+                  patchTarget.appendChild(clonedIcon);
+                } else {
+                  patchTarget.textContent = e.data.text;
+                }
                 patchTarget.style.outline = '2px solid rgba(16,185,129,0.75)';
                 patchTarget.style.outlineOffset = '3px';
                 setTimeout(function() { patchTarget.style.outline = ''; }, 1400);

@@ -8,44 +8,35 @@ interface ToastFeedProps {
   onDismiss?: (id: number) => void;
 }
 
-const TOAST_CONFIG = {
-  success: {
-    icon: <CheckCircle2 className="w-4 h-4 shrink-0" />,
-    cls: 'border-emerald-500/30 bg-emerald-950/85 text-emerald-300',
-  },
-  info: {
-    icon: <Info className="w-4 h-4 shrink-0" />,
-    cls: 'border-zinc-700/70 bg-zinc-900/90 text-zinc-200',
-  },
-  warning: {
-    icon: <AlertTriangle className="w-4 h-4 shrink-0" />,
-    cls: 'border-amber-500/30 bg-amber-950/85 text-amber-300',
-  },
-  undo: {
-    icon: <Undo2 className="w-4 h-4 shrink-0" />,
-    cls: 'border-indigo-500/30 bg-indigo-950/85 text-indigo-300',
-  },
+const TOAST_ICONS = {
+  success: <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-500" />,
+  info: <Info className="w-4 h-4 shrink-0 text-[var(--text-secondary)]" />,
+  warning: <AlertTriangle className="w-4 h-4 shrink-0 text-amber-500" />,
+  undo: <Undo2 className="w-4 h-4 shrink-0 text-[var(--text-primary)]" />,
 };
 
 export const ToastFeed: React.FC<ToastFeedProps> = ({ toasts, onDismiss }) => {
   return (
     <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none">
-      {toasts.map(t => {
-        const cfg = TOAST_CONFIG[t.type] || TOAST_CONFIG.info;
-        return (
-          <div key={t.id}
-            className={`flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-2xl shadow-black/60 backdrop-blur-xl pointer-events-auto text-xs font-semibold ${cfg.cls}`}>
-            {cfg.icon}
-            <span className="flex-1 leading-snug">{t.message}</span>
-            {onDismiss && (
-              <button type="button" onClick={() => onDismiss(t.id)}
-                className="opacity-60 hover:opacity-100 transition-opacity cursor-pointer shrink-0">
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-        );
-      })}
+      {toasts.map(t => (
+        <div
+          key={t.id}
+          className="flex items-center gap-3 px-4 py-3 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] text-[var(--text-primary)] shadow-2xl pointer-events-auto text-xs font-medium"
+        >
+          {TOAST_ICONS[t.type] || TOAST_ICONS.info}
+          <span className="flex-1 leading-snug">{t.message}</span>
+          {onDismiss && (
+            <button
+              type="button"
+              onClick={() => onDismiss(t.id)}
+              aria-label="Dismiss notification"
+              className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+      ))}
     </div>
   );
 };

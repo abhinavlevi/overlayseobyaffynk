@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import * as cheerio from 'cheerio';
 import { fetchHtml } from '@/lib/fetchHtml';
+import { checkRateLimit, getClientScopeKey } from '@/lib/security/rateLimit';
+import { getActiveWorkspace } from '@/lib/supabase/workspace';
+import { getWorkspaceAccessGate } from '@/lib/security/studioGate';
+import { isUrlAllowedForWorkspaceDomain } from '@/lib/security/domainGuard';
 
 interface ScoreSet { trad: number; aeo: number; geo: number; }
 interface NodeVariant { technical: string; professional: string; conversational: string; }
@@ -14,8 +18,26 @@ interface NodePayload {
 }
 
 export async function GET(request: Request) {
+  const ctx = await getActiveWorkspace();
+  if (!ctx) {
+    return NextResponse.json({ success: false, error: 'Authentication required' }, { status: 401 });
+  }
+
   const { searchParams } = new URL(request.url);
   const targetUrl = searchParams.get('url');
+
+  const rl = await checkRateLimit({
+    scopeKey: getClientScopeKey(request, ctx.userId),
+    endpoint: '/api/scrape',
+    limit: 60,
+    windowSeconds: 60,
+  });
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { success: false, error: 'Rate limit exceeded. Please wait before scanning again.' },
+      { status: 429 }
+    );
+  }
 
   const emptyStats = {
     linksCount: 0, imagesCount: 0, missingAltCount: 0,
@@ -29,6 +51,35 @@ export async function GET(request: Request) {
 
   if (!targetUrl) {
     return NextResponse.json({ success: false, error: 'URL required', stats: emptyStats, nodes: [] }, { status: 400 });
+  }
+
+  const gate = await getWorkspaceAccessGate();
+  if (!gate.studioUnlocked || !gate.primaryRootDomain) {
+    return NextResponse.json(
+      {
+        success: false,
+        code: gate.blockReasonCode || 'STUDIO_LOCKED',
+        error: gate.blockReasonMessage || 'Visual Studio is locked until onboarding and 90% AI readiness are complete.',
+        gate,
+        stats: emptyStats,
+        nodes: [],
+      },
+      { status: 403 }
+    );
+  }
+
+  const domainMatch = isUrlAllowedForWorkspaceDomain(targetUrl, gate.primaryRootDomain);
+  if (!domainMatch.allowed) {
+    return NextResponse.json(
+      {
+        success: false,
+        code: 'DOMAIN_OUTSIDE_WORKSPACE',
+        error: domainMatch.reason,
+        stats: emptyStats,
+        nodes: [],
+      },
+      { status: 403 }
+    );
   }
 
   let validUrl = targetUrl.trim();

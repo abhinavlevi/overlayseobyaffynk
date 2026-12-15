@@ -4,6 +4,16 @@ export interface ScoreSet {
   geo: number;
 }
 
+export interface NodeContextMeta {
+  elementLabel: string;
+  sectionLabel: string;
+  wordCount: number;
+  charCount: number;
+  recommendedRange: string;
+  shouldKeep: boolean;
+  reason: string;
+}
+
 export interface NodeData {
   id: number;
   selector: string;
@@ -11,6 +21,7 @@ export interface NodeData {
   original: string;
   current: string;
   optimized: boolean;
+  context?: NodeContextMeta;
   originalScores: ScoreSet;
   variantScores: {
     technical: ScoreSet;
@@ -61,5 +72,5 @@ export interface ToastInfo {
 export type ToneType = 'technical' | 'professional' | 'conversational';
 export type PageKeyType = 'home' | 'product' | 'pricing' | 'docs' | 'external';
 export type ViewModeType = 'surf' | 'audit';
-export type SidebarTab = 'overview' | 'scores' | 'pagedata' | 'edit' | 'botview';
+export type SidebarTab = 'overview' | 'scores' | 'pagedata' | 'edit' | 'botview' | 'ai';
 export type DeviceViewport = 'desktop' | 'tablet' | 'mobile';

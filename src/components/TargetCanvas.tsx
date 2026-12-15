@@ -33,12 +33,12 @@ interface TargetCanvasProps {
   onIframeNodeSelected?: (payload: { selector: string; text: string; tagName: string }) => void;
 }
 
-const SCAN_STEPS = ['', 'Connecting…', 'Fetching HTML…', 'Parsing DOM…', 'Scoring engines…'];
+const SCAN_STEPS = ['', 'Connecting…', 'Reading page…', 'Checking signals…', 'Calculating scores…'];
 
 const VIEWPORT_WIDTHS: Record<DeviceViewport, string> = {
   desktop: 'w-full h-full',
-  tablet: 'w-[768px] max-w-full h-full rounded-2xl border border-zinc-800 shadow-2xl',
-  mobile: 'w-[390px] max-w-full h-full rounded-[2rem] border-4 border-zinc-800 shadow-2xl',
+  tablet: 'w-[768px] max-w-full h-full rounded-xl border border-[var(--border-strong)] shadow-xl',
+  mobile: 'w-[390px] max-w-full h-full rounded-2xl border-4 border-[var(--border-strong)] shadow-xl',
 };
 
 export const TargetCanvas: React.FC<TargetCanvasProps> = ({
@@ -65,7 +65,6 @@ export const TargetCanvas: React.FC<TargetCanvasProps> = ({
     url ? `/api/proxy?url=${encodeURIComponent(url)}` : ''
   ), []);
 
-  // Load iframe when urlInput changes externally (e.g. after Analyze)
   useEffect(() => {
     if (!urlInput) return;
     const src = buildProxy(urlInput);
@@ -138,25 +137,27 @@ export const TargetCanvas: React.FC<TargetCanvasProps> = ({
     iframeRef.current?.contentWindow?.postMessage({ type: 'SCROLL_TO', selector }, '*');
   };
 
-  // Sync mode to iframe
   useEffect(() => {
     if (iframeStatus === 'loaded') {
       iframeRef.current?.contentWindow?.postMessage({ type: 'SET_MODE', mode }, '*');
     }
   }, [mode, iframeStatus]);
 
-  // Sync optimized / reverted node text to live iframe DOM
+  const patchedIdsRef = useRef<Set<number>>(new Set());
   useEffect(() => {
     if (iframeStatus !== 'loaded' || !iframeRef.current?.contentWindow) return;
     activeNodes.forEach((node) => {
-      iframeRef.current?.contentWindow?.postMessage(
-        { type: 'PATCH_NODE', selector: node.selector, text: node.current },
-        '*'
-      );
+      if (node.optimized || patchedIdsRef.current.has(node.id)) {
+        if (node.optimized) patchedIdsRef.current.add(node.id);
+        else patchedIdsRef.current.delete(node.id);
+        iframeRef.current?.contentWindow?.postMessage(
+          { type: 'PATCH_NODE', nodeId: node.id, selector: node.selector, text: node.current },
+          '*'
+        );
+      }
     });
   }, [activeNodes, iframeStatus]);
 
-  // Listen for iframe bridge messages
   useEffect(() => {
     const handler = (event: MessageEvent) => {
       const { type, payload } = event.data || {};
@@ -202,55 +203,49 @@ export const TargetCanvas: React.FC<TargetCanvasProps> = ({
   const isSecure = urlDraft.startsWith('https://');
 
   return (
-    <div className="flex flex-col h-full bg-zinc-950 rounded-xl border border-zinc-800/80 overflow-hidden">
-      {/* ── Browser Chrome ────────────────────────────────────────────────── */}
-      <div className="flex flex-col bg-zinc-950 border-b border-zinc-800/80 shrink-0">
+    <div className="flex flex-col h-full bg-[var(--bg-page)] rounded-xl border border-[var(--border-hairline)] overflow-hidden transition-colors">
+      {/* Browser Chrome */}
+      <div className="flex flex-col bg-[var(--bg-page)] border-b border-[var(--border-hairline)] shrink-0">
         <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 px-3 py-2">
           {/* Back / Forward / Reload */}
           <div className="flex items-center gap-0.5 shrink-0">
-            <button onClick={goBack} disabled={!canBack} aria-label="Back"
-              className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800/80 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer">
+            <button type="button" onClick={goBack} disabled={!canBack} aria-label="Back"
+              className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer">
               <ArrowLeft className="w-3.5 h-3.5" />
             </button>
-            <button onClick={goForward} disabled={!canForward} aria-label="Forward"
-              className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800/80 disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer">
+            <button type="button" onClick={goForward} disabled={!canForward} aria-label="Forward"
+              className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer">
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
-            <button onClick={reload} disabled={isEmpty} aria-label="Reload"
-              className="p-1.5 rounded-lg text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800/80 disabled:opacity-25 transition-colors cursor-pointer">
-              <RotateCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin text-emerald-400' : ''}`} />
+            <button type="button" onClick={reload} disabled={isEmpty} aria-label="Reload"
+              className="p-1.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] disabled:opacity-25 transition-colors cursor-pointer">
+              <RotateCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             </button>
           </div>
 
           {/* Address Bar */}
           <form onSubmit={handleFormSubmit} className="flex-1 min-w-[170px]">
-            <div className={`flex items-center bg-zinc-900/90 border rounded-xl px-3 py-1.5 gap-2 transition-colors ${
-              iframeStatus === 'error' ? 'border-rose-500/40' : 'border-zinc-800 focus-within:border-emerald-500/40'
-            }`}>
+            <div className="flex items-center bg-[var(--bg-elevated)] border border-[var(--border-hairline)] focus-within:border-[var(--border-strong)] rounded-lg px-3 py-1.5 gap-2 transition-colors">
               {isLoading || isScanning ? (
-                <Loader2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 animate-spin" />
+                <Loader2 className="w-3.5 h-3.5 text-[var(--text-primary)] shrink-0 animate-spin" />
               ) : iframeStatus === 'error' ? (
-                <AlertTriangle className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                <AlertTriangle className="w-3.5 h-3.5 text-rose-500 shrink-0" />
               ) : isSecure && iframeStatus === 'loaded' ? (
                 <Lock className="w-3 h-3 text-emerald-500 shrink-0" />
               ) : (
-                <Globe className="w-3.5 h-3.5 text-zinc-600 shrink-0" />
+                <Globe className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
               )}
               <input
                 type="text"
                 value={urlDraft}
                 onChange={e => setUrlDraft(e.target.value)}
-                className="bg-transparent text-zinc-200 text-xs w-full outline-none font-medium placeholder:text-zinc-600 min-w-0"
-                placeholder="Enter any URL (e.g. https://stripe.com)"
+                className="bg-transparent text-[var(--text-primary)] text-xs w-full outline-none font-medium placeholder:text-[var(--text-muted)] min-w-0"
+                placeholder="Enter any website URL (e.g. stripe.com)"
               />
-              {iframeStatus === 'loaded' && (
-                <span className="hidden md:inline-block text-[9px] font-bold text-emerald-400 shrink-0 font-mono px-1.5 py-0.5 bg-emerald-500/10 rounded border border-emerald-500/20">
-                  200 OK
-                </span>
-              )}
               {urlDraft && (
                 <button type="button" onClick={() => { setUrlDraft(''); onUrlChange(''); }}
-                  className="p-0.5 text-zinc-600 hover:text-zinc-300 transition-colors shrink-0 cursor-pointer">
+                  aria-label="Clear URL"
+                  className="p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors shrink-0 cursor-pointer">
                   <X className="w-3 h-3" />
                 </button>
               )}
@@ -258,19 +253,22 @@ export const TargetCanvas: React.FC<TargetCanvasProps> = ({
           </form>
 
           {/* Device Viewport Switcher */}
-          <div className="hidden md:flex items-center bg-zinc-900 border border-zinc-800 rounded-lg p-0.5 shrink-0">
+          <div className="hidden md:flex items-center bg-[var(--bg-subtle)] border border-[var(--border-hairline)] rounded-lg p-0.5 shrink-0">
             {([
-              { id: 'desktop', icon: <Monitor className="w-3.5 h-3.5" />, label: 'Desktop' },
-              { id: 'tablet', icon: <Tablet className="w-3.5 h-3.5" />, label: 'Tablet' },
-              { id: 'mobile', icon: <Smartphone className="w-3.5 h-3.5" />, label: 'Mobile' },
+              { id: 'desktop', icon: <Monitor className="w-3.5 h-3.5" />, label: 'Desktop view' },
+              { id: 'tablet', icon: <Tablet className="w-3.5 h-3.5" />, label: 'Tablet view' },
+              { id: 'mobile', icon: <Smartphone className="w-3.5 h-3.5" />, label: 'Mobile view' },
             ] as const).map(d => (
               <button
                 key={d.id}
                 type="button"
                 title={d.label}
+                aria-label={d.label}
                 onClick={() => setViewport(d.id)}
-                className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                  viewport === d.id ? 'bg-zinc-800 text-zinc-100' : 'text-zinc-600 hover:text-zinc-300'
+                className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                  viewport === d.id
+                    ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 {d.icon}
@@ -279,12 +277,12 @@ export const TargetCanvas: React.FC<TargetCanvasProps> = ({
           </div>
 
           {/* Surf / Audit Toggle */}
-          <div className="flex items-center bg-[#101113] border border-white/[0.08] rounded-lg p-0.5 shrink-0">
+          <div className="flex items-center bg-[var(--bg-subtle)] border border-[var(--border-hairline)] rounded-lg p-0.5 shrink-0">
             <button
               type="button"
               onClick={() => onToggleMode('surf')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer ${
-                mode === 'surf' ? 'bg-[#f7f8f8] text-[#08090a]' : 'text-[#8a8f98] hover:text-[#f7f8f8]'
+              className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+                mode === 'surf' ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
               <Globe className="w-3 h-3" /> Surf
@@ -292,52 +290,49 @@ export const TargetCanvas: React.FC<TargetCanvasProps> = ({
             <button
               type="button"
               onClick={() => onToggleMode('audit')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors cursor-pointer ${
-                mode === 'audit' ? 'bg-[#f7f8f8] text-[#08090a]' : 'text-[#8a8f98] hover:text-[#f7f8f8]'
+              className={`flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+                mode === 'audit' ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]' : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
               }`}
             >
               <Eye className="w-3 h-3" /> Audit
             </button>
           </div>
 
-          {/* Analyze CTA */}
+          {/* Scan CTA */}
           <button
             type="button"
             onClick={() => onRunScan(urlDraft)}
             disabled={isScanning}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[#f7f8f8] hover:bg-white disabled:bg-zinc-800 disabled:text-zinc-500 text-[#08090a] rounded-lg text-[11px] font-semibold transition-colors shrink-0 cursor-pointer"
+            className="flex items-center gap-1.5 px-3.5 py-1.5 bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)] hover:opacity-90 disabled:opacity-40 rounded-lg text-xs font-semibold transition-opacity shrink-0 cursor-pointer"
           >
             {isScanning ? (
               <><Loader2 className="w-3.5 h-3.5 animate-spin" />{SCAN_STEPS[scanStep] || 'Scanning…'}</>
             ) : (
-              <><Zap className="w-3.5 h-3.5" /> Analyze</>
+              <><Zap className="w-3.5 h-3.5" /> Scan website</>
             )}
           </button>
         </div>
 
-        {/* Mode + Section Quick-Jump Bar */}
-        <div className={`flex items-center justify-between gap-3 px-4 py-1.5 text-[10px] font-medium border-t border-zinc-900 ${
-          mode === 'audit' ? 'bg-emerald-950/25' : 'bg-indigo-950/20'
-        }`}>
-          <div className="flex items-center gap-2 shrink-0">
-            <span className={`w-1.5 h-1.5 rounded-full ${mode === 'audit' ? 'bg-emerald-400 animate-pulse' : 'bg-indigo-400'}`} />
-            <span className={mode === 'audit' ? 'text-emerald-400' : 'text-indigo-400'}>
+        {/* Helper Banner */}
+        <div className="flex items-center justify-between gap-3 px-4 py-1.5 text-[11px] border-t border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--text-secondary)]">
+          <div className="flex items-center gap-2 truncate">
+            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${mode === 'audit' ? 'bg-emerald-500' : 'bg-[var(--text-primary)]'}`} />
+            <span className="truncate">
               {mode === 'audit'
-                ? 'Audit Mode — hover & click any element to inspect SEO/AEO/GEO'
-                : 'Surf Mode — interact like a real device, click links & switch sections'}
+                ? 'Audit Mode: Click any headline, paragraph, or button on the page to inspect and improve it.'
+                : 'Surf Mode: Browse normally—click links, scroll sections, or switch device sizes.'}
             </span>
           </div>
 
-          {/* Section pills */}
           {sections.length > 0 && (
-            <div className="hidden md:flex items-center gap-1 overflow-x-auto max-w-[45%]">
-              <Hash className="w-3 h-3 text-zinc-600 shrink-0" />
-              {sections.slice(0, 6).map(sec => (
+            <div className="hidden md:flex items-center gap-1 overflow-x-auto max-w-[40%] shrink-0">
+              <Hash className="w-3 h-3 text-[var(--text-muted)] shrink-0" />
+              {sections.slice(0, 5).map(sec => (
                 <button
                   key={sec.selector}
                   type="button"
                   onClick={() => scrollToSection(sec.selector)}
-                  className="px-2 py-0.5 rounded-md bg-zinc-900/80 hover:bg-zinc-800 border border-zinc-800 text-[9px] text-zinc-400 hover:text-zinc-200 whitespace-nowrap transition-colors cursor-pointer"
+                  className="px-2 py-0.5 rounded bg-[var(--bg-page)] border border-[var(--border-hairline)] text-[10px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] whitespace-nowrap cursor-pointer"
                 >
                   {sec.label}
                 </button>
@@ -346,27 +341,22 @@ export const TargetCanvas: React.FC<TargetCanvasProps> = ({
           )}
 
           {iframeTitle && (
-            <span className="text-zinc-500 truncate max-w-[180px] shrink-0">{iframeTitle}</span>
+            <span className="text-[var(--text-muted)] truncate max-w-[160px] shrink-0 hidden sm:inline">{iframeTitle}</span>
           )}
         </div>
       </div>
 
-      {/* ── Viewport ──────────────────────────────────────────────────────── */}
-      <div className="flex-1 relative min-h-0 bg-zinc-900/50 flex items-center justify-center overflow-hidden p-0">
+      {/* Viewport */}
+      <div className="flex-1 relative min-h-0 bg-[var(--bg-subtle)] flex items-center justify-center overflow-hidden">
         {isEmpty && !isScanning && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center bg-zinc-950 gap-6 z-10 p-6">
-            <div className="relative">
-              <div className="w-20 h-20 rounded-2xl bg-zinc-900 border border-zinc-800 flex items-center justify-center">
-                <Globe className="w-9 h-9 text-zinc-600" />
-              </div>
-              <div className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center">
-                <Zap className="w-3.5 h-3.5 text-emerald-400" />
-              </div>
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-[var(--bg-page)] gap-5 z-10 p-6 text-center">
+            <div className="w-14 h-14 rounded-2xl bg-[var(--bg-elevated)] border border-[var(--border-hairline)] flex items-center justify-center">
+              <Globe className="w-6 h-6 text-[var(--text-secondary)]" />
             </div>
-            <div className="text-center space-y-1.5 max-w-sm">
-              <p className="text-sm font-bold text-zinc-200">Inspect & Surf Any Live Website</p>
-              <p className="text-xs text-zinc-500 leading-relaxed">
-                Enter any URL above and click <strong className="text-emerald-400">Analyze</strong> to run a full Traditional, AEO & GEO audit, or switch to <strong className="text-indigo-400">Surf</strong> to browse like a real device.
+            <div className="space-y-1.5 max-w-md">
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">Your website overview will appear here</h2>
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                Enter any website address above and click <strong>Scan website</strong> to inspect its health, see what is holding it back, and preview improvements.
               </p>
             </div>
             <div className="flex flex-wrap justify-center gap-2 max-w-md">
@@ -379,28 +369,28 @@ export const TargetCanvas: React.FC<TargetCanvasProps> = ({
                     onUrlChange(url);
                     onRunScan(url);
                   }}
-                  className="text-[11px] font-mono text-zinc-400 hover:text-emerald-400 border border-zinc-800 hover:border-emerald-500/30 px-3 py-1.5 rounded-xl transition-all cursor-pointer bg-zinc-900/60 hover:bg-emerald-500/5"
+                  className="text-xs font-mono text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-hairline)] hover:border-[var(--border-strong)] px-3 py-1.5 rounded-lg transition-colors cursor-pointer bg-[var(--bg-elevated)]"
                 >
-                  {url.replace('https://', '')}
+                  Try {url.replace('https://', '')}
                 </button>
               ))}
             </div>
           </div>
         )}
 
-        {/* Scanline sweep overlay */}
         {isScanning && (
-          <div className="absolute inset-0 z-20 pointer-events-none overflow-hidden bg-emerald-950/10">
-            <div className="w-full h-24 bg-gradient-to-b from-transparent via-emerald-400/20 to-transparent animate-scanline" />
-            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-3 bg-zinc-950/95 border border-emerald-500/35 rounded-full px-5 py-2.5 shadow-2xl backdrop-blur-md">
-              <Loader2 className="w-4 h-4 text-emerald-400 animate-spin" />
-              <span className="text-xs font-bold text-emerald-400">{SCAN_STEPS[scanStep] || 'Analyzing…'}</span>
-              <span className="text-[10px] text-zinc-500 font-mono">Step {scanStep}/4</span>
+          <div className="absolute inset-0 z-20 pointer-events-none overflow-hidden bg-black/5">
+            <div className="w-full h-20 bg-gradient-to-b from-transparent via-emerald-500/15 to-transparent animate-scanline" />
+            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center gap-3 bg-[var(--bg-page)] border border-[var(--border-strong)] rounded-full px-5 py-2.5 shadow-xl">
+              <Loader2 className="w-4 h-4 text-emerald-500 animate-spin" />
+              <span className="text-xs font-medium text-[var(--text-primary)]">
+                Checking your website… {SCAN_STEPS[scanStep] || ''}
+              </span>
+              <span className="text-[11px] text-[var(--text-muted)] font-mono">Step {scanStep}/4</span>
             </div>
           </div>
         )}
 
-        {/* Device frame container */}
         {!isEmpty && (
           <div className={`bg-white overflow-hidden transition-all duration-300 ${VIEWPORT_WIDTHS[viewport]} ${viewport !== 'desktop' ? 'my-3' : ''}`}>
             <iframe
