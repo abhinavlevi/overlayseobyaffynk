@@ -126,6 +126,7 @@ export function AppShell({
     {
       label: 'Optimize',
       items: [
+        { label: 'AI Agents', href: '/dashboard/agents', icon: Bot },
         {
           label: 'Visual Studio',
           href: '/tool',
