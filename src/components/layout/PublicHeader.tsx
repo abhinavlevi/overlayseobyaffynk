@@ -82,7 +82,7 @@ export function PublicHeader({ surface = 'auto' }: { surface?: 'auto' | 'dark' }
                 Dashboard
               </Link>
               <Link
-                href="/account"
+                href="/dashboard/account"
                 className={`hidden sm:inline-flex items-center px-3.5 py-1.5 rounded-lg text-[13px] font-medium transition-opacity hover:opacity-90 whitespace-nowrap ${
                   isDark ? 'bg-[#f7f8f8] text-[#08090a]' : 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]'
                 }`}

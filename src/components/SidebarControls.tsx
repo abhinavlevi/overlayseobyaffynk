@@ -789,7 +789,7 @@ export const SidebarControls: React.FC<Props> = ({
                 <span className="text-xs font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
                   <BrainCircuit className="w-3.5 h-3.5" /> AI Website Analyst
                 </span>
-                <Link href="/settings" className="text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] inline-flex items-center gap-1">
+                <Link href="/dashboard/settings" className="text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] inline-flex items-center gap-1">
                   <Settings className="w-3 h-3" /> Settings
                 </Link>
               </div>
@@ -843,7 +843,7 @@ export const SidebarControls: React.FC<Props> = ({
               <div className="p-3.5 rounded-xl border border-[var(--status-error-border)] bg-[var(--status-error-bg)] space-y-2 text-xs">
                 <div style={{ color: 'var(--status-error)' }} className="font-medium">{aiError}</div>
                 <Link
-                  href="/settings"
+                  href="/dashboard/settings"
                   className="inline-flex items-center gap-1 font-semibold text-[var(--text-primary)] underline underline-offset-2"
                 >
                   Configure Claude, OpenAI, or Gemini in Settings →

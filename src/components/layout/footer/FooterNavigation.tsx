@@ -22,7 +22,7 @@ const NAV_GROUPS = [
       { label: 'Dashboard', href: '/dashboard', desc: 'Workspace overview' },
       { label: 'Visual Studio', href: '/dashboard/tool', desc: 'Live page optimizer' },
       { label: 'Onboarding', href: '/onboarding', desc: 'AI readiness setup' },
-      { label: 'Settings & MCP', href: '/settings', desc: 'AI providers & tokens' },
+      { label: 'Settings & MCP', href: '/dashboard/settings', desc: 'AI providers & tokens' },
     ],
   },
   {

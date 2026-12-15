@@ -375,7 +375,7 @@ export default function DashboardPage() {
                       Uses your verified brand profile, crawl snapshot, and readiness context.
                     </p>
                   </div>
-                  <Link href="/settings" className="text-[11px] font-medium text-[var(--text-secondary)] hover:underline shrink-0">
+                  <Link href="/dashboard/settings" className="text-[11px] font-medium text-[var(--text-secondary)] hover:underline shrink-0">
                     AI Settings
                   </Link>
                 </div>
@@ -432,7 +432,7 @@ export default function DashboardPage() {
                     style={{ color: 'var(--status-warning)' }}
                   >
                     <span>{aiError}</span>
-                    <Link href="/settings" className="underline font-medium shrink-0">
+                    <Link href="/dashboard/settings" className="underline font-medium shrink-0">
                       Configure in Settings
                     </Link>
                   </div>

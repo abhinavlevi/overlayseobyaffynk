@@ -148,12 +148,12 @@ export function AppShell({
       label: 'Platform',
       items: [
         { label: 'Workspace Settings', href: '/dashboard/workspace', icon: Sliders },
-        { label: 'AI & MCP Settings', href: '/settings', icon: Plug },
+        { label: 'AI & MCP Settings', href: '/dashboard/settings', icon: Plug },
       ],
     },
     {
       label: 'Account',
-      items: [{ label: 'Profile & Files', href: '/account', icon: FolderOpen }],
+      items: [{ label: 'Profile & Files', href: '/dashboard/account', icon: FolderOpen }],
     },
   ];
 

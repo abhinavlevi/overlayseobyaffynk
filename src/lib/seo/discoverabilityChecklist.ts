@@ -255,7 +255,7 @@ export function buildDiscoverabilityChecklist(input: {
       whatItIs: 'Google’s real-user speed and visual stability metrics (LCP, INP, CLS).',
       howToFix: 'Add your Google PageSpeed Insights API key in Settings (or run Lighthouse) to pull real CWV scores.',
       actionLabel: 'Open Settings',
-      actionHref: '/settings',
+      actionHref: '/dashboard/settings',
     },
     {
       id: 'mobile_optimization',

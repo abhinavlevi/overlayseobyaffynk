@@ -8,14 +8,14 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = buildPageMetadata({
   title: 'Settings & Integrations | OverlaySEO by affynk',
   description: 'Configure AI providers (Claude, OpenAI, Gemini) and Model Context Protocol (MCP) server integrations.',
-  path: '/settings',
+  path: '/dashboard/settings',
   noIndex: true,
 });
 
 export default async function SettingsLayout({ children }: { children: React.ReactNode }) {
   const ctx = await getActiveWorkspace();
   if (!ctx) {
-    redirect('/login?next=%2Fsettings');
+    redirect('/login?next=%2Fdashboard%2Fsettings');
   }
   return <>{children}</>;
 }

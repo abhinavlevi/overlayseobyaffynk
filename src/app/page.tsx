@@ -1094,7 +1094,7 @@ export default function LandingPage() {
                   Open Studio
                 </Link>
                 <Link
-                  href="/account"
+                  href="/dashboard/account"
                   className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#f7f8f8] hover:bg-white text-[#08090a] text-[13px] font-medium transition-colors whitespace-nowrap"
                 >
                   Account
