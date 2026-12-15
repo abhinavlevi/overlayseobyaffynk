@@ -21,7 +21,8 @@ export default async function ToolLayout({ children }: { children: React.ReactNo
     redirect('/onboarding');
   }
 
-  if (!gate.studioUnlocked) {
+  const canPreviewStudio = Boolean(gate.basicOnboardingCompleted && gate.websiteUrl);
+  if (!gate.studioUnlocked && !canPreviewStudio) {
     return <StudioLockedView gate={gate} />;
   }
 

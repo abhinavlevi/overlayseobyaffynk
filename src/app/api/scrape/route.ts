@@ -54,7 +54,8 @@ export async function GET(request: Request) {
   }
 
   const gate = await getWorkspaceAccessGate();
-  if (!gate.studioUnlocked || !gate.primaryRootDomain) {
+  const canPreview = Boolean(gate.basicOnboardingCompleted && gate.primaryRootDomain);
+  if ((!gate.studioUnlocked && !canPreview) || !gate.primaryRootDomain) {
     return NextResponse.json(
       {
         success: false,

@@ -18,7 +18,8 @@ export async function GET(request: Request) {
   }
 
   const gate = await getWorkspaceAccessGate();
-  if (!gate.studioUnlocked || !gate.primaryRootDomain) {
+  const canPreview = Boolean(gate.basicOnboardingCompleted && gate.primaryRootDomain);
+  if ((!gate.studioUnlocked && !canPreview) || !gate.primaryRootDomain) {
     return new Response(
       gate.blockReasonMessage || 'Visual Studio is locked until onboarding, domain verification, and 90% AI readiness are complete.',
       { status: 403 }
