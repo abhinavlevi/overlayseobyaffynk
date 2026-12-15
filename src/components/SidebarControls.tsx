@@ -9,6 +9,7 @@ import {
 import { NodeData, ScrapedStats, ToneType, ScoreSet, SidebarTab } from '@/types/types';
 import { ScoreRing, StatusBadge, ProgressiveIssueCard } from '@/components/ui/DesignSystem';
 import { loadAIConfig } from '@/lib/ai/clientStorage';
+import { buildDiscoverabilityChecklist } from '@/lib/seo/discoverabilityChecklist';
 
 const ScoreBar: React.FC<{ label: string; helpText: string; value: number; delta?: number }> = ({
   label, helpText, value, delta,
@@ -449,6 +450,70 @@ export const SidebarControls: React.FC<Props> = ({
                 );
               })}
             </div>
+
+            {(() => {
+              const liveChecklist = buildDiscoverabilityChecklist({
+                website: { name: currentStats.title, site_title: currentStats.title },
+                latestAudit: {
+                  scores: {
+                    trad: currentScores?.trad ?? tradScore,
+                    aeo: currentScores?.aeo ?? aeoScore,
+                    geo: currentScores?.geo ?? geoScore,
+                  },
+                  summary: { hasSitemap: Boolean(currentStats.canonicalUrl) },
+                },
+                pages: [
+                  {
+                    url: currentStats.canonicalUrl || '/',
+                    title: currentStats.title,
+                    meta_description: currentStats.metaDescription,
+                    word_count: currentStats.textWordCount,
+                    h1_count: currentStats.h1Count,
+                    schema_types: currentStats.schemaTypes || [],
+                    canonical_url: currentStats.canonicalUrl || '',
+                  },
+                ],
+              });
+              return (
+                <div className="p-3.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[var(--text-primary)]">
+                      29-Point Discoverability
+                    </span>
+                    <span className="text-[11px] font-mono font-semibold text-emerald-500">
+                      {liveChecklist.completed}/{liveChecklist.total} ({liveChecklist.percentage}%)
+                    </span>
+                  </div>
+                  <div className="space-y-2.5">
+                    {liveChecklist.categories.map((cat) => (
+                      <div key={cat.name} className="space-y-1">
+                        <div className="flex items-center justify-between text-[11px] font-medium text-[var(--text-secondary)]">
+                          <span>{cat.name}</span>
+                          <span className="font-mono">{cat.completed}/{cat.total}</span>
+                        </div>
+                        <div className="flex flex-wrap gap-1">
+                          {cat.items.map((item) => (
+                            <span
+                              key={item.id}
+                              title={item.detail}
+                              className={`text-[10px] px-1.5 py-0.5 rounded border ${
+                                item.status === 'passed'
+                                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                                  : item.status === 'not_connected'
+                                    ? 'border-[var(--border-hairline)] bg-[var(--bg-page)] text-[var(--text-muted)]'
+                                    : 'border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                              }`}
+                            >
+                              {item.label}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
           </div>
         )}
 

@@ -377,18 +377,23 @@ export default function ToolPage() {
       .finally(() => setGateLoading(false));
   }, [router]);
 
-  // Auto-run scan if ?url= query param is provided AND Studio is unlocked
+  // Auto-run scan if ?url= query param is provided AND Studio is unlocked or in Read-Only Preview Mode
+  const isPreviewMode = Boolean(
+    gate && !gate.studioUnlocked && gate.basicOnboardingCompleted && gate.websiteUrl
+  );
+  const canOpenStudio = Boolean(gate?.studioUnlocked || isPreviewMode);
+
   useEffect(() => {
-    if (!gate?.studioUnlocked || initialQueryTriggered.current) return;
+    if (!canOpenStudio || initialQueryTriggered.current) return;
     const params = new URLSearchParams(window.location.search);
-    const qUrl = params.get('url') || gate.websiteUrl;
+    const qUrl = params.get('url') || gate?.websiteUrl;
     if (qUrl) {
       initialQueryTriggered.current = true;
       const clean = /^https?:\/\//i.test(qUrl) ? qUrl : `https://${qUrl}`;
       setUrlInput(clean);
       handleRunScan(clean);
     }
-  }, [gate, handleRunScan]);
+  }, [gate, canOpenStudio, handleRunScan]);
 
   let domain: string | undefined;
   try {
@@ -403,7 +408,7 @@ export default function ToolPage() {
     );
   }
 
-  if (gate && !gate.studioUnlocked) {
+  if (gate && !canOpenStudio) {
     return <StudioLockedView gate={gate} />;
   }
 
@@ -411,10 +416,30 @@ export default function ToolPage() {
     <main className="h-screen bg-[var(--bg-page)] text-[var(--text-primary)] flex flex-col font-sans antialiased overflow-hidden transition-colors duration-300">
       <TopNavbar
         isScanning={isScanning}
-        onOpenModal={m => setActiveModal(m)}
+        onOpenModal={(m) => {
+          if (isPreviewMode && m === 'export') {
+            triggerToast('Preview Mode: verify domain ownership in Website Settings to unlock Export & Save.', 'warning');
+            return;
+          }
+          setActiveModal(m);
+        }}
         domain={domain}
         globalScore={hasScanned && activeNodes.length > 0 ? globalScore : undefined}
       />
+
+      {isPreviewMode && (
+        <div className="px-4 py-1.5 border-b border-amber-500/30 bg-amber-500/10 text-[11px] flex flex-wrap items-center justify-between gap-2 shrink-0">
+          <span className="text-[var(--text-primary)]">
+            <strong className="font-semibold">Read-Only Preview Mode:</strong> Surf, inspect &amp; audit freely. Verify domain ownership to unlock Export &amp; Live Patching.
+          </span>
+          <a
+            href="/dashboard/website#verify-domain"
+            className="font-semibold underline underline-offset-2 text-[var(--text-primary)]"
+          >
+            Verify Domain →
+          </a>
+        </div>
+      )}
 
       {/* Mobile View Switcher */}
       <div className="lg:hidden flex border-b border-[var(--border-hairline)] bg-[var(--bg-page)] px-3 py-1.5 gap-1.5 shrink-0">

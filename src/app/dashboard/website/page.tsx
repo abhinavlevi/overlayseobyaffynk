@@ -7,7 +7,9 @@ import { AppShell } from '@/components/layout/AppShell';
 import { DashboardSkeleton } from '@/components/ui/Skeletons';
 import { EmptyState } from '@/components/ui/StateCards';
 import { DomainVerificationCard } from '@/components/onboarding/DomainVerificationCard';
+import { DiscoverabilityChecklistCard } from '@/components/seo/DiscoverabilityChecklistCard';
 import { useToast } from '@/components/feedback/ToastProvider';
+import type { DiscoverabilityChecklistSummary } from '@/lib/seo/discoverabilityChecklist';
 import type { WorkspaceGateContext } from '@/lib/security/studioGate';
 
 interface WebsitePageRow {
@@ -25,6 +27,7 @@ export default function DashboardWebsitePage() {
   const [gate, setGate] = useState<WorkspaceGateContext | null>(null);
   const [website, setWebsite] = useState<Record<string, unknown> | null>(null);
   const [pages, setPages] = useState<WebsitePageRow[]>([]);
+  const [checklist, setChecklist] = useState<DiscoverabilityChecklistSummary | null>(null);
 
   const loadData = useCallback(() => {
     setLoading(true);
@@ -38,6 +41,7 @@ export default function DashboardWebsitePage() {
         setGate(d?.gate || null);
         setWebsite(d?.website || null);
         setPages(Array.isArray(d?.pages) ? d.pages : []);
+        setChecklist(d?.discoverabilityChecklist || null);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -172,6 +176,8 @@ export default function DashboardWebsitePage() {
               </div>
             )}
           </section>
+
+          {checklist && <DiscoverabilityChecklistCard checklist={checklist} />}
         </div>
       )}
     </AppShell>

@@ -21,6 +21,8 @@ import { EmptyState } from '@/components/ui/StateCards';
 import { DashboardSkeleton } from '@/components/ui/Skeletons';
 import { OnboardingProgressTracker } from '@/components/onboarding/OnboardingProgressTracker';
 import { DomainVerificationCard } from '@/components/onboarding/DomainVerificationCard';
+import { DiscoverabilityChecklistCard } from '@/components/seo/DiscoverabilityChecklistCard';
+import type { DiscoverabilityChecklistSummary } from '@/lib/seo/discoverabilityChecklist';
 import type { WorkspaceGateContext } from '@/lib/security/studioGate';
 
 interface DashboardData {
@@ -43,6 +45,7 @@ interface DashboardData {
     verification_error?: string;
   } | null;
   gate?: WorkspaceGateContext;
+  discoverabilityChecklist?: DiscoverabilityChecklistSummary | null;
   brand?: {
     niche?: string;
     business_description?: string;
@@ -322,6 +325,10 @@ export default function DashboardPage() {
               </div>
             ))}
           </section>
+
+          {data.discoverabilityChecklist && (
+            <DiscoverabilityChecklistCard checklist={data.discoverabilityChecklist} compact />
+          )}
 
           {/* Main Asymmetric Grid */}
           <div className="grid lg:grid-cols-12 gap-6 items-start">
