@@ -96,6 +96,8 @@ button:disabled {
 /* Native Modal Dialogs */
 dialog:modal {
   overscroll-behavior: contain;
+  max-width: calc(100vw - 1.5rem);
+  max-height: 90dvh;
 }
 dialog::backdrop {
   overflow: hidden;
@@ -148,6 +150,15 @@ dialog::backdrop {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+html {
+  scroll-padding-top: 5rem;
+}
+
+html,
+body {
+  overflow-x: clip;
 }
 
 ::selection {

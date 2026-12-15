@@ -145,8 +145,25 @@ export default function DashboardWebsitePage() {
                 No pages have been crawled yet. Click &ldquo;Run Discovery&rdquo; above to scan your sitemap and internal links.
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+              <>
+                <div className="md:hidden divide-y divide-[var(--border-hairline)]">
+                  {pages.map((p) => (
+                    <div key={p.url} className="p-4 space-y-1.5 text-xs">
+                      <a
+                        href={p.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-mono text-[11px] break-all inline-flex items-center gap-1 hover:underline text-[var(--text-primary)]"
+                      >
+                        {p.url} <ExternalLink className="w-3 h-3 shrink-0" />
+                      </a>
+                      <div className="text-[var(--text-secondary)]">{p.title || '-'}</div>
+                      <div className="text-[11px] font-mono text-[var(--text-muted)]">{p.word_count ?? 0} words</div>
+                    </div>
+                  ))}
+                </div>
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left text-xs">
                   <thead className="border-b border-[var(--border-hairline)] text-[var(--text-muted)] font-mono uppercase text-[10px]">
                     <tr>
                       <th className="px-6 py-3">URL</th>
@@ -174,6 +191,7 @@ export default function DashboardWebsitePage() {
                   </tbody>
                 </table>
               </div>
+              </>
             )}
           </section>
 

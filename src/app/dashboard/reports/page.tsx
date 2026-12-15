@@ -68,7 +68,28 @@ export default function DashboardReportsPage() {
           <div className="px-6 py-4 border-b border-[var(--border-hairline)]">
             <h2 className="text-sm font-semibold">Saved Audit Runs ({audits.length})</h2>
           </div>
-          <div className="overflow-x-auto">
+          {/* Mobile Card View */}
+          <div className="md:hidden divide-y divide-[var(--border-hairline)]">
+            {audits.map((row) => (
+              <div key={row.id} className="p-4 space-y-2 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                    {new Date(row.started_at).toLocaleString()}
+                  </span>
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono border border-[var(--border-hairline)] capitalize">
+                    {row.status}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="capitalize font-medium">{row.mode} crawl · {row.pages_analyzed}/{row.pages_discovered} pages</span>
+                  <span className="font-mono tabular-nums font-semibold">
+                    {row.scores?.trad ?? '-'} / {row.scores?.aeo ?? '-'} / {row.scores?.geo ?? '-'}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-[var(--border-hairline)] text-[var(--text-muted)] font-mono uppercase text-[10px]">
                 <tr>

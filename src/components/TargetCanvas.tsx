@@ -224,7 +224,7 @@ export const TargetCanvas: React.FC<TargetCanvasProps> = ({
           </div>
 
           {/* Address Bar */}
-          <form onSubmit={handleFormSubmit} className="flex-1 min-w-[170px]">
+          <form onSubmit={handleFormSubmit} className="w-full sm:flex-1 min-w-0">
             <div className="flex items-center bg-[var(--bg-elevated)] border border-[var(--border-hairline)] focus-within:border-[var(--border-strong)] rounded-lg px-3 py-1.5 gap-2 transition-colors">
               {isLoading || isScanning ? (
                 <Loader2 className="w-3.5 h-3.5 text-[var(--text-primary)] shrink-0 animate-spin" />

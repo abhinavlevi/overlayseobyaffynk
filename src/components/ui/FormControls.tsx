@@ -111,7 +111,7 @@ export function CustomSelect({
         aria-expanded={open}
         aria-controls={listboxId}
         onClick={() => setOpen((o) => !o)}
-        className="w-full px-3 py-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] text-left text-xs sm:text-sm flex items-center justify-between gap-2 hover:border-[var(--border-strong)] focus:outline-none focus:border-[var(--border-strong)] transition-colors disabled:opacity-50 cursor-pointer"
+        className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] text-left text-xs sm:text-sm flex items-center justify-between gap-2 hover:border-[var(--border-strong)] focus:outline-none focus:border-[var(--border-strong)] transition-colors disabled:opacity-50 cursor-pointer"
       >
         <span className={`truncate ${selected ? 'text-[var(--text-primary)]' : 'text-[var(--text-muted)]'}`}>
           {selected ? selected.label : placeholder}
@@ -127,7 +127,7 @@ export function CustomSelect({
         <div
           id={listboxId}
           role="listbox"
-          className="absolute left-0 right-0 mt-1.5 z-50 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] shadow-xl overflow-hidden"
+          className="absolute left-0 right-0 mt-1.5 z-50 max-w-[calc(100vw-2rem)] rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] shadow-xl overflow-hidden"
         >
           {showSearch && (
             <div className="p-2 border-b border-[var(--border-hairline)] flex items-center gap-2 bg-[var(--bg-elevated)]">

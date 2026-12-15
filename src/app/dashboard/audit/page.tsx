@@ -195,7 +195,22 @@ export default function DashboardAuditPage() {
                     </button>
                   )}
                 </div>
-                <div className="overflow-x-auto">
+                <div className="md:hidden divide-y divide-[var(--border-hairline)]">
+                  {pages.map((p) => (
+                    <div key={p.url} className="p-4 space-y-1.5 text-xs">
+                      <a href={p.url} target="_blank" rel="noopener noreferrer" className="font-mono text-[11px] break-all inline-flex items-center gap-1 hover:underline">
+                        {p.url} <ExternalLink className="w-3 h-3 shrink-0" />
+                      </a>
+                      <div className="text-[var(--text-secondary)]">{p.title || '-'}</div>
+                      <div className="flex flex-wrap gap-3 text-[11px] font-mono text-[var(--text-muted)]">
+                        <span>{p.word_count ?? 0} words</span>
+                        <span>{p.h1_count ?? 0} H1</span>
+                        <span>{Array.isArray(p.schema_types) && p.schema_types.length > 0 ? p.schema_types.join(', ') : 'No schema'}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead className="bg-[var(--bg-elevated)] text-[var(--text-muted)]">
                       <tr>
