@@ -301,7 +301,7 @@ function ProductShowcase() {
                   <span className="text-[10px] text-[#5e646e]">by affynk</span>
                 </div>
               </div>
-              <span className="text-[10px] font-mono text-[#5e646e]">v2.0</span>
+              <span className="text-[10px] font-mono text-[#5e646e]">v1.2</span>
             </div>
 
             <div className="space-y-0.5 text-xs">
