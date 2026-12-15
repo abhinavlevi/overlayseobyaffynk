@@ -163,3 +163,21 @@ BEGIN
     );
   END LOOP;
 END $$;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
+  public.agent_configs,
+  public.agent_tasks,
+  public.agent_approvals,
+  public.agent_tool_calls,
+  public.agent_memory,
+  public.agent_automations
+TO authenticated;
+
+GRANT ALL ON TABLE
+  public.agent_configs,
+  public.agent_tasks,
+  public.agent_approvals,
+  public.agent_tool_calls,
+  public.agent_memory,
+  public.agent_automations
+TO service_role;
