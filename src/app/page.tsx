@@ -269,7 +269,21 @@ function ProductShowcase() {
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [applied, setApplied] = useState<Record<string, boolean>>({});
   const [activeTab, setActiveTab] = useState<'overview' | 'signals' | 'issues'>('overview');
+  const [railMode, setRailMode] = useState<'inspector' | 'signals' | 'bot'>('inspector');
+  const [autoTour, setAutoTour] = useState(true);
 
+  useEffect(() => {
+    if (!autoTour) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    const timer = setInterval(() => {
+      setSelectedIdx((prev) => (prev + 1) % DEMO_NODES.length);
+    }, 4200);
+    return () => clearInterval(timer);
+  }, [autoTour]);
+
+  const stopTour = () => setAutoTour(false);
   const node = DEMO_NODES[selectedIdx];
   const isApplied = !!applied[node.id];
 
@@ -292,20 +306,25 @@ function ProductShowcase() {
 
             <div className="space-y-0.5 text-xs">
               {[
-                { label: 'Live Inspector', icon: <Monitor className="w-3.5 h-3.5" />, active: true },
-                { label: 'Page Signals', icon: <Activity className="w-3.5 h-3.5" />, active: false },
-                { label: 'Bot View', icon: <FileText className="w-3.5 h-3.5" />, active: false },
-              ].map((item) => (
-                <div
-                  key={item.label}
-                  className={`flex items-center gap-2.5 px-2.5 py-1.5 rounded-md ${
-                    item.active ? 'bg-white/[0.06] text-[#f7f8f8]' : 'text-[#8a8f98]'
-                  }`}
-                >
-                  {item.icon}
-                  <span>{item.label}</span>
-                </div>
-              ))}
+                { id: 'inspector' as const, label: 'Live Inspector', icon: <Monitor className="w-3.5 h-3.5" /> },
+                { id: 'signals' as const, label: 'Page Signals', icon: <Activity className="w-3.5 h-3.5" /> },
+                { id: 'bot' as const, label: 'Bot View', icon: <FileText className="w-3.5 h-3.5" /> },
+              ].map((item) => {
+                const isActive = railMode === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => { stopTour(); setRailMode(item.id); }}
+                    className={`w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded-md transition-colors cursor-pointer ${
+                      isActive ? 'bg-white/[0.08] text-[#f7f8f8] font-medium' : 'text-[#8a8f98] hover:text-[#f7f8f8]'
+                    }`}
+                  >
+                    {item.icon}
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
             </div>
 
             <div className="pt-2 border-t border-white/[0.06] space-y-1">
@@ -317,7 +336,7 @@ function ProductShowcase() {
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() => setSelectedIdx(idx)}
+                    onClick={() => { stopTour(); setRailMode('inspector'); setSelectedIdx(idx); }}
                     className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-md text-xs transition-colors cursor-pointer ${
                       idx === selectedIdx ? 'bg-white/[0.07] text-[#f7f8f8]' : 'text-[#8a8f98] hover:text-[#f7f8f8]'
                     }`}
@@ -351,10 +370,14 @@ function ProductShowcase() {
             </div>
 
             <div className="flex items-center gap-2 shrink-0">
-              <div className="hidden sm:flex items-center gap-1.5 px-2 py-0.5 rounded border border-white/[0.08] bg-white/[0.03] text-[11px] text-[#8a8f98]">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                Autopilot On
-              </div>
+              <button
+                type="button"
+                onClick={() => setAutoTour((v) => !v)}
+                className="hidden sm:flex items-center gap-1.5 px-2 py-0.5 rounded border border-white/[0.08] bg-white/[0.03] hover:border-white/20 text-[11px] text-[#8a8f98] cursor-pointer"
+              >
+                <span className={`w-1.5 h-1.5 rounded-full ${autoTour ? 'bg-emerald-400 animate-pulse' : 'bg-[#5e646e]'}`} />
+                {autoTour ? 'Live Preview' : 'Paused'}
+              </button>
               <Link
                 href="/tool"
                 className="px-2.5 py-1 rounded-md bg-[#f7f8f8] hover:bg-white text-[#08090a] text-[11px] font-semibold transition-colors whitespace-nowrap"
@@ -364,29 +387,95 @@ function ProductShowcase() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1 px-4 py-2 border-b border-white/[0.06] text-xs">
-            {([
-              { id: 'overview', label: 'Overview' },
-              { id: 'signals', label: 'Signals' },
-              { id: 'issues', label: 'Issues' },
-            ] as const).map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setActiveTab(t.id)}
-                className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
-                  activeTab === t.id
-                    ? 'bg-white/[0.08] text-[#f7f8f8] font-medium'
-                    : 'text-[#8a8f98] hover:text-[#f7f8f8]'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
+          {/* Mobile Rail Switcher + Tab Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2 border-b border-white/[0.06] text-xs">
+            <div className="flex items-center gap-1">
+              {railMode === 'inspector' ? (
+                ([
+                  { id: 'overview', label: 'Overview' },
+                  { id: 'signals', label: 'Signals' },
+                  { id: 'issues', label: 'Issues' },
+                ] as const).map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => { stopTour(); setActiveTab(t.id); }}
+                    className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                      activeTab === t.id
+                        ? 'bg-white/[0.08] text-[#f7f8f8] font-medium'
+                        : 'text-[#8a8f98] hover:text-[#f7f8f8]'
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))
+              ) : (
+                <span className="text-[11px] font-mono text-[#8a8f98] px-1">
+                  {railMode === 'signals' ? '29-Point Page Signals (Example)' : 'Crawler & AI Bot View (Example)'}
+                </span>
+              )}
+            </div>
+            <div className="flex lg:hidden items-center gap-1">
+              {([
+                { id: 'inspector', label: 'Inspector' },
+                { id: 'signals', label: '29 Checks' },
+                { id: 'bot', label: 'Bot' },
+              ] as const).map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => { stopTour(); setRailMode(m.id); }}
+                  className={`px-2 py-1 rounded text-[10px] font-medium cursor-pointer ${
+                    railMode === m.id ? 'bg-white/[0.1] text-[#f7f8f8]' : 'text-[#8a8f98]'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="p-5 sm:p-7 flex-1 flex flex-col justify-between gap-6">
-            {activeTab === 'overview' && (
+            {railMode === 'signals' ? (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-xs font-medium text-[#f7f8f8]">Example 29-Point Discoverability</div>
+                    <div className="text-[11px] text-[#8a8f98]">Evaluated across SEO, AI Search, Infrastructure, Authority &amp; Social</div>
+                  </div>
+                  <span className="text-xs font-mono text-emerald-400">22/29 passed</span>
+                </div>
+                <div className="grid sm:grid-cols-3 gap-3 text-xs">
+                  {[
+                    { k: 'Traditional SEO', v: '92/100', sub: 'Title, H1, canonical & sitemap' },
+                    { k: 'AEO Readiness', v: '84/100', sub: 'Direct answers & FAQ schema' },
+                    { k: 'GEO Readiness', v: '88/100', sub: 'Entity clarity & AI bot access' },
+                  ].map((s) => (
+                    <div key={s.k} className="p-3.5 rounded-lg border border-white/[0.08] bg-[#08090a] space-y-1">
+                      <div className="text-[11px] text-[#8a8f98]">{s.k}</div>
+                      <div className="text-xl font-semibold text-[#f7f8f8] tabular-nums">{s.v}</div>
+                      <div className="text-[10px] text-[#5e646e]">{s.sub}</div>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-1.5 text-[11px]">
+                  {['Technical SEO ✓', 'On-page SEO ✓', 'XML Sitemap ✓', 'Schema Markup ✓', 'AEO ✓', 'GEO ✓', 'Open Graph ✓', 'Image Alt (Check)'].map((tag) => (
+                    <span key={tag} className="px-2.5 py-1 rounded-md border border-white/[0.08] bg-[#08090a] text-[#d0d6e0]">
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ) : railMode === 'bot' ? (
+              <div className="rounded-lg border border-white/[0.08] bg-[#08090a] p-4 font-mono text-[11px] text-[#d0d6e0] space-y-2 leading-relaxed">
+                <div className="text-[#5e646e]">// Raw Bot &amp; AI Crawler Extraction (Example)</div>
+                <div><span className="text-emerald-400">TITLE:</span> Acme Cloud — Multi-Region Kubernetes Infrastructure</div>
+                <div><span className="text-emerald-400">CANONICAL:</span> https://acme-cloud.io/</div>
+                <div><span className="text-emerald-400">H1 (1):</span> {isApplied ? DEMO_NODES[0].rewritten : DEMO_NODES[0].original}</div>
+                <div><span className="text-emerald-400">SCHEMA:</span> Organization, SoftwareApplication, FAQPage</div>
+                <div><span className="text-emerald-400">AI BOTS:</span> GPTBot: Allow · ClaudeBot: Allow · PerplexityBot: Allow</div>
+              </div>
+            ) : activeTab === 'overview' && (
               <div className="space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
@@ -440,7 +529,7 @@ function ProductShowcase() {
               </div>
             )}
 
-            {activeTab === 'signals' && (
+            {railMode === 'inspector' && activeTab === 'signals' && (
               <div className="grid sm:grid-cols-3 gap-3 tabular-nums">
                 {[
                   { label: 'Traditional SEO', val: isApplied ? node.trad : 54, note: 'Title, H1 & keyword placement' },
@@ -456,7 +545,7 @@ function ProductShowcase() {
               </div>
             )}
 
-            {activeTab === 'issues' && (
+            {railMode === 'inspector' && activeTab === 'issues' && (
               <div className="p-4 rounded-lg border border-white/[0.08] bg-[#08090a] space-y-2">
                 <div className="text-xs font-medium text-[#f7f8f8]">Diagnostic Evaluation</div>
                 <p className="text-xs text-[#8a8f98] leading-relaxed">{node.reason}</p>
@@ -476,7 +565,7 @@ function ProductShowcase() {
               <div className="flex items-center justify-end gap-2 pt-1">
                 <button
                   type="button"
-                  onClick={() => setApplied((prev) => ({ ...prev, [node.id]: !prev[node.id] }))}
+                  onClick={() => { stopTour(); setApplied((prev) => ({ ...prev, [node.id]: !prev[node.id] })); }}
                   className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                     isApplied
                       ? 'bg-white/[0.08] hover:bg-white/[0.12] text-[#f7f8f8]'
