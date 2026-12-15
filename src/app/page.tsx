@@ -12,6 +12,17 @@ import {
 import { AffynkLogo } from '@/components/AffynkLogo';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { PublicFooter } from '@/components/layout/PublicFooter';
+import {
+  SearchEvolutionSection,
+  EcosystemSection,
+  UnderstandingProcessSection,
+  MultiLayerInspectorSection,
+  AgentShowcaseSection,
+  BeforeAfterWorkflowSection,
+  TransparencySection,
+  KnowledgeAndMonitoringSection,
+  UseCasesAndPhilosophySection,
+} from '@/components/landing/HomepageSections';
 import { createSupabaseBrowserClient, isSupabaseConfigured } from '@/lib/supabase/client';
 
 // ─── Scroll Reveal Helper (Linear-style smooth entrance) ──────────────────────
@@ -192,20 +203,64 @@ const PRICING_TIERS = [
 
 const FAQS = [
   {
-    q: 'How is OverlaySEO by affynk different from Ahrefs or Semrush?',
-    a: 'Legacy suites focus on backlink graphs and keyword spreadsheets for blue-link SERPs. OverlaySEO inspects your live rendered DOM element-by-element and optimizes copy for both Google Search and AI answer engines like ChatGPT Search, Perplexity, and Google SGE.',
+    q: 'What is OverlaySEO?',
+    a: 'OverlaySEO by affynk is a website intelligence, SEO, AEO, GEO, and agentic optimization platform that helps businesses audit, understand, and improve their websites across traditional search and AI-powered discovery.',
   },
   {
-    q: 'Do we need engineering sprints to ship rewrites?',
-    a: 'No. You can preview edits visually in OverlaySEO Studio, export clean JSON/Markdown payloads for your CMS, or deploy approved DOM patches directly with full version history and one-click rollback.',
+    q: 'What is the difference between SEO, AEO and GEO?',
+    a: 'Traditional SEO focuses on crawling, metadata, headings, and rankings in search results. AEO (Answer Engine Optimization) structures direct answers and FAQ schema for answer engines. GEO (Generative Engine Optimization) strengthens entity clarity, evidence-backed copy, and AI crawler accessibility for generative search.',
   },
   {
-    q: 'Can I test any live website right now?',
-    a: 'Yes. Open OverlaySEO Studio (/tool), enter any URL, and run a live Traditional, AEO, and GEO scan. You can switch between Surf Mode (normal browsing across pages and viewports) and Audit Mode (live element inspection and DOM patching).',
+    q: 'How does OverlaySEO analyze a website?',
+    a: 'OverlaySEO discovers internal links and sitemap.xml URLs, crawls pages over HTTPS with SSRF protections, inspects titles, meta descriptions, headings, canonicals, structured data, and evaluates a 29-point discoverability checklist.',
   },
   {
-    q: 'How is our site data handled?',
-    a: 'All scans run in isolated server-side sandboxes. We never use your site copy to train external foundation models, and exports stay local to your browser session.',
+    q: 'Does it scan the entire website?',
+    a: 'During discovery, OverlaySEO maps internal links and sitemap.xml URLs across your root domain and deep-analyzes top pages immediately, with full-site audits and monitoring schedules configurable in your workspace.',
+  },
+  {
+    q: 'Does it understand website content?',
+    a: 'Yes. OverlaySEO classifies page sections (headers, hero positioning, feature blocks, FAQs, footers) and pairs them with your workspace business, audience, and brand-voice profile.',
+  },
+  {
+    q: 'How does its AI agent work?',
+    a: 'Specialist agents (SEO Strategy, Technical SEO, Content Intelligence, AEO, GEO, Growth) run controlled tools against your workspace, inspect live evidence, create hash-bound change proposals, and verify results.',
+  },
+  {
+    q: 'Can OverlaySEO make changes to my website?',
+    a: 'OverlaySEO generates before-and-after drafts and exportable patches in Visual Studio and Agent Approvals. Saving an OverlaySEO-managed draft is distinct from publishing live to an external CMS.',
+  },
+  {
+    q: 'Do changes require approval?',
+    a: 'Yes. Sensitive modifications—like metadata updates, redirects, canonicals, robots.txt, and content changes—require explicit approval bound to the exact SHA-256 proposal hash.',
+  },
+  {
+    q: 'Can I revert changes?',
+    a: 'Yes. Before-and-after snapshots are preserved on approved optimization drafts so you can revert back to the original snapshot in one click.',
+  },
+  {
+    q: 'What data does OverlaySEO store?',
+    a: 'OverlaySEO stores your workspace profile, connected website metadata, crawled page snapshots, audit scores, agent tasks, tool call logs, and approved drafts in isolated Supabase PostgreSQL tables.',
+  },
+  {
+    q: 'Is my website data private?',
+    a: 'Yes. Every workspace is isolated by Row Level Security (RLS), RBAC/ABAC policies, and single-domain boundaries. One customer’s website knowledge never influences another workspace.',
+  },
+  {
+    q: 'Can I connect multiple unrelated domains?',
+    a: 'Each workspace is strictly bound to one primary root domain and its subdomains (enforced via Public Suffix List validation). Separate root domains require separate workspaces.',
+  },
+  {
+    q: 'Does OverlaySEO guarantee Google rankings?',
+    a: 'No. Search rankings depend on search engine algorithms, competition, and authority. OverlaySEO improves technical health, content clarity, and structural readiness.',
+  },
+  {
+    q: 'Does it guarantee AI search citations?',
+    a: 'No. OverlaySEO measures structural AEO/GEO readiness and AI crawler access, and never fabricates live AI citations or rankings.',
+  },
+  {
+    q: 'Which integrations are supported?',
+    a: 'OverlaySEO supports Supabase Auth/Storage, OpenAI, Anthropic Claude, Google Gemini, optional PageSpeed Insights API, MCP server access, and Stripe checkout.',
   },
 ];
 
@@ -1074,25 +1129,23 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── Section 2: Supported Search & AI Engines (Adaptive Light/Dark) ── */}
-      <section className="py-14 px-5 sm:px-8 border-b border-[var(--border-hairline)] bg-[var(--bg-page)] transition-colors duration-300">
-        <div className="max-w-[1280px] mx-auto space-y-6">
-          <Reveal>
-            <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
-              Built for modern search &amp; answer engines
-            </p>
-          </Reveal>
-          <Reveal delay={80}>
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 items-center">
-              {['Google Search', 'Google SGE', 'ChatGPT Search', 'Perplexity', 'Gemini', 'Claude'].map((engine) => (
-                <div key={engine} className="text-sm sm:text-base font-medium tracking-tight text-[var(--text-primary)] opacity-80 hover:opacity-100 transition-opacity">
-                  {engine}
-                </div>
-              ))}
-            </div>
-          </Reveal>
-        </div>
-      </section>
+      {/* ── Section 2: Search is changing (Adaptive Light/Dark) ── */}
+      <SearchEvolutionSection />
+
+      {/* ── Section 3: One platform. Complete website intelligence (ALWAYS DARK) ── */}
+      <EcosystemSection />
+
+      {/* ── Section 4: Show how OverlaySEO understands a website ── */}
+      <UnderstandingProcessSection />
+
+      {/* ── Section 5: Multi-layer interactive inspector (ALWAYS DARK) ── */}
+      <MultiLayerInspectorSection />
+
+      {/* ── Section 6: Meet your AI website intelligence agent ── */}
+      <AgentShowcaseSection />
+
+      {/* ── Section 7: Before & After Optimization Workflow (ALWAYS DARK) ── */}
+      <BeforeAfterWorkflowSection />
 
       <section id="foundation" className="py-24 px-5 sm:px-8 border-b border-[var(--border-hairline)] bg-[var(--bg-page)] transition-colors duration-300">
         <div className="max-w-[1280px] mx-auto space-y-14">
@@ -1163,7 +1216,16 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── Section 6: ROI Calculator & Pricing (Adaptive Light/Dark) ───────── */}
+      {/* ── Section 8: Complete transparency ── */}
+      <TransparencySection />
+
+      {/* ── Section 9 & 10: Workspace Knowledge & Continuous Monitoring ── */}
+      <KnowledgeAndMonitoringSection />
+
+      {/* ── Section 11 & 12: Audiences & Why OverlaySEO ── */}
+      <UseCasesAndPhilosophySection />
+
+      {/* ── Section 13: ROI Calculator & Pricing (Adaptive Light/Dark) ───────── */}
       <section id="roi" className="py-24 px-5 sm:px-8 border-b border-[var(--border-hairline)] bg-[var(--bg-page)] transition-colors duration-300">
         <div className="max-w-[1280px] mx-auto grid lg:grid-cols-12 gap-12 items-start">
           <Reveal className="lg:col-span-5 space-y-5">
@@ -1318,16 +1380,30 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ── Section 8: Final CTA & Footer (ALWAYS DARK) ─────────────────────── */}
+      {/* ── Section 14: Final CTA & Footer (ALWAYS DARK) ─────────────────────── */}
       <section id="demo" data-theme="dark" className="py-24 px-5 sm:px-8 bg-[#08090a] text-[#f7f8f8]">
         <div className="max-w-[1280px] mx-auto">
           <div className="max-w-3xl space-y-6">
             <h2 className="text-3xl sm:text-4xl font-medium tracking-[-0.03em] text-[#f7f8f8]">
-              Built for the future of search. Ready today.
+              Your next growth opportunity might already be on your website.
             </h2>
             <p className="text-sm sm:text-base text-[#8a8f98] max-w-xl leading-relaxed">
-              Launch OverlaySEO Studio by affynk to inspect any live website, or request an enterprise walkthrough for your domain.
+              Understand what&apos;s working, uncover what&apos;s missing and find meaningful opportunities across traditional and AI-powered search.
             </p>
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/signup"
+                className="px-4 py-2.5 rounded-lg bg-[#f7f8f8] hover:bg-white text-[#08090a] text-xs font-semibold transition-colors inline-flex items-center gap-1.5"
+              >
+                Start with OverlaySEO <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+              <Link
+                href="/guides"
+                className="px-4 py-2.5 rounded-lg border border-white/[0.12] hover:border-white/25 text-[#f7f8f8] text-xs font-medium transition-colors"
+              >
+                Explore the platform
+              </Link>
+            </div>
 
             {demoSubmitted ? (
               <div className="max-w-md p-4 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-xs text-emerald-300 font-medium">
