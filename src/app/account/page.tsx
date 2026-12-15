@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -28,6 +28,15 @@ import { cleanText, INPUT_LIMITS } from '@/lib/security/sanitizeInput';
 import { useToast } from '@/components/feedback/ToastProvider';
 import { resolveError } from '@/lib/errors/registry';
 import { ProfileSkeleton } from '@/components/ui/Skeletons';
+import {
+  findCountryCodeByNameOrCode,
+  formatPhoneAsYouType,
+  getCountryOptions,
+  getPhoneCountryOptions,
+  getTimezoneOptions,
+  validatePhoneInput,
+} from '@/lib/i18n/locations';
+import type { CountryCode } from 'libphonenumber-js';
 
 type TabId = 'profile' | 'workspaces' | 'security' | 'preferences' | 'privacy';
 
@@ -60,6 +69,16 @@ export default function AccountPage() {
   const [timezone, setTimezone] = useState('UTC');
   const [preferredLanguage, setPreferredLanguage] = useState('en');
   const [avatarUrl, setAvatarUrl] = useState('');
+  const [phoneCountry, setPhoneCountry] = useState<CountryCode>('IN');
+  const [phone, setPhone] = useState('');
+  const [bio, setBio] = useState('');
+  const [websiteUrl, setWebsiteUrl] = useState('');
+  const [linkedinUrl, setLinkedinUrl] = useState('');
+
+  const countryOptions = useMemo(() => getCountryOptions(), []);
+  const timezoneOptions = useMemo(() => getTimezoneOptions(), []);
+  const phoneCountryOptions = useMemo(() => getPhoneCountryOptions(), []);
+  const phoneValidation = useMemo(() => validatePhoneInput(phone, phoneCountry), [phone, phoneCountry]);
 
   // Preferences & Usage
   const [themePref, setThemePref] = useState('light');
@@ -127,6 +146,14 @@ export default function AccountPage() {
           setTimezone(prof.profile.timezone || 'UTC');
           setPreferredLanguage(prof.profile.preferred_language || 'en');
           setAvatarUrl(prof.profile.avatar_url || '');
+          const resolvedCountryCode =
+            (prof.profile.phone_country as CountryCode) ||
+            findCountryCodeByNameOrCode(prof.profile.country);
+          setPhoneCountry(resolvedCountryCode || 'IN');
+          setPhone(prof.profile.phone || '');
+          setBio(prof.profile.bio || '');
+          setWebsiteUrl(prof.profile.website_url || '');
+          setLinkedinUrl(prof.profile.linkedin_url || '');
         }
         if (prof?.preferences) {
           setThemePref(prof.preferences.theme || 'light');
@@ -144,6 +171,10 @@ export default function AccountPage() {
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!phoneValidation.valid) {
+      flash(phoneValidation.error || 'Please enter a valid phone number.', true);
+      return;
+    }
     setSaving(true);
     try {
       const res = await fetch('/api/profile', {
@@ -158,6 +189,11 @@ export default function AccountPage() {
           timezone,
           preferred_language: preferredLanguage,
           avatar_url: avatarUrl,
+          phone_country: phoneCountry,
+          phone: phoneValidation.e164 || '',
+          bio,
+          website_url: websiteUrl,
+          linkedin_url: linkedinUrl,
         }),
       });
       const d = await res.json();
@@ -327,7 +363,7 @@ export default function AccountPage() {
   const handleExportPersonalData = () => {
     const payload = {
       exportedAt: new Date().toISOString(),
-      account: { userId, email, fullName, displayName, jobTitle, company, country, timezone },
+      account: { userId, email, fullName, displayName, jobTitle, company, country, timezone, phoneCountry, phone, bio, websiteUrl, linkedinUrl },
       workspaces,
       usage,
     };
@@ -443,11 +479,119 @@ export default function AccountPage() {
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Country</label>
-                    <input maxLength={INPUT_LIMITS.displayName} value={country} onChange={(e) => setCountry(cleanText(e.target.value, INPUT_LIMITS.displayName))} className="w-full px-3 py-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] text-sm" />
+                    <CustomSelect
+                      value={country}
+                      onChange={(val) => {
+                        setCountry(val);
+                        if (!phone.trim()) {
+                          setPhoneCountry(findCountryCodeByNameOrCode(val));
+                        }
+                      }}
+                      options={countryOptions}
+                      placeholder="Select country…"
+                      searchPlaceholder="Search country…"
+                    />
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Time zone</label>
-                    <input maxLength={INPUT_LIMITS.displayName} value={timezone} onChange={(e) => setTimezone(cleanText(e.target.value, INPUT_LIMITS.displayName))} className="w-full px-3 py-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] text-sm" />
+                    <CustomSelect
+                      value={timezone}
+                      onChange={setTimezone}
+                      options={timezoneOptions}
+                      placeholder="Select time zone…"
+                      searchPlaceholder="Search city or UTC offset…"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Phone number</label>
+                    <div className="grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-2">
+                      <CustomSelect
+                        value={phoneCountry}
+                        onChange={(val) => setPhoneCountry(val as CountryCode)}
+                        options={phoneCountryOptions}
+                        placeholder="Code…"
+                        searchPlaceholder="Search country or +code…"
+                      />
+                      <div>
+                        <input
+                          type="tel"
+                          maxLength={24}
+                          value={phone}
+                          onChange={(e) => setPhone(formatPhoneAsYouType(e.target.value, phoneCountry))}
+                          placeholder="e.g. 98765 43210"
+                          className={`w-full px-3 py-2 rounded-xl border bg-[var(--bg-page)] text-sm ${
+                            phone && !phoneValidation.valid
+                              ? 'border-rose-500/60 focus:outline-none'
+                              : 'border-[var(--border-hairline)]'
+                          }`}
+                        />
+                        {phone && (
+                          <p
+                            className={`text-[11px] mt-1 ${
+                              phoneValidation.valid ? 'text-emerald-500' : 'text-rose-500'
+                            }`}
+                          >
+                            {phoneValidation.valid
+                              ? `Valid international number: ${phoneValidation.international}`
+                              : phoneValidation.error}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Preferred language</label>
+                    <CustomSelect
+                      value={preferredLanguage}
+                      onChange={setPreferredLanguage}
+                      options={[
+                        { value: 'en', label: 'English', hint: 'en' },
+                        { value: 'en-GB', label: 'English (UK)', hint: 'en-GB' },
+                        { value: 'hi', label: 'Hindi', hint: 'hi' },
+                        { value: 'es', label: 'Spanish', hint: 'es' },
+                        { value: 'fr', label: 'French', hint: 'fr' },
+                        { value: 'de', label: 'German', hint: 'de' },
+                        { value: 'ar', label: 'Arabic', hint: 'ar' },
+                        { value: 'ja', label: 'Japanese', hint: 'ja' },
+                      ]}
+                      placeholder="Select language…"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">Personal / Portfolio URL</label>
+                    <input
+                      type="url"
+                      maxLength={200}
+                      value={websiteUrl}
+                      onChange={(e) => setWebsiteUrl(cleanText(e.target.value, 200))}
+                      placeholder="https://yourwebsite.com"
+                      className="w-full px-3 py-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] text-sm"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-xs font-medium text-[var(--text-secondary)] mb-1">LinkedIn Profile URL</label>
+                    <input
+                      type="url"
+                      maxLength={200}
+                      value={linkedinUrl}
+                      onChange={(e) => setLinkedinUrl(cleanText(e.target.value, 200))}
+                      placeholder="https://linkedin.com/in/your-handle"
+                      className="w-full px-3 py-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] text-sm"
+                    />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="block text-xs font-medium text-[var(--text-secondary)]">Role &amp; Bio</label>
+                      <span className="text-[11px] text-[var(--text-muted)] tabular-nums">{bio.length}/400</span>
+                    </div>
+                    <textarea
+                      rows={3}
+                      maxLength={400}
+                      value={bio}
+                      onChange={(e) => setBio(cleanText(e.target.value, 400))}
+                      placeholder="Briefly describe your role, SEO focus, or team responsibilities…"
+                      className="w-full px-3 py-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)] text-sm resize-none"
+                    />
                   </div>
                 </div>
 

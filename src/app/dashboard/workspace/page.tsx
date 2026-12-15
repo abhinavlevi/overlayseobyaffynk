@@ -29,6 +29,7 @@ import {
   type WorkspacePermission,
 } from '@/lib/saas/rbac';
 import { DEFAULT_PLAN_CATALOG } from '@/lib/saas/planCatalog';
+import { getCountryOptions } from '@/lib/i18n/locations';
 
 type TabKey = 'general' | 'domain' | 'team' | 'permissions' | 'billing' | 'activity';
 
@@ -1088,12 +1089,12 @@ export default function WorkspaceSettingsPage() {
                         placeholder="VAT / Tax ID (optional)"
                         className="px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)]"
                       />
-                      <input
-                        type="text"
+                      <CustomSelect
                         value={billingDetails.country}
-                        onChange={(e) => setBillingDetails((p) => ({ ...p, country: e.target.value }))}
-                        placeholder="Country"
-                        className="px-3.5 py-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-page)]"
+                        onChange={(val) => setBillingDetails((p) => ({ ...p, country: val }))}
+                        options={getCountryOptions()}
+                        placeholder="Select billing country…"
+                        searchPlaceholder="Search country…"
                       />
                     </div>
                     {isOwner && (

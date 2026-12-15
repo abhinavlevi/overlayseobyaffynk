@@ -3,6 +3,8 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
 import { getActiveWorkspace } from "@/lib/supabase/workspace";
 import { checkRateLimit, getClientScopeKey } from "@/lib/security/rateLimit";
+import { validatePhoneInput } from "@/lib/i18n/locations";
+import type { CountryCode } from "libphonenumber-js";
 
 export async function GET() {
   try {
@@ -82,6 +84,21 @@ export async function PATCH(req: Request) {
     if (typeof body.timezone === "string") profileUpdate.timezone = body.timezone.trim().slice(0, 60);
     if (typeof body.preferred_language === "string") profileUpdate.preferred_language = body.preferred_language.trim().slice(0, 16);
     if (typeof body.avatar_url === "string") profileUpdate.avatar_url = body.avatar_url.trim().slice(0, 300);
+    if (typeof body.bio === "string") profileUpdate.bio = body.bio.trim().slice(0, 400);
+    if (typeof body.website_url === "string") profileUpdate.website_url = body.website_url.trim().slice(0, 200);
+    if (typeof body.linkedin_url === "string") profileUpdate.linkedin_url = body.linkedin_url.trim().slice(0, 200);
+
+    if (typeof body.phone_country === "string") {
+      profileUpdate.phone_country = body.phone_country.trim().toUpperCase().slice(0, 4) || "IN";
+    }
+    if (typeof body.phone === "string") {
+      const phoneCountry = (profileUpdate.phone_country || "US") as CountryCode;
+      const phoneCheck = validatePhoneInput(body.phone, phoneCountry);
+      if (!phoneCheck.valid) {
+        return NextResponse.json({ ok: false, error: phoneCheck.error }, { status: 400 });
+      }
+      profileUpdate.phone = phoneCheck.e164;
+    }
 
     if (Object.keys(profileUpdate).length > 0) {
       const { error: profErr } = await supabase
