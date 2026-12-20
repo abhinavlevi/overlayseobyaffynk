@@ -17,6 +17,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     },
     {
+      url: `${SITE_URL}/blog`,
+      lastModified: new Date('2026-12-20'),
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}/blog/seo-vs-aeo-vs-geo`,
+      lastModified: new Date('2026-12-20'),
+      changeFrequency: 'monthly',
+      priority: 0.85,
+    },
+    {
       url: `${SITE_URL}/privacy`,
       lastModified,
       changeFrequency: 'monthly',

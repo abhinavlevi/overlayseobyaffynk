@@ -1,0 +1,111 @@
+import React from 'react';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ArrowRight, BookOpen, Calendar, Clock } from 'lucide-react';
+import { PublicLayout } from '@/components/layout/PublicLayout';
+import { Breadcrumbs, GuideContainer } from '@/components/layout/Containers';
+import { buildPageMetadata } from '@/lib/seo/siteConfig';
+import { getBreadcrumbSchema } from '@/lib/seo/schema';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Blog | OverlaySEO by affynk',
+  description:
+    'Insights, deep-dive guides, and practical playbooks on SEO, Answer Engine Optimization (AEO), Generative Engine Optimization (GEO), and AI search discoverability.',
+  path: '/blog',
+});
+
+const POSTS = [
+  {
+    slug: '/blog/seo-vs-aeo-vs-geo',
+    category: 'Complete Guide',
+    title: "SEO vs AEO vs GEO: What's the Difference and Why Your Business Needs All Three in 2027?",
+    description:
+      'Understand SEO, AEO and GEO, how they differ, and how to optimize your website for Google, ChatGPT, Perplexity and AI-powered search.',
+    date: 'December 20, 2026',
+    readTime: '9 min read',
+    tags: ['SEO vs AEO vs GEO', 'Answer Engine Optimization', 'Generative Engine Optimization'],
+  },
+];
+
+export default function BlogIndexPage() {
+  const breadcrumbSchema = getBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Blog', path: '/blog' },
+  ]);
+
+  return (
+    <PublicLayout>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
+      <GuideContainer className="py-14 sm:py-20 space-y-10">
+        <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Blog' }]} />
+
+        <header className="space-y-4 max-w-3xl">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs font-medium text-[var(--text-secondary)]">
+            <BookOpen className="w-3.5 h-3.5 text-emerald-500" />
+            OverlaySEO Editorial
+          </div>
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--text-primary)]">
+            Search, Answer &amp; Generative Discovery Blog
+          </h1>
+          <p className="text-base text-[var(--text-secondary)] leading-relaxed">
+            Practical guides on Traditional SEO, Answer Engine Optimization (AEO), and Generative Engine Optimization (GEO) for teams building discoverable websites.
+          </p>
+        </header>
+
+        <section className="grid gap-6">
+          {POSTS.map((post) => (
+            <article
+              key={post.slug}
+              className="group rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8 transition-colors hover:border-[var(--border-subtle)]"
+            >
+              <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--text-muted)] mb-3">
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-medium">
+                  {post.category}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Calendar className="w-3.5 h-3.5" />
+                  {post.date}
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <Clock className="w-3.5 h-3.5" />
+                  {post.readTime}
+                </span>
+              </div>
+
+              <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--text-primary)] group-hover:text-emerald-500 transition-colors">
+                <Link href={post.slug}>{post.title}</Link>
+              </h2>
+
+              <p className="mt-3 text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-3xl">
+                {post.description}
+              </p>
+
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[var(--border-hairline)]">
+                <div className="flex flex-wrap gap-2">
+                  {post.tags.map((tag) => (
+                    <span
+                      key={tag}
+                      className="text-[11px] px-2.5 py-1 rounded-md bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-[var(--text-secondary)]"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+                <Link
+                  href={post.slug}
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--text-primary)] hover:text-emerald-500 transition-colors"
+                >
+                  Read full guide
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              </div>
+            </article>
+          ))}
+        </section>
+      </GuideContainer>
+    </PublicLayout>
+  );
+}

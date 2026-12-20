@@ -29,6 +29,7 @@ const NAV_GROUPS = [
     id: 'resources',
     heading: 'Resources',
     links: [
+      { label: 'Blog', href: '/blog', desc: 'SEO, AEO & GEO guides' },
       { label: 'SEO & AI Guides', href: '/guides', desc: 'Technical, AEO & GEO' },
       { label: 'Security Overview', href: '/security', desc: 'RLS & SSRF guards' },
       { label: 'LLMs.txt', href: '/llms.txt', desc: 'AI crawler index' },

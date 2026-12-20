@@ -84,3 +84,35 @@ export function getBreadcrumbSchema(items: { name: string; path: string }[]) {
     })),
   };
 }
+
+export function getArticleSchema(input: {
+  headline: string;
+  description: string;
+  path: string;
+  datePublished: string;
+  dateModified: string;
+  keywords?: string[];
+}) {
+  const url = `${SITE_URL}${input.path}`;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: input.headline,
+    description: input.description,
+    url,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': url,
+    },
+    datePublished: input.datePublished,
+    dateModified: input.dateModified,
+    author: {
+      '@id': `${SITE_URL}/#organization`,
+    },
+    publisher: {
+      '@id': `${SITE_URL}/#organization`,
+    },
+    image: `${SITE_URL}/og/overlayseo-og.png`,
+    ...(input.keywords?.length ? { keywords: input.keywords.join(', ') } : {}),
+  };
+}
