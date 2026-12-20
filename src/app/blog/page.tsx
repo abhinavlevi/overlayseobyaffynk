@@ -16,6 +16,16 @@ export const metadata: Metadata = buildPageMetadata({
 
 const POSTS = [
   {
+    slug: '/blog/how-to-get-website-visible-in-ai-search',
+    category: 'AI Search Playbook',
+    title: 'How to Make Your Website Visible in ChatGPT, Perplexity and Google AI Overviews',
+    description:
+      'Learn how to improve website visibility in ChatGPT, Perplexity and Google AI Overviews with practical GEO, technical SEO and content optimization strategies.',
+    date: 'December 20, 2026',
+    readTime: '11 min read',
+    tags: ['AI Search Visibility', 'ChatGPT & Perplexity', 'Google AI Overviews'],
+  },
+  {
     slug: '/blog/seo-vs-aeo-vs-geo',
     category: 'Complete Guide',
     title: "SEO vs AEO vs GEO: What's the Difference and Why Your Business Needs All Three in 2027?",
