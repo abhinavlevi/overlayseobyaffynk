@@ -7,26 +7,43 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
+  ExternalLink,
   HelpCircle,
   Layers,
   Search,
   Sparkles,
+  UserCheck,
 } from 'lucide-react';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { Breadcrumbs, GuideContainer } from '@/components/layout/Containers';
-import { buildPageMetadata } from '@/lib/seo/siteConfig';
+import { ReadingProgressBar } from '@/components/blog/ReadingProgressBar';
+import { ArticleShareBar } from '@/components/blog/ArticleShareBar';
+import { ArticleFigure } from '@/components/blog/ArticleFigure';
+import { ArticleFaqSection, type FaqItem } from '@/components/blog/ArticleFaqSection';
+import { ArticleFooterNav } from '@/components/blog/ArticleFooterNav';
+import {
+  CombinedOptimizationWorkflowDiagram,
+  DiscoveryChannelsDiagram,
+  EntityAuthorityDiagram,
+  TechnicalArchitectureDiagram,
+} from '@/components/blog/ArticleDiagrams';
+import { SITE_URL, buildPageMetadata } from '@/lib/seo/siteConfig';
 import { getArticleSchema, getBreadcrumbSchema, getFaqSchema } from '@/lib/seo/schema';
 
 const ARTICLE_PATH = '/blog/seo-vs-aeo-vs-geo';
-const META_TITLE = 'SEO vs AEO vs GEO: Complete Guide for 2027';
+const ARTICLE_URL = `${SITE_URL}${ARTICLE_PATH}`;
+const OG_IMAGE_URL = `${SITE_URL}/og/seo-vs-aeo-vs-geo-og.png`;
+const META_TITLE = 'SEO vs AEO vs GEO: Differences & Complete Guide (2027)';
 const META_DESCRIPTION =
   'Understand SEO, AEO and GEO, how they differ, and how to optimize your website for Google, ChatGPT, Perplexity and AI-powered search.';
 const KEYWORDS = [
   'SEO vs AEO vs GEO',
+  'Difference between SEO and GEO',
   'Answer Engine Optimization',
   'Generative Engine Optimization',
   'AI SEO',
   'AI search optimization',
+  'SEO strategy 2027',
   'Google AI Overviews',
   'website discoverability',
 ];
@@ -47,66 +64,94 @@ export const metadata: Metadata = {
     modifiedTime: '2026-12-20T00:00:00.000Z',
     authors: ['Affynk'],
     tags: KEYWORDS,
+    images: [
+      {
+        url: OG_IMAGE_URL,
+        width: 1200,
+        height: 630,
+        alt: 'SEO vs AEO vs GEO: The New Rules of Website Discoverability',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: META_TITLE,
+    description: META_DESCRIPTION,
+    images: [OG_IMAGE_URL],
   },
 };
 
 const COMPARISON_ROWS = [
   {
     area: 'Primary focus',
-    seo: 'Search rankings',
-    aeo: 'Direct answers',
-    geo: 'AI-generated discovery',
+    seo: 'Search engine rankings and organic clicks',
+    aeo: 'Direct, extractable answers to specific queries',
+    geo: 'Brand and source comprehension in AI synthesis',
   },
   {
     area: 'Main objective',
-    seo: 'Search visibility',
-    aeo: 'Answer readiness',
-    geo: 'Brand and source visibility',
+    seo: 'Visibility in ranked search result pages',
+    aeo: 'Answer readiness for featured and voice responses',
+    geo: 'Accurate representation and citation eligibility',
   },
   {
     area: 'Content structure',
-    seo: 'Search-intent focused',
-    aeo: 'Question and answer focused',
-    geo: 'Context-rich and evidence-backed',
+    seo: 'Search-intent alignment and topic depth',
+    aeo: 'Question-led headings and concise definitions',
+    geo: 'Context-rich, evidence-backed entity explanations',
   },
   {
     area: 'Important signals',
-    seo: 'Metadata, links, technical health',
-    aeo: 'Clear answers, headings, schema',
-    geo: 'Entities, context, accessible sources',
+    seo: 'Crawlability, metadata, internal links, backlinks',
+    aeo: 'Clear answers, lists, tables, structured data',
+    geo: 'Entity consistency, original detail, bot access',
   },
   {
-    area: 'Discovery experience',
-    seo: 'Search results',
-    aeo: 'Answer engines',
-    geo: 'Generative AI responses',
+    area: 'Discovery surface',
+    seo: 'Google Search, Bing, traditional SERPs',
+    aeo: 'Answer boxes, voice assistants, direct answer cards',
+    geo: 'ChatGPT, Perplexity, Google AI Overviews, Gemini',
+  },
+  {
+    area: 'Primary failure mode',
+    seo: 'Blocked crawling, duplicate URLs, thin metadata',
+    aeo: 'Vague marketing copy without direct answers',
+    geo: 'Inconsistent brand facts or unverified claims',
   },
 ];
 
-const FAQS = [
+const FAQS: FaqItem[] = [
+  {
+    q: 'What is the difference between SEO and GEO?',
+    a: 'SEO focuses on helping search engines crawl, index, and rank web pages for search queries. GEO (Generative Engine Optimization) focuses on making your brand, product facts, and supporting evidence clear and accessible so generative AI systems can interpret and reference them accurately.',
+  },
   {
     q: 'Is GEO replacing SEO?',
-    a: 'No. GEO complements traditional SEO by addressing generative AI discovery. Technical SEO and accessible content remain important foundations.',
+    a: 'No. Generative discovery systems and Google AI Overviews still depend on accessible, well-structured websites and underlying search indexes. Technical SEO and helpful content remain the foundation that AEO and GEO build upon.',
   },
   {
-    q: 'What is the difference between AEO and GEO?',
-    a: 'AEO focuses on making information suitable for direct answers. GEO focuses on how brands and content are understood and potentially referenced by generative AI systems.',
+    q: 'What is Answer Engine Optimization (AEO)?',
+    a: 'Answer Engine Optimization is the practice of structuring pages around real user questions with clear headings, concise answer-first paragraphs, comparison tables, and supporting context so answer engines can extract accurate responses.',
   },
   {
-    q: 'Does Google AI Overviews use SEO signals?',
-    a: "Google's AI-powered search experiences rely on Google's underlying search and ranking systems. Strong technical foundations and useful content remain important, although inclusion is not guaranteed.",
+    q: 'How does ChatGPT find websites when answering questions?',
+    a: 'When ChatGPT uses web search, it relies on search retrieval and OpenAI crawlers such as OAI-SearchBot to fetch publicly accessible pages, evaluate relevance, and surface supporting source links alongside generated explanations.',
   },
   {
-    q: 'Can a website rank on Google but not appear in ChatGPT?',
-    a: 'Yes. Search rankings and AI-generated responses are different discovery experiences. Visibility in one does not guarantee visibility in another.',
+    q: 'Can Google AI Overviews cite my website?',
+    a: 'Google AI Overviews draw from Google Search indexing and ranking systems. Maintaining strong technical SEO, clear entity positioning, and helpful content makes your pages eligible, though inclusion or citation is never guaranteed.',
   },
   {
-    q: "How can I check my website's SEO, AEO and GEO readiness?",
-    a: 'Use a combined audit that evaluates technical SEO, content structure, answer readiness, entity clarity and crawler accessibility. OverlaySEO provides a unified environment for examining these areas.',
+    q: 'Does schema markup improve AI search visibility?',
+    a: 'Structured data (such as Organization, Article, SoftwareApplication, and FAQPage) helps parsers disambiguate entities and page types, but it does not force rankings or AI citations. Schema must always match visible page content.',
   },
   {
-    q: 'Does schema markup guarantee AI visibility?',
-    a: 'No. Structured data can help describe page content and entities, but it does not guarantee rankings, AI citations or recommendations.',
+    q: 'How can I audit SEO, AEO and GEO together?',
+    a: 'Evaluate three layers on each key URL: technical crawlability and metadata (SEO), question-and-answer extractability (AEO), and brand/entity consistency plus AI crawler access (GEO). Platforms like OverlaySEO combine these checks in one workspace.',
+  },
+  {
+    q: 'How long does it take to see results from combined optimization?',
+    a: 'Technical fixes such as resolving accidental noindex tags or broken canonicals take effect as soon as crawlers re-index pages, while topical authority and multi-channel discovery typically compound over weeks or months depending on crawl frequency and competition.',
   },
 ];
 
@@ -114,24 +159,32 @@ const TOC_ITEMS = [
   { id: 'what-is-seo', label: '1. What is SEO?' },
   { id: 'what-is-aeo', label: '2. What is AEO?' },
   { id: 'what-is-geo', label: '3. What is GEO?' },
-  { id: 'key-differences', label: '4. Key Differences' },
-  { id: 'why-seo-alone', label: '5. Why SEO Alone Is Not Enough' },
-  { id: 'how-to-optimize', label: '6. How to Optimize for All Three' },
-  { id: 'how-to-audit', label: '7. How to Audit Together' },
-  { id: 'future', label: '8. Future of Discoverability' },
+  { id: 'comparison', label: '4. SEO vs AEO vs GEO Comparison' },
+  { id: 'traditional-vs-ai', label: '5. Traditional vs AI Search' },
+  { id: 'google-ai-overviews', label: '6. How Google AI Overviews Work' },
+  { id: 'chatgpt-perplexity', label: '7. How ChatGPT & Perplexity Discover Sites' },
+  { id: 'technical-foundations', label: '8. Technical SEO Foundations' },
+  { id: 'entity-authority', label: '9. Entity & Topical Authority' },
+  { id: 'structured-data', label: '10. Structured Data & Limitations' },
+  { id: 'measuring-visibility', label: '11. Measuring Search & AI Visibility' },
+  { id: 'combined-strategy', label: '12. Combined Strategy & Audit Framework' },
   { id: 'faq', label: 'Frequently Asked Questions' },
 ];
 
 export default function SeoVsAeoVsGeoPage() {
   const schemas = [
-    getArticleSchema({
-      headline: "SEO vs AEO vs GEO: What's the Difference and Why Your Business Needs All Three in 2027?",
-      description: META_DESCRIPTION,
-      path: ARTICLE_PATH,
-      datePublished: '2026-12-20T00:00:00.000Z',
-      dateModified: '2026-12-20T00:00:00.000Z',
-      keywords: KEYWORDS,
-    }),
+    {
+      ...getArticleSchema({
+        headline: "SEO vs AEO vs GEO: What's the Difference and Why Your Business Needs All Three in 2027?",
+        description: META_DESCRIPTION,
+        path: ARTICLE_PATH,
+        datePublished: '2026-12-20T00:00:00.000Z',
+        dateModified: '2026-12-20T00:00:00.000Z',
+        keywords: KEYWORDS,
+      }),
+      image: OG_IMAGE_URL,
+      articleSection: 'SEO, AEO & GEO Strategy',
+    },
     getBreadcrumbSchema([
       { name: 'Home', path: '/' },
       { name: 'Blog', path: '/blog' },
@@ -142,6 +195,7 @@ export default function SeoVsAeoVsGeoPage() {
 
   return (
     <PublicLayout>
+      <ReadingProgressBar />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schemas) }}
@@ -164,12 +218,16 @@ export default function SeoVsAeoVsGeoPage() {
                 2027 Discoverability Guide
               </span>
               <span className="inline-flex items-center gap-1">
+                <UserCheck className="w-3.5 h-3.5" />
+                Affynk Editorial Team
+              </span>
+              <span className="inline-flex items-center gap-1">
                 <Calendar className="w-3.5 h-3.5" />
-                December 20, 2026
+                Published &amp; Updated Dec 20, 2026
               </span>
               <span className="inline-flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5" />
-                9 min read
+                12 min read
               </span>
             </div>
 
@@ -181,22 +239,37 @@ export default function SeoVsAeoVsGeoPage() {
               {META_DESCRIPTION}
             </p>
 
-            {/* Quick Summary Cards */}
-            <div className="grid sm:grid-cols-3 gap-3 pt-2">
+            <ArticleShareBar url={ARTICLE_URL} title={META_TITLE} />
+
+            <ArticleFigure
+              src="/blog/seo-aeo-geo/hero.jpg"
+              alt="Abstract editorial illustration of Traditional Search, Answer Engines, and Generative AI systems converging into a unified website intelligence core"
+              caption="Traditional SEO, Answer Engine Optimization (AEO), and Generative Engine Optimization (GEO) operate as connected layers of modern website discoverability."
+              priority
+            />
+
+            {/* Quick Definitions */}
+            <div className="grid sm:grid-cols-3 gap-3 pt-1">
               <div className="p-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
                 <div className="text-xs font-semibold uppercase tracking-wider text-emerald-500 mb-1">SEO</div>
                 <div className="text-sm font-medium text-[var(--text-primary)]">Search Engine Optimization</div>
-                <p className="text-xs text-[var(--text-secondary)] mt-1">Crawlability, indexability, metadata, and search rankings.</p>
+                <p className="text-xs text-[var(--text-secondary)] mt-1">
+                  Crawlability, indexability, metadata, and search engine rankings.
+                </p>
               </div>
               <div className="p-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
                 <div className="text-xs font-semibold uppercase tracking-wider text-sky-500 mb-1">AEO</div>
                 <div className="text-sm font-medium text-[var(--text-primary)]">Answer Engine Optimization</div>
-                <p className="text-xs text-[var(--text-secondary)] mt-1">Direct, question-led answers structured for extraction.</p>
+                <p className="text-xs text-[var(--text-secondary)] mt-1">
+                  Question-led headings and concise, extractable direct answers.
+                </p>
               </div>
               <div className="p-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
                 <div className="text-xs font-semibold uppercase tracking-wider text-violet-500 mb-1">GEO</div>
                 <div className="text-sm font-medium text-[var(--text-primary)]">Generative Engine Optimization</div>
-                <p className="text-xs text-[var(--text-secondary)] mt-1">Entity clarity, context depth, and AI crawler readiness.</p>
+                <p className="text-xs text-[var(--text-secondary)] mt-1">
+                  Entity clarity, evidence depth, and AI retrieval accessibility.
+                </p>
               </div>
             </div>
           </header>
@@ -226,39 +299,16 @@ export default function SeoVsAeoVsGeoPage() {
           {/* Intro */}
           <section className="space-y-4 text-base text-[var(--text-secondary)] leading-relaxed">
             <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-              SEO vs AEO vs GEO: The New Rules of Website Discoverability
+              The New Rules of Website Discoverability
             </h2>
             <p>
-              For years, getting discovered online meant one thing: ranking on Google.
+              For more than two decades, online discoverability revolved around a single behavior: typing keywords into a search box and clicking one of ten blue links. Businesses invested in keyword research, backlinks, technical site health, and on-page copy to earn a spot on page one.
             </p>
             <p>
-              Businesses invested in keywords, backlinks, technical SEO, content marketing and website performance to appear on the first page of search results.
+              Today, buyers split their research across multiple interfaces. A procurement lead might search Google for &quot;B2B expense management software&quot;, ask ChatGPT to compare tools for a 50-person remote team, and open Perplexity to verify pricing or compliance claims with linked sources. Each interface evaluates and presents information differently, yet all of them rely on what your website communicates.
             </p>
             <p>
-              But the way people discover information is changing.
-            </p>
-            <p>
-              Someone looking for project management software might search Google. Someone else might ask ChatGPT for the best project management tools. Another person might use Perplexity to compare products and receive an answer containing links to supporting sources.
-            </p>
-            <p>
-              These are different discovery experiences, and they create a new challenge for businesses. Your website needs to be understandable, accessible and useful across traditional search engines and AI-powered discovery platforms.
-            </p>
-            <p>
-              This is where three disciplines come together:
-            </p>
-            <ul className="space-y-2 pl-5 list-disc">
-              <li>
-                <strong className="text-[var(--text-primary)]">SEO:</strong> Search Engine Optimization.
-              </li>
-              <li>
-                <strong className="text-[var(--text-primary)]">AEO:</strong> Answer Engine Optimization.
-              </li>
-              <li>
-                <strong className="text-[var(--text-primary)]">GEO:</strong> Generative Engine Optimization.
-              </li>
-            </ul>
-            <p>
-              Although these terms are related, they solve different problems. In this guide, we&apos;ll explore how each works, what makes them different, and how to build a website optimization strategy that accounts for all three.
+              To remain discoverable across all three journeys, teams need a unified understanding of <strong className="text-[var(--text-primary)]">SEO</strong> (Search Engine Optimization), <strong className="text-[var(--text-primary)]">AEO</strong> (Answer Engine Optimization), and <strong className="text-[var(--text-primary)]">GEO</strong> (Generative Engine Optimization). Rather than competing with one another, these disciplines address distinct layers of how machines and people read your site.
             </p>
           </section>
 
@@ -272,13 +322,10 @@ export default function SeoVsAeoVsGeoPage() {
               1. What is SEO (Search Engine Optimization)?
             </h2>
             <p className="text-base text-[var(--text-secondary)] leading-relaxed">
-              SEO is the process of improving your website so search engines can discover, understand, index and rank its pages for relevant searches.
+              <strong className="text-[var(--text-primary)]">Search Engine Optimization (SEO)</strong> is the practice of improving your website&apos;s technical foundation, content relevance, and authority so search engines such as Google and Bing can crawl, index, and rank your pages for relevant queries.
             </p>
             <p className="text-base text-[var(--text-secondary)] leading-relaxed">
-              Consider a company selling accounting software. When someone searches for &quot;best accounting software for startups&quot;, the company wants its website to appear among the relevant results.
-            </p>
-            <p className="text-base text-[var(--text-secondary)] leading-relaxed">
-              Traditional SEO focuses on several important areas:
+              Consider a SaaS company offering payroll software for distributed teams. When a founder searches &quot;automated multi-state payroll software&quot;, traditional SEO determines whether the search engine can access the product page, understand its primary topic from the title, headings, and body copy, and trust it enough to rank it competitively.
             </p>
 
             <div className="grid sm:grid-cols-3 gap-4">
@@ -287,40 +334,31 @@ export default function SeoVsAeoVsGeoPage() {
                 <ul className="space-y-1.5 text-sm text-[var(--text-secondary)] list-disc pl-4">
                   <li>Crawlability and indexability</li>
                   <li>XML sitemaps and robots.txt</li>
-                  <li>Canonical URLs</li>
-                  <li>Website performance</li>
-                  <li>Mobile usability</li>
-                  <li>Internal linking</li>
-                  <li>Structured data</li>
+                  <li>Canonical URLs and status codes</li>
+                  <li>Core Web Vitals &amp; mobile rendering</li>
+                  <li>Internal link architecture</li>
                 </ul>
               </div>
-
               <div className="p-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] space-y-2.5">
                 <h3 className="text-sm font-semibold text-[var(--text-primary)]">On-page SEO</h3>
                 <ul className="space-y-1.5 text-sm text-[var(--text-secondary)] list-disc pl-4">
-                  <li>Page titles and meta descriptions</li>
-                  <li>Heading hierarchy</li>
-                  <li>Keyword relevance</li>
-                  <li>Search intent</li>
-                  <li>Content quality</li>
-                  <li>Image alt text</li>
+                  <li>Descriptive titles &amp; meta descriptions</li>
+                  <li>Single H1 &amp; logical H2/H3 hierarchy</li>
+                  <li>Search intent alignment</li>
+                  <li>Comprehensive topic coverage</li>
+                  <li>Descriptive image alt attributes</li>
                 </ul>
               </div>
-
               <div className="p-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] space-y-2.5">
                 <h3 className="text-sm font-semibold text-[var(--text-primary)]">Off-page SEO</h3>
                 <ul className="space-y-1.5 text-sm text-[var(--text-secondary)] list-disc pl-4">
-                  <li>Relevant backlinks</li>
-                  <li>Brand mentions</li>
-                  <li>Industry authority</li>
-                  <li>Digital reputation</li>
+                  <li>Editorial backlinks from relevant sites</li>
+                  <li>Brand mentions across industry pubs</li>
+                  <li>Consistent business citations</li>
+                  <li>Real customer reputation signals</li>
                 </ul>
               </div>
             </div>
-
-            <p className="text-base text-[var(--text-secondary)] leading-relaxed">
-              The objective is to make your website relevant and technically accessible to search engines.
-            </p>
           </section>
 
           {/* Section 2: AEO */}
@@ -333,37 +371,26 @@ export default function SeoVsAeoVsGeoPage() {
               2. What is AEO (Answer Engine Optimization)?
             </h2>
             <p className="text-base text-[var(--text-secondary)] leading-relaxed">
-              AEO focuses on making your content easy for answer engines to understand and use when responding to specific questions. Instead of simply displaying a list of websites, answer engines aim to provide direct answers.
+              <strong className="text-[var(--text-primary)]">Answer Engine Optimization (AEO)</strong> structures your content so answer engines, featured snippets, and voice assistants can extract a direct, accurate response to a specific user question without forcing the reader to hunt through marketing fluff.
             </p>
-            <div className="p-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-sm text-[var(--text-secondary)]">
-              <span className="font-medium text-[var(--text-primary)]">Example query: </span>
-              &quot;What is the difference between a CRM and an ERP?&quot;
-              <p className="mt-1.5">
-                A website with a clear, concise explanation, meaningful headings and supporting context is easier to interpret than a page filled with vague marketing language.
-              </p>
-            </div>
-            <div className="space-y-2">
-              <h3 className="text-base font-semibold text-[var(--text-primary)]">AEO focuses on:</h3>
-              <ul className="grid sm:grid-cols-2 gap-2 text-sm text-[var(--text-secondary)]">
-                {[
-                  'Question-based content',
-                  'Direct and useful answers',
-                  'Descriptive headings',
-                  'FAQ sections',
-                  'Structured information',
-                  'Clearly defined entities',
-                  'Supporting evidence and references',
-                ].map((point) => (
-                  <li key={point} className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-sky-500 shrink-0" />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
             <p className="text-base text-[var(--text-secondary)] leading-relaxed">
-              AEO doesn&apos;t mean adding an FAQ section to every page and expecting automatic visibility. The content must genuinely answer the questions people are asking.
+              For example, if someone searches &quot;What is the difference between a CRM and an ERP?&quot;, a page that buries the answer beneath 400 words of brand storytelling is harder to parse than a page that places a clear 2-sentence definition directly under an <code className="text-xs px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-hairline)]">&lt;h2&gt;</code> matching the question, followed by a comparison table.
             </p>
+            <ul className="grid sm:grid-cols-2 gap-2.5 text-sm text-[var(--text-secondary)]">
+              {[
+                'Question-oriented H2 and H3 headings',
+                'Answer-first lead paragraphs (40 to 60 words)',
+                'Structured HTML lists and comparison tables',
+                'Clear definitions of industry acronyms',
+                'Focused FAQ sections for real buyer objections',
+                'Explicit entity names instead of vague pronouns',
+              ].map((point) => (
+                <li key={point} className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-sky-500 shrink-0" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
           </section>
 
           {/* Section 3: GEO */}
@@ -376,50 +403,31 @@ export default function SeoVsAeoVsGeoPage() {
               3. What is GEO (Generative Engine Optimization)?
             </h2>
             <p className="text-base text-[var(--text-secondary)] leading-relaxed">
-              GEO focuses on improving how your website and brand are understood, evaluated and potentially referenced by generative AI systems, including ChatGPT, Perplexity, Google AI Overviews, Gemini, and other AI-powered discovery experiences.
+              <strong className="text-[var(--text-primary)]">Generative Engine Optimization (GEO)</strong> focuses on improving how your brand, products, and supporting evidence are understood, verified, and potentially referenced by generative AI systems such as ChatGPT, Perplexity, Google AI Overviews, and Gemini.
             </p>
             <p className="text-base text-[var(--text-secondary)] leading-relaxed">
-              Imagine someone asks: &quot;Which SEO platforms can help SaaS companies optimize their websites for AI search?&quot; AI systems may synthesize information from multiple sources. Your website needs to communicate what your product does, who it serves, which problems it solves and why its information is trustworthy.
+              When a user asks an AI assistant, &quot;Which platforms help SaaS teams audit both traditional SEO and AI search readiness?&quot;, the system synthesizes facts across multiple sources. If your homepage relies on abstract slogans like &quot;Reimagining digital growth&quot;, a language model cannot reliably map your product category, target customer, or capabilities.
             </p>
-            <div className="space-y-2">
-              <h3 className="text-base font-semibold text-[var(--text-primary)]">GEO considers:</h3>
-              <ul className="grid sm:grid-cols-2 gap-2 text-sm text-[var(--text-secondary)]">
-                {[
-                  'Brand and entity consistency',
-                  'Clear product descriptions',
-                  'Relevant topical coverage',
-                  'Supporting evidence',
-                  'Accessible website content',
-                  'Crawlability and AI crawler accessibility',
-                  'Consistent information across relevant sources',
-                ].map((point) => (
-                  <li key={point} className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-violet-500 shrink-0" />
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
             <p className="text-base text-[var(--text-secondary)] leading-relaxed">
-              Importantly, GEO cannot guarantee that an AI platform will cite your website. These systems control their own retrieval and recommendation processes. The goal is to improve the quality and accessibility of the information available about your business.
+              Crucially, GEO cannot guarantee that an AI platform will cite or recommend your website. Generative systems control their own retrieval pipelines, ranking weights, and synthesis rules. GEO&apos;s job is to remove ambiguity and ensure your public documentation is accurate, verifiable, and crawler-accessible.
             </p>
           </section>
 
-          {/* Section 4: Key Differences Table */}
-          <section id="key-differences" className="scroll-mt-24 space-y-5 pt-4 border-t border-[var(--border-hairline)]">
+          {/* Section 4: Comparison */}
+          <section id="comparison" className="scroll-mt-24 space-y-5 pt-4 border-t border-[var(--border-hairline)]">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-500">
               <Layers className="w-4 h-4" />
               Section 4
             </div>
             <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-              4. SEO vs AEO vs GEO: Key Differences
+              4. SEO vs AEO vs GEO: Side-by-Side Comparison
             </h2>
 
             <div className="overflow-x-auto rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-canvas)]">
-                    <th className="py-3.5 px-4 font-semibold text-[var(--text-primary)]">Area</th>
+                    <th className="py-3.5 px-4 font-semibold text-[var(--text-primary)]">Dimension</th>
                     <th className="py-3.5 px-4 font-semibold text-emerald-600 dark:text-emerald-400">SEO</th>
                     <th className="py-3.5 px-4 font-semibold text-sky-600 dark:text-sky-400">AEO</th>
                     <th className="py-3.5 px-4 font-semibold text-violet-600 dark:text-violet-400">GEO</th>
@@ -439,169 +447,219 @@ export default function SeoVsAeoVsGeoPage() {
                 </tbody>
               </table>
             </div>
+          </section>
 
+          {/* Section 5: Traditional vs AI Search */}
+          <section id="traditional-vs-ai" className="scroll-mt-24 space-y-4 pt-4 border-t border-[var(--border-hairline)]">
+            <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+              5. How Traditional Search Differs from AI-Powered Search
+            </h2>
             <p className="text-base text-[var(--text-secondary)] leading-relaxed">
-              These disciplines overlap considerably. They should work together rather than operate as isolated marketing activities.
+              Traditional search engines act primarily as <strong className="text-[var(--text-primary)]">indexes and ranking systems</strong>: they return a list of relevant URLs and leave the user to read, compare, and synthesize information across tabs. AI-powered discovery tools act as <strong className="text-[var(--text-primary)]">synthesis engines</strong>: they retrieve passages from multiple pages, reconcile entity attributes, and compose a single response with optional source links.
+            </p>
+            <p className="text-base text-[var(--text-secondary)] leading-relaxed">
+              This shift changes what &quot;good content&quot; looks like. Keyword density matters far less than factual precision, clear semantic structure, and unambiguous positioning. If your technical SEO is healthy but your copy is vague, search engines may still index your URLs while answer and generative systems skip them in favor of clearer competitors.
+            </p>
+            <DiscoveryChannelsDiagram />
+          </section>
+
+          {/* Section 6: Google AI Overviews */}
+          <section id="google-ai-overviews" className="scroll-mt-24 space-y-4 pt-4 border-t border-[var(--border-hairline)]">
+            <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+              6. How Google AI Overviews Work at a High Level
+            </h2>
+            <p className="text-base text-[var(--text-secondary)] leading-relaxed">
+              According to{' '}
+              <a
+                href="https://developers.google.com/search/docs/appearance/ai-features"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-emerald-500 hover:underline inline-flex items-center gap-1"
+              >
+                Google Search Central documentation on AI features
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+              , Google AI Overviews are integrated directly into Google&apos;s core search systems. They use Gemini models alongside Google&apos;s ranking, helpful-content, and spam-prevention systems to summarize complex queries and link out to supporting web pages.
+            </p>
+            <p className="text-base text-[var(--text-secondary)] leading-relaxed">
+              Because AI Overviews are grounded in Google&apos;s search index, pages must still satisfy core indexing requirements: return HTTP 200, avoid unintended <code className="text-xs px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-hairline)]">noindex</code> directives, render primary content cleanly, and provide verifiable, people-first explanations. There are no special &quot;AI meta tags&quot; required to appear in AI Overviews.
             </p>
           </section>
 
-          {/* Section 5: Why SEO Alone Is Not Enough */}
-          <section id="why-seo-alone" className="scroll-mt-24 space-y-4 pt-4 border-t border-[var(--border-hairline)]">
+          {/* Section 7: ChatGPT & Perplexity */}
+          <section id="chatgpt-perplexity" className="scroll-mt-24 space-y-4 pt-4 border-t border-[var(--border-hairline)]">
             <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-              5. Why Traditional SEO Alone Is No Longer the Complete Strategy
+              7. How ChatGPT and Perplexity Discover Information
             </h2>
             <p className="text-base text-[var(--text-secondary)] leading-relaxed">
-              Imagine you have a technically excellent website. Your pages load quickly, your titles are optimized, your sitemap works and your website is indexed. But consider these problems:
+              Standalone AI assistants discover live web information through dedicated search crawlers and retrieval pipelines:
             </p>
-            <ul className="space-y-2 pl-5 list-disc text-base text-[var(--text-secondary)]">
-              <li>Your homepage never clearly explains what your product does.</li>
-              <li>Your service pages contain generic descriptions.</li>
-              <li>Your articles don&apos;t answer specific customer questions.</li>
-              <li>Your brand is described differently across pages.</li>
-              <li>Your important information is difficult to extract.</li>
-              <li>Your website provides little supporting evidence.</li>
+            <ul className="space-y-3 pl-5 list-disc text-base text-[var(--text-secondary)]">
+              <li>
+                <strong className="text-[var(--text-primary)]">ChatGPT Search:</strong> OpenAI documents its crawlers in its{' '}
+                <a
+                  href="https://platform.openai.com/docs/bots"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-emerald-500 hover:underline inline-flex items-center gap-1"
+                >
+                  official crawler guide
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+                , separating <code className="text-xs px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-hairline)]">OAI-SearchBot</code> (used to surface sites in ChatGPT search results) from <code className="text-xs px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-hairline)]">GPTBot</code> (used for model training). Separating these in <code className="text-xs px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-hairline)]">robots.txt</code> lets site owners allow search discovery without necessarily permitting training.
+              </li>
+              <li>
+                <strong className="text-[var(--text-primary)]">Perplexity:</strong> Perplexity indexes public web pages via <code className="text-xs px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-hairline)]">PerplexityBot</code> as described in{' '}
+                <a
+                  href="https://docs.perplexity.ai/guides/bots"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-emerald-500 hover:underline inline-flex items-center gap-1"
+                >
+                  Perplexity&apos;s crawler documentation
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+                , assembling direct answers accompanied by numbered inline citations. Pages with clear factual statements, comparison tables, and clean HTML are easier for retrieval systems to quote accurately.
+              </li>
             </ul>
             <p className="text-base text-[var(--text-secondary)] leading-relaxed">
-              Your technical SEO might be healthy while your content remains difficult for people and AI systems to interpret. This is why website optimization needs to go beyond traditional keyword placement.
+              For a step-by-step walkthrough of configuring crawler access and page structure for these platforms, read our companion guide on{' '}
+              <Link href="/blog/how-to-get-website-visible-in-ai-search" className="text-emerald-500 hover:underline font-medium">
+                how to make your website visible in ChatGPT, Perplexity and Google AI Overviews
+              </Link>.
             </p>
           </section>
 
-          {/* Section 6: 6 Steps */}
-          <section id="how-to-optimize" className="scroll-mt-24 space-y-6 pt-4 border-t border-[var(--border-hairline)]">
+          {/* Section 8: Technical Foundations */}
+          <section id="technical-foundations" className="scroll-mt-24 space-y-4 pt-4 border-t border-[var(--border-hairline)]">
             <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-              6. How to Optimize Your Website for SEO, AEO and GEO
+              8. Technical SEO Foundations Still Decide Everything
             </h2>
             <p className="text-base text-[var(--text-secondary)] leading-relaxed">
-              Let&apos;s turn the concepts into an actionable process.
+              No amount of prompt-style copywriting helps if crawlers cannot fetch or parse your pages. Many modern JavaScript-heavy sites render critical headings and product copy only after client-side hydration, or accidentally block <code className="text-xs px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-hairline)]">robots.txt</code> paths during staging-to-production launches.
             </p>
-
-            <div className="space-y-4">
-              <div className="p-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] space-y-2">
-                <h3 className="text-base font-semibold text-[var(--text-primary)]">
-                  Step 1: Establish a clear website identity
-                </h3>
-                <p className="text-sm text-[var(--text-secondary)]">
-                  Every important page should communicate: What is this business? What does it offer? Who is it for? What problem does it solve? What makes it different?
-                </p>
-                <p className="text-sm text-[var(--text-secondary)]">
-                  Avoid vague statements such as &quot;We provide revolutionary digital solutions.&quot; Prefer something specific: &quot;Cloud-based inventory management software for multi-location retail businesses.&quot; Specificity improves understanding.
-                </p>
-              </div>
-
-              <div className="p-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] space-y-2">
-                <h3 className="text-base font-semibold text-[var(--text-primary)]">
-                  Step 2: Improve your page structure
-                </h3>
-                <p className="text-sm text-[var(--text-secondary)]">
-                  Use one descriptive H1 for the primary topic. Organize supporting information using meaningful H2 and H3 headings. Make every section answer a specific question or explain a distinct concept.
-                </p>
-              </div>
-
-              <div className="p-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] space-y-2">
-                <h3 className="text-base font-semibold text-[var(--text-primary)]">
-                  Step 3: Strengthen technical SEO
-                </h3>
-                <p className="text-sm text-[var(--text-secondary)]">
-                  Review title tags and meta descriptions, canonical URLs, robots directives, XML sitemaps, internal links, HTTP status codes, mobile rendering, and structured data.
-                </p>
-              </div>
-
-              <div className="p-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] space-y-2">
-                <h3 className="text-base font-semibold text-[var(--text-primary)]">
-                  Step 4: Build answer-ready content
-                </h3>
-                <p className="text-sm text-[var(--text-secondary)]">
-                  Identify the questions your audience actually asks. Create dedicated explanations, comparison articles, tutorials and FAQs. Lead with the answer, then provide context, examples and supporting details.
-                </p>
-              </div>
-
-              <div className="p-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] space-y-2">
-                <h3 className="text-base font-semibold text-[var(--text-primary)]">
-                  Step 5: Improve entity consistency
-                </h3>
-                <p className="text-sm text-[var(--text-secondary)]">
-                  Ensure your business name, product descriptions, services and industry positioning are consistent throughout your website. Use appropriate structured data where relevant.
-                </p>
-              </div>
-
-              <div className="p-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] space-y-2">
-                <h3 className="text-base font-semibold text-[var(--text-primary)]">
-                  Step 6: Monitor AI discovery readiness
-                </h3>
-                <p className="text-sm text-[var(--text-secondary)]">
-                  Check whether important pages are accessible to relevant crawlers and review how your content appears in different discovery experiences. Remember that crawler accessibility is only one part of AI visibility.
-                </p>
-              </div>
-            </div>
+            <TechnicalArchitectureDiagram />
           </section>
 
-          {/* Section 7: Auditing All Three */}
-          <section id="how-to-audit" className="scroll-mt-24 space-y-5 pt-4 border-t border-[var(--border-hairline)]">
+          {/* Section 9: Entity & Topical Authority */}
+          <section id="entity-authority" className="scroll-mt-24 space-y-4 pt-4 border-t border-[var(--border-hairline)]">
             <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-              7. How to Audit All Three Together
+              9. Entity Optimization and Topical Authority
             </h2>
             <p className="text-base text-[var(--text-secondary)] leading-relaxed">
-              Checking SEO, AEO and GEO manually across dozens of pages can become difficult. A practical audit should evaluate three layers:
+              Search and AI engines model the web around <strong className="text-[var(--text-primary)]">entities</strong> (organizations, products, people, concepts) and the relationships between them. When your homepage, pricing page, guides, and structured data describe your product using the same category terms and problem statements, machines build higher confidence in what your business actually does.
+            </p>
+            <p className="text-base text-[var(--text-secondary)] leading-relaxed">
+              Topical authority reinforces entity clarity. Instead of publishing isolated posts targeting disconnected keywords, build connected clusters: a foundational pillar guide, specific implementation tutorials, comparison pages, and technical documentation linked together with descriptive anchor text.
+            </p>
+            <EntityAuthorityDiagram />
+          </section>
+
+          {/* Section 10: Structured Data */}
+          <section id="structured-data" className="scroll-mt-24 space-y-4 pt-4 border-t border-[var(--border-hairline)]">
+            <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+              10. Structured Data and Its Real-World Limitations
+            </h2>
+            <p className="text-base text-[var(--text-secondary)] leading-relaxed">
+              JSON-LD using{' '}
+              <a
+                href="https://schema.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-emerald-500 hover:underline inline-flex items-center gap-1"
+              >
+                Schema.org
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>{' '}
+              vocabularies (<code className="text-xs px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-hairline)]">Organization</code>, <code className="text-xs px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-hairline)]">WebSite</code>, <code className="text-xs px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-hairline)]">SoftwareApplication</code>, <code className="text-xs px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-hairline)]">Article</code>, and <code className="text-xs px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-hairline)]">BreadcrumbList</code>) provides an explicit machine-readable summary of your page.
+            </p>
+            <p className="text-base text-[var(--text-secondary)] leading-relaxed">
+              As{' '}
+              <a
+                href="https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-emerald-500 hover:underline inline-flex items-center gap-1"
+              >
+                Google&apos;s structured data guidelines
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>{' '}
+              emphasize, schema must accurately reflect visible page content. Never mark up fabricated reviews, fake ratings, or hidden text. Most importantly, schema markup is an assistive clarity signal: it does not guarantee rich snippets, higher rankings, or AI citations.
+            </p>
+          </section>
+
+          {/* Section 11: Measuring Visibility */}
+          <section id="measuring-visibility" className="scroll-mt-24 space-y-4 pt-4 border-t border-[var(--border-hairline)]">
+            <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+              11. How to Measure Search and AI Visibility
+            </h2>
+            <p className="text-base text-[var(--text-secondary)] leading-relaxed">
+              A realistic measurement setup separates verified metrics from directional observations:
+            </p>
+            <ul className="space-y-2 pl-5 list-disc text-base text-[var(--text-secondary)]">
+              <li>
+                <strong className="text-[var(--text-primary)]">Traditional SEO metrics:</strong> Indexed pages, impressions, clicks, average position, and Core Web Vitals via Google Search Console and server logs.
+              </li>
+              <li>
+                <strong className="text-[var(--text-primary)]">Referral &amp; engagement analytics:</strong> Sessions, landing-page engagement, and conversions arriving from <code className="text-xs px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-hairline)]">chatgpt.com</code>, <code className="text-xs px-1.5 py-0.5 rounded bg-[var(--bg-surface)] border border-[var(--border-hairline)]">perplexity.ai</code>, and organic search.
+              </li>
+              <li>
+                <strong className="text-[var(--text-primary)]">Readiness diagnostics:</strong> Periodic page-by-page audits checking metadata completeness, heading hierarchy, answer clarity, entity consistency, and crawler access.
+              </li>
+            </ul>
+          </section>
+
+          {/* Section 12: Combined Strategy */}
+          <section id="combined-strategy" className="scroll-mt-24 space-y-5 pt-4 border-t border-[var(--border-hairline)]">
+            <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+              12. A Practical Combined SEO, AEO and GEO Audit Framework
+            </h2>
+            <p className="text-base text-[var(--text-secondary)] leading-relaxed">
+              Instead of running three disconnected initiatives, audit every high-value URL across three layers in sequence:
             </p>
 
             <div className="grid sm:grid-cols-3 gap-4">
               <div className="p-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] space-y-2.5">
-                <h3 className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">SEO health</h3>
+                <h3 className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">1. SEO Health Layer</h3>
                 <ul className="space-y-1.5 text-sm text-[var(--text-secondary)] list-disc pl-4">
-                  <li>Metadata completeness</li>
-                  <li>Heading structure</li>
-                  <li>Indexability</li>
-                  <li>Canonical configuration</li>
-                  <li>Internal linking</li>
-                  <li>Sitemap health</li>
+                  <li>HTTP 200 &amp; clean canonical URL</li>
+                  <li>Unique title &amp; meta description</li>
+                  <li>Single H1 &amp; logical H2/H3 tree</li>
+                  <li>XML sitemap &amp; internal links</li>
                 </ul>
               </div>
-
               <div className="p-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] space-y-2.5">
-                <h3 className="text-sm font-semibold text-sky-600 dark:text-sky-400">AEO readiness</h3>
+                <h3 className="text-sm font-semibold text-sky-600 dark:text-sky-400">2. AEO Readiness Layer</h3>
                 <ul className="space-y-1.5 text-sm text-[var(--text-secondary)] list-disc pl-4">
-                  <li>Question coverage</li>
-                  <li>Direct-answer quality</li>
-                  <li>FAQ opportunities</li>
-                  <li>Content clarity</li>
-                  <li>Structured information</li>
+                  <li>Question-led subheadings</li>
+                  <li>Direct answer in first 2 sentences</li>
+                  <li>Comparison tables &amp; bulleted lists</li>
+                  <li>Focused, non-repetitive FAQs</li>
                 </ul>
               </div>
-
               <div className="p-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] space-y-2.5">
-                <h3 className="text-sm font-semibold text-violet-600 dark:text-violet-400">GEO readiness</h3>
+                <h3 className="text-sm font-semibold text-violet-600 dark:text-violet-400">3. GEO Readiness Layer</h3>
                 <ul className="space-y-1.5 text-sm text-[var(--text-secondary)] list-disc pl-4">
-                  <li>Brand identity</li>
-                  <li>Entity consistency</li>
-                  <li>Contextual completeness</li>
-                  <li>AI crawler accessibility</li>
-                  <li>Evidence and source clarity</li>
+                  <li>Clear product &amp; audience identity</li>
+                  <li>Consistent Organization JSON-LD</li>
+                  <li>Evidence-backed claims &amp; sources</li>
+                  <li>Intentional AI crawler policy</li>
                 </ul>
               </div>
             </div>
 
-            <p className="text-base text-[var(--text-secondary)] leading-relaxed">
-              This is precisely the type of combined website intelligence that platforms such as{' '}
-              <Link href="/" className="text-emerald-500 hover:underline font-medium">
-                OverlaySEO
-              </Link>{' '}
-              are designed to help with. With OverlaySEO, you can inspect live website pages, evaluate SEO, AEO and GEO signals, identify content opportunities and review AI-generated optimization proposals before approving changes.
-            </p>
-          </section>
+            <CombinedOptimizationWorkflowDiagram />
 
-          {/* Section 8: Future */}
-          <section id="future" className="scroll-mt-24 space-y-4 pt-4 border-t border-[var(--border-hairline)]">
-            <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-              8. The Future of Website Discoverability
-            </h2>
             <p className="text-base text-[var(--text-secondary)] leading-relaxed">
-              SEO isn&apos;t disappearing. AEO isn&apos;t a replacement for SEO, and GEO isn&apos;t a shortcut to appearing in AI-generated responses.
-            </p>
-            <p className="text-base text-[var(--text-secondary)] leading-relaxed">
-              They represent complementary approaches to a broader objective: making your website discoverable and understandable wherever people search for information. Businesses that invest in technically sound websites, useful content, clear positioning and consistent information will be better prepared for evolving discovery experiences.
-            </p>
-            <p className="text-base font-medium text-[var(--text-primary)] leading-relaxed">
-              The most important question is no longer simply whether your website can rank. It&apos;s whether your website communicates its value clearly across the entire discovery journey.
+              This is exactly the workflow{' '}
+              <Link href="/" className="text-emerald-500 hover:underline font-medium">
+                OverlaySEO by affynk
+              </Link>{' '}
+              is built to streamline. Inside{' '}
+              <Link href="/dashboard/tool" className="text-emerald-500 hover:underline font-medium">
+                OverlaySEO Visual Studio
+              </Link>
+              , teams can inspect live pages across desktop and mobile viewports, view bot-rendered HTML signals, evaluate SEO, AEO, and GEO readiness side by side, and review copy improvements before applying changes.
             </p>
           </section>
 
@@ -610,30 +668,20 @@ export default function SeoVsAeoVsGeoPage() {
             <h2 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
               Frequently Asked Questions
             </h2>
-            <div className="space-y-4">
-              {FAQS.map((faq) => (
-                <div
-                  key={faq.q}
-                  className="p-5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] space-y-2"
-                >
-                  <h3 className="text-base font-semibold text-[var(--text-primary)]">{faq.q}</h3>
-                  <p className="text-sm text-[var(--text-secondary)] leading-relaxed">{faq.a}</p>
-                </div>
-              ))}
-            </div>
+            <ArticleFaqSection faqs={FAQS} />
           </section>
 
           {/* Closing CTA */}
           <section className="p-6 sm:p-8 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] space-y-4">
             <h2 className="text-xl sm:text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
-              Ready to understand your website beyond traditional SEO?
+              Ready to audit your website across SEO, AEO and GEO?
             </h2>
             <p className="text-sm sm:text-base text-[var(--text-secondary)] leading-relaxed max-w-2xl">
-              Explore{' '}
+              Use{' '}
               <Link href="/" className="text-emerald-500 hover:underline font-medium">
                 OverlaySEO
               </Link>{' '}
-              to inspect your website, discover optimization opportunities and review improvements across SEO, AEO and GEO. Better discoverability starts with better website intelligence.
+              to inspect live pages, uncover technical and content gaps, and review AI-assisted optimization proposals with full control.
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
@@ -644,13 +692,21 @@ export default function SeoVsAeoVsGeoPage() {
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                href="/guides"
+                href="/blog/how-to-get-website-visible-in-ai-search"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] transition-colors"
               >
-                Explore Guides
+                Next: AI Search Visibility Guide
               </Link>
             </div>
           </section>
+
+          <ArticleFooterNav
+            next={{
+              href: '/blog/how-to-get-website-visible-in-ai-search',
+              label: 'Next Guide',
+              title: 'How to Make Your Website Visible in ChatGPT, Perplexity and Google AI Overviews',
+            }}
+          />
         </article>
       </GuideContainer>
     </PublicLayout>

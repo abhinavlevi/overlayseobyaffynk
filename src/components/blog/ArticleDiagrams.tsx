@@ -1,0 +1,208 @@
+import React from 'react';
+import { ArrowRight, Bot, CheckCircle2, Globe, Layers, Search, ShieldCheck, Sparkles } from 'lucide-react';
+
+export function DiscoveryChannelsDiagram() {
+  const channels = [
+    {
+      name: 'Traditional Search (SEO)',
+      icon: <Search className="w-4 h-4 text-emerald-400" />,
+      flow: ['Crawler fetches HTML', 'Index evaluates relevance & links', 'Ranked list of blue links'],
+      signal: 'Crawlability, canonicals, metadata, internal links',
+      accent: 'border-emerald-500/30 bg-emerald-500/5',
+    },
+    {
+      name: 'Answer Engines (AEO)',
+      icon: <Sparkles className="w-4 h-4 text-sky-400" />,
+      flow: ['User asks direct question', 'System extracts concise definition', 'Direct answer + source link'],
+      signal: 'Question headings, answer-first copy, clean lists',
+      accent: 'border-sky-500/30 bg-sky-500/5',
+    },
+    {
+      name: 'Generative Search (GEO)',
+      icon: <Bot className="w-4 h-4 text-violet-400" />,
+      flow: ['Retriever gathers multi-source context', 'LLM synthesizes entity claims', 'Cited summary or comparison'],
+      signal: 'Entity consistency, evidence depth, AI crawler access',
+      accent: 'border-violet-500/30 bg-violet-500/5',
+    },
+  ];
+
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        Visual Architecture: Three Discovery Pipelines
+      </div>
+      <div className="grid md:grid-cols-3 gap-4">
+        {channels.map((c) => (
+          <div key={c.name} className={`rounded-xl border p-4 space-y-3 ${c.accent}`}>
+            <div className="flex items-center gap-2 font-semibold text-sm text-[var(--text-primary)]">
+              {c.icon}
+              <span>{c.name}</span>
+            </div>
+            <ol className="space-y-2 text-xs text-[var(--text-secondary)]">
+              {c.flow.map((step, idx) => (
+                <li key={step} className="flex items-start gap-2">
+                  <span className="w-4 h-4 rounded-full bg-[var(--bg-canvas)] border border-[var(--border-hairline)] flex items-center justify-center text-[10px] font-mono shrink-0 mt-0.5">
+                    {idx + 1}
+                  </span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+            <div className="pt-2 border-t border-[var(--border-hairline)] text-[11px] text-[var(--text-muted)]">
+              <strong className="text-[var(--text-secondary)]">Key signals:</strong> {c.signal}
+            </div>
+          </div>
+        ))}
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Comparison of how traditional search engines, answer engines, and generative AI platforms process the same website.
+      </figcaption>
+    </figure>
+  );
+}
+
+export function TechnicalArchitectureDiagram() {
+  const layers = [
+    { label: 'Layer 1: Access & Transport', items: ['HTTPS / TLS', 'HTTP 200 Status', 'robots.txt Policy', 'XML Sitemap'] },
+    { label: 'Layer 2: Rendering & Structure', items: ['SSR / Crawler HTML', 'Canonical URLs', 'Single H1 + H2/H3', 'Mobile Viewport'] },
+    { label: 'Layer 3: Semantics & Entities', items: ['Title & Meta Desc', 'JSON-LD Schema', 'Internal Link Graph', 'Open Graph Cards'] },
+  ];
+
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        <Layers className="w-3.5 h-3.5 text-emerald-500" />
+        Technical SEO Foundation Stack
+      </div>
+      <div className="space-y-3">
+        {layers.map((layer) => (
+          <div
+            key={layer.label}
+            className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          >
+            <span className="text-xs font-semibold text-[var(--text-primary)] whitespace-nowrap">
+              {layer.label}
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {layer.items.map((item) => (
+                <span
+                  key={item}
+                  className="text-[11px] px-2.5 py-1 rounded-md bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-secondary)]"
+                >
+                  {item}
+                </span>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Every higher-level AEO and GEO gain depends on clean access, rendering, and semantic foundations below it.
+      </figcaption>
+    </figure>
+  );
+}
+
+export function EntityAuthorityDiagram() {
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        Entity &amp; Topical Authority Hub-and-Spoke Model
+      </div>
+      <div className="grid md:grid-cols-5 gap-3 items-center">
+        <div className="md:col-span-2 p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 space-y-1.5">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-500">Core Entity Hub</div>
+          <div className="text-sm font-semibold text-[var(--text-primary)]">Brand + Product Positioning</div>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Homepage, Organization JSON-LD, clear category definition, and verified documentation.
+          </p>
+        </div>
+        <div className="hidden md:flex items-center justify-center text-[var(--text-muted)]">
+          <ArrowRight className="w-5 h-5" />
+        </div>
+        <div className="md:col-span-2 grid grid-cols-2 gap-2 text-xs">
+          {[
+            'Pillar Guides',
+            'Comparison Pages',
+            'Question-Led FAQs',
+            'Technical Docs',
+          ].map((spoke) => (
+            <div
+              key={spoke}
+              className="p-3 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] font-medium flex items-center gap-1.5"
+            >
+              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+              <span>{spoke}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Internal links connect pillar topics and supporting guides back to your primary entity pages using consistent terminology.
+      </figcaption>
+    </figure>
+  );
+}
+
+export function CombinedOptimizationWorkflowDiagram() {
+  const steps = [
+    { step: '01', title: 'Technical Audit', desc: 'Verify robots.txt, sitemaps, status codes, and mobile HTML.' },
+    { step: '02', title: 'Entity Clarity', desc: 'Align homepage, product copy, and Organization schema.' },
+    { step: '03', title: 'Answer Structure', desc: 'Add question headings, direct definitions, and tables.' },
+    { step: '04', title: 'Monitor & Iterate', desc: 'Track Search Console, AI referrals, and crawl logs.' },
+  ];
+
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        Combined SEO + AEO + GEO Optimization Loop
+      </div>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {steps.map((s) => (
+          <div key={s.step} className="p-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] space-y-1.5">
+            <span className="text-[11px] font-mono font-semibold text-emerald-500">{s.step}</span>
+            <div className="text-sm font-semibold text-[var(--text-primary)]">{s.title}</div>
+            <p className="text-xs text-[var(--text-secondary)]">{s.desc}</p>
+          </div>
+        ))}
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        A continuous four-stage cycle keeps technical health, answer quality, and entity signals synchronized.
+      </figcaption>
+    </figure>
+  );
+}
+
+export function CrawlerAccessibilityDiagram() {
+  const bots = [
+    { name: 'Googlebot', role: 'Google Search & AI Overviews indexing', status: 'Check robots.txt & canonicals' },
+    { name: 'OAI-SearchBot', role: 'OpenAI ChatGPT search retrieval', status: 'Review search access policy' },
+    { name: 'PerplexityBot', role: 'Perplexity source indexing & citations', status: 'Verify public HTML availability' },
+  ];
+
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        <ShieldCheck className="w-3.5 h-3.5 text-sky-500" />
+        Crawler Access &amp; HTML Verification
+      </div>
+      <div className="grid sm:grid-cols-3 gap-3">
+        {bots.map((b) => (
+          <div key={b.name} className="p-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] space-y-1.5">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+              <Globe className="w-3.5 h-3.5 text-sky-500 shrink-0" />
+              <span className="font-mono text-xs">{b.name}</span>
+            </div>
+            <p className="text-xs text-[var(--text-secondary)]">{b.role}</p>
+            <div className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium pt-1">
+              {b.status}
+            </div>
+          </div>
+        ))}
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Verify bot directives intentionally in robots.txt and confirm critical copy is present in server-rendered HTML.
+      </figcaption>
+    </figure>
+  );
+}
