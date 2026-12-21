@@ -214,6 +214,15 @@ export function CommandPalette() {
         icon: Wrench,
       },
       {
+        id: 'nav-blog',
+        label: 'Blog & Research',
+        description: 'Read SEO, AEO, GEO & AI search visibility playbooks',
+        category: 'Navigation',
+        href: '/blog',
+        keywords: ['blog', 'articles', 'seo vs aeo vs geo', 'chatgpt', 'perplexity', 'ai overviews'],
+        icon: Wrench,
+      },
+      {
         id: 'nav-account',
         label: 'Account & Workspace Center',
         description: 'Manage profile, AI providers, MCP tokens, and exports',

@@ -75,6 +75,7 @@ const NAV_ITEMS = [
   { label: 'Foundation', href: '#foundation' },
   { label: 'Studio', href: '#studio' },
   { label: 'Guides', href: '/guides' },
+  { label: 'Blog', href: '/blog' },
   { label: 'Pricing', href: '#pricing' },
 ];
 

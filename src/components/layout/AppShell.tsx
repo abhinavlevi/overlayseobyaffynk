@@ -19,6 +19,7 @@ import {
   LogOut,
   Loader2,
   Menu,
+  Newspaper,
   PanelLeftClose,
   PanelLeftOpen,
   Plug,
@@ -383,6 +384,23 @@ export function AppShell({
 
       {/* Bottom User & Utility Section */}
       <div className="space-y-1.5 pt-3 border-t border-[var(--border-hairline)]">
+        <Link
+          href="/blog"
+          target="_blank"
+          rel="noopener noreferrer"
+          title={isCollapsed && !isMobile ? 'Blog' : undefined}
+          aria-label="Blog"
+          className={`flex items-center ${
+            isCollapsed && !isMobile ? 'justify-center p-2.5' : 'justify-between px-2.5 py-2'
+          } rounded-xl text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-page)]/60 transition-colors`}
+        >
+          <span className="inline-flex items-center gap-2">
+            <Newspaper className="w-3.5 h-3.5 shrink-0" />
+            {(!isCollapsed || isMobile) && <span>Blog</span>}
+          </span>
+          {(!isCollapsed || isMobile) && <ChevronRight className="w-3 h-3 text-[var(--text-muted)]" />}
+        </Link>
+
         <Link
           href="/"
           target="_blank"

@@ -12,6 +12,7 @@ const PUBLIC_NAV = [
   { label: 'Product', href: '/#product' },
   { label: 'Studio', href: '/dashboard/tool' },
   { label: 'Guides', href: '/guides' },
+  { label: 'Blog', href: '/blog' },
   { label: 'Pricing', href: '/#pricing' },
   { label: 'Security', href: '/security' },
 ];
@@ -47,7 +48,9 @@ export function PublicHeader({ surface = 'auto' }: { surface?: 'auto' | 'dark' }
 
           <nav aria-label="Primary" className="hidden md:flex items-center gap-6">
             {PUBLIC_NAV.map((item) => {
-              const active = pathname === item.href;
+              const active =
+                pathname === item.href ||
+                (item.href !== '/' && !item.href.includes('#') && pathname.startsWith(`${item.href}/`));
               return (
                 <Link
                   key={item.label}
