@@ -295,3 +295,39 @@ export function JsRenderingPipelineDiagram() {
     </figure>
   );
 }
+
+export function EntityGraphSchemaDiagram() {
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        Connected JSON-LD Entity Graph (@id Relationships)
+      </div>
+      <div className="grid md:grid-cols-3 gap-3 items-stretch">
+        <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 space-y-1.5">
+          <div className="text-[11px] font-mono font-semibold text-emerald-500">Organization</div>
+          <div className="text-sm font-semibold text-[var(--text-primary)]">Affynk (#organization)</div>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Canonical company name, official URL, verified logo, and <code className="text-[11px]">sameAs</code> profiles.
+          </p>
+        </div>
+        <div className="p-4 rounded-xl border border-sky-500/30 bg-sky-500/5 space-y-1.5">
+          <div className="text-[11px] font-mono font-semibold text-sky-500">WebSite &amp; Product</div>
+          <div className="text-sm font-semibold text-[var(--text-primary)]">OverlaySEO (#website)</div>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Links to <code className="text-[11px]">publisher: #organization</code> and describes <code className="text-[11px]">SoftwareApplication</code>.
+          </p>
+        </div>
+        <div className="p-4 rounded-xl border border-violet-500/30 bg-violet-500/5 space-y-1.5">
+          <div className="text-[11px] font-mono font-semibold text-violet-500">Article &amp; BreadcrumbList</div>
+          <div className="text-sm font-semibold text-[var(--text-primary)]">Editorial Guide</div>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Connects <code className="text-[11px]">author</code>, <code className="text-[11px]">publisher</code>, and <code className="text-[11px]">mainEntityOfPage</code> back to the site graph.
+          </p>
+        </div>
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Reusing stable @id references connects your organization, software product, and articles into one consistent machine-readable graph.
+      </figcaption>
+    </figure>
+  );
+}

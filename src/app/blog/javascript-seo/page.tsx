@@ -595,6 +595,11 @@ export default function JavaScriptSeoPage() {
               label: 'Previous Guide',
               title: 'How to Make Your Website Visible in ChatGPT, Perplexity and Google AI Overviews',
             }}
+            next={{
+              href: '/blog/schema-markup-for-ai-search',
+              label: 'Next Guide',
+              title: 'Schema Markup for AI Search: How Structured Data Helps Search Engines Understand Your Website',
+            }}
           />
         </article>
       </GuideContainer>

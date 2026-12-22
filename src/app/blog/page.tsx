@@ -16,6 +16,16 @@ export const metadata: Metadata = buildPageMetadata({
 
 const POSTS = [
   {
+    slug: '/blog/schema-markup-for-ai-search',
+    category: 'Structured Data',
+    title: 'Schema Markup for AI Search: How Structured Data Helps Search Engines Understand Your Website',
+    description:
+      'Learn how schema markup and JSON-LD help search engines and AI systems understand your website entities, plus 8 essential schema types and validation steps.',
+    date: 'December 22, 2026',
+    readTime: '11 min read',
+    tags: ['Schema Markup', 'JSON-LD', 'Entity SEO'],
+  },
+  {
     slug: '/blog/javascript-seo',
     category: 'Technical SEO',
     title: 'JavaScript SEO: Why Search Engines and AI Crawlers May Not See Your Website Content',
