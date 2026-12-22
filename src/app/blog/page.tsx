@@ -16,6 +16,16 @@ export const metadata: Metadata = buildPageMetadata({
 
 const POSTS = [
   {
+    slug: '/blog/javascript-seo',
+    category: 'Technical SEO',
+    title: 'JavaScript SEO: Why Search Engines and AI Crawlers May Not See Your Website Content',
+    description:
+      'Learn how JavaScript SEO works, why search engines and AI crawlers may miss client-rendered content, and how SSR, SSG, and clean HTML improve discoverability.',
+    date: 'December 22, 2026',
+    readTime: '10 min read',
+    tags: ['JavaScript SEO', 'SSR vs SSG vs CSR', 'AI Crawlers'],
+  },
+  {
     slug: '/blog/how-to-get-website-visible-in-ai-search',
     category: 'AI Search Playbook',
     title: 'How to Make Your Website Visible in ChatGPT, Perplexity and Google AI Overviews',

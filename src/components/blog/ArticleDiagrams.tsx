@@ -206,3 +206,92 @@ export function CrawlerAccessibilityDiagram() {
     </figure>
   );
 }
+
+export function HtmlVsClientShellDiagram() {
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        Initial HTML Response Comparison: SSR vs CSR
+      </div>
+      <div className="grid md:grid-cols-2 gap-4">
+        <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 space-y-2.5">
+          <div className="text-xs font-semibold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            Website A: Server-Rendered HTML
+          </div>
+          <pre className="p-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-[11px] font-mono text-[var(--text-secondary)] overflow-x-auto leading-relaxed">
+{`<title>Multi-State Payroll Software</title>
+<meta name="description" content="..." />
+<h1>Automated Payroll for Teams</h1>
+<p>Run compliant payroll in minutes.</p>
+<a href="/pricing">View Pricing</a>`}
+          </pre>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Every crawler immediately receives titles, headings, copy, and internal links on first fetch.
+          </p>
+        </div>
+
+        <div className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/5 space-y-2.5">
+          <div className="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+            Website B: Client-Rendered Shell
+          </div>
+          <pre className="p-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-[11px] font-mono text-[var(--text-secondary)] overflow-x-auto leading-relaxed">
+{`<title>App</title>
+<body>
+  <div id="root"></div>
+  <script src="/bundle.js"></script>
+</body>`}
+          </pre>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Crawlers that do not execute JavaScript see an empty container until rendering runs.
+          </p>
+        </div>
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Both pages can appear identical to human visitors in Chrome, while delivering very different initial HTML to crawlers.
+      </figcaption>
+    </figure>
+  );
+}
+
+export function JsRenderingPipelineDiagram() {
+  const stages = [
+    {
+      step: 'Stage 1',
+      title: 'Crawling',
+      desc: 'Googlebot fetches the URL and downloads initial HTML, scripts, and stylesheets.',
+    },
+    {
+      step: 'Stage 2',
+      title: 'Rendering',
+      desc: 'A separate headless browser queue executes JavaScript to build the rendered DOM.',
+    },
+    {
+      step: 'Stage 3',
+      title: 'Indexing',
+      desc: 'Extracted headings, text, canonicals, and links are evaluated for search indexing.',
+    },
+  ];
+
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        How Search Engines Process JavaScript Pages
+      </div>
+      <div className="grid sm:grid-cols-3 gap-3">
+        {stages.map((s) => (
+          <div
+            key={s.step}
+            className="p-4 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] space-y-1.5"
+          >
+            <div className="text-[11px] font-mono font-semibold text-sky-500">{s.step}</div>
+            <div className="text-sm font-semibold text-[var(--text-primary)]">{s.title}</div>
+            <p className="text-xs text-[var(--text-secondary)]">{s.desc}</p>
+          </div>
+        ))}
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Because rendering runs as a separate stage, pages that depend on client-side execution can face delays or incomplete parsing on non-rendering bots.
+      </figcaption>
+    </figure>
+  );
+}
