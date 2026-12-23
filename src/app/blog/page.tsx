@@ -16,6 +16,16 @@ export const metadata: Metadata = buildPageMetadata({
 
 const POSTS = [
   {
+    slug: '/blog/core-web-vitals-explained',
+    category: 'Performance & UX',
+    title: 'Core Web Vitals Explained: How Website Speed and User Experience Affect SEO',
+    description:
+      "Understand Core Web Vitals (LCP, INP, CLS), Google's thresholds, lab vs field data, and how to optimize React and Next.js performance for SEO.",
+    date: 'December 23, 2026',
+    readTime: '11 min read',
+    tags: ['Core Web Vitals', 'LCP / INP / CLS', 'Page Speed SEO'],
+  },
+  {
     slug: '/blog/schema-markup-for-ai-search',
     category: 'Structured Data',
     title: 'Schema Markup for AI Search: How Structured Data Helps Search Engines Understand Your Website',

@@ -331,3 +331,99 @@ export function EntityGraphSchemaDiagram() {
     </figure>
   );
 }
+
+export function LcpRenderingDiagram() {
+  const phases = [
+    { label: 'TTFB', target: 'Server Response', desc: 'Initial HTML byte arrives quickly via CDN or edge cache.' },
+    { label: 'Resource Load', target: 'Hero Asset', desc: 'Preloaded hero image/font downloads without render-blocking CSS.' },
+    { label: 'Render Paint', target: 'LCP <= 2.5s', desc: 'Largest above-the-fold heading or hero visual paints immediately.' },
+  ];
+
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        LCP Loading Timeline: Above-the-Fold Critical Path
+      </div>
+      <div className="grid sm:grid-cols-3 gap-3">
+        {phases.map((p) => (
+          <div key={p.label} className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 space-y-1.5">
+            <div className="text-[11px] font-mono font-semibold text-emerald-500">{p.label}</div>
+            <div className="text-sm font-semibold text-[var(--text-primary)]">{p.target}</div>
+            <p className="text-xs text-[var(--text-secondary)]">{p.desc}</p>
+          </div>
+        ))}
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Optimizing TTFB, eliminating render-blocking scripts, and prioritizing hero media keeps LCP within 2.5 seconds.
+      </figcaption>
+    </figure>
+  );
+}
+
+export function InpEventLoopDiagram() {
+  const steps = [
+    { phase: 'Input Delay', desc: 'Waiting for any long main-thread JS task to finish before handler runs.' },
+    { phase: 'Processing', desc: 'Executing click/input event callbacks and state updates.' },
+    { phase: 'Presentation', desc: 'Browser layout, paint, and next visual frame rendered (<= 200ms).' },
+  ];
+
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        INP Breakdown: Click to Next Visual Frame
+      </div>
+      <div className="grid sm:grid-cols-3 gap-3">
+        {steps.map((s) => (
+          <div key={s.phase} className="p-4 rounded-xl border border-sky-500/30 bg-sky-500/5 space-y-1.5">
+            <div className="text-sm font-semibold text-[var(--text-primary)]">{s.phase}</div>
+            <p className="text-xs text-[var(--text-secondary)]">{s.desc}</p>
+          </div>
+        ))}
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Breaking up long JavaScript tasks and keeping event handlers lightweight prevents input lag across the session.
+      </figcaption>
+    </figure>
+  );
+}
+
+export function ClsLayoutShiftDiagram() {
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        CLS Visual Stability: Unreserved Space vs Reserved Dimensions
+      </div>
+      <div className="grid md:grid-cols-2 gap-4">
+        <div className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/5 space-y-2">
+          <div className="text-xs font-semibold uppercase tracking-wider text-rose-500">
+            Without Reserved Space (Layout Shift)
+          </div>
+          <div className="p-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] space-y-2 text-xs text-[var(--text-secondary)]">
+            <div className="px-2.5 py-1.5 rounded bg-rose-500/15 border border-rose-500/30 text-rose-600 dark:text-rose-400">
+              Late-loading banner injects at top
+            </div>
+            <div className="px-2.5 py-1.5 rounded bg-[var(--bg-surface)] border border-[var(--border-hairline)]">
+              Primary CTA button pushed down mid-click
+            </div>
+          </div>
+        </div>
+        <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 space-y-2">
+          <div className="text-xs font-semibold uppercase tracking-wider text-emerald-500">
+            With Reserved Dimensions (CLS &le; 0.1)
+          </div>
+          <div className="p-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] space-y-2 text-xs text-[var(--text-secondary)]">
+            <div className="px-2.5 py-1.5 rounded bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400">
+              Fixed aspect-ratio container / skeleton
+            </div>
+            <div className="px-2.5 py-1.5 rounded bg-[var(--bg-surface)] border border-[var(--border-hairline)]">
+              Primary CTA button stays anchored in place
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Setting explicit width/height attributes, aspect-ratio boxes, and skeleton loaders prevents unexpected layout jumps.
+      </figcaption>
+    </figure>
+  );
+}

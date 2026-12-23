@@ -657,6 +657,11 @@ export default function SchemaMarkupForAiSearchPage() {
               label: 'Previous Guide',
               title: 'JavaScript SEO: Why Search Engines and AI Crawlers May Not See Your Website Content',
             }}
+            next={{
+              href: '/blog/core-web-vitals-explained',
+              label: 'Next Guide',
+              title: 'Core Web Vitals Explained: How Website Speed and User Experience Affect SEO',
+            }}
           />
         </article>
       </GuideContainer>
