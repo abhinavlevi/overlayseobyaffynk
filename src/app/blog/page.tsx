@@ -16,6 +16,16 @@ export const metadata: Metadata = buildPageMetadata({
 
 const POSTS = [
   {
+    slug: '/blog/why-google-not-indexing-pages',
+    category: 'Indexing Diagnostics',
+    title: 'Why Is Google Not Indexing Your Pages? 12 Common SEO Problems and Fixes',
+    description:
+      'Discover 12 common reasons Google may not index your pages, how to diagnose Search Console statuses, and step-by-step fixes for crawling and indexing.',
+    date: 'December 23, 2026',
+    readTime: '12 min read',
+    tags: ['Google Indexing', 'Search Console', 'Technical SEO'],
+  },
+  {
     slug: '/blog/core-web-vitals-explained',
     category: 'Performance & UX',
     title: 'Core Web Vitals Explained: How Website Speed and User Experience Affect SEO',

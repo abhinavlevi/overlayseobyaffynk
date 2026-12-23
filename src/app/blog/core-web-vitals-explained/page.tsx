@@ -635,6 +635,11 @@ export default function CoreWebVitalsExplainedPage() {
               label: 'Previous Guide',
               title: 'Schema Markup for AI Search: How Structured Data Helps Search Engines Understand Your Website',
             }}
+            next={{
+              href: '/blog/why-google-not-indexing-pages',
+              label: 'Next Guide',
+              title: 'Why Is Google Not Indexing Your Pages? 12 Common SEO Problems and Fixes',
+            }}
           />
         </article>
       </GuideContainer>

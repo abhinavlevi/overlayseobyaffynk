@@ -427,3 +427,46 @@ export function ClsLayoutShiftDiagram() {
     </figure>
   );
 }
+
+export function CrawlIndexRankDiagram() {
+  const stages = [
+    {
+      num: '01',
+      title: 'Crawling',
+      desc: 'Google discovers a URL via sitemaps or internal links and fetches its response.',
+      color: 'text-sky-500 border-sky-500/30 bg-sky-500/5',
+    },
+    {
+      num: '02',
+      title: 'Indexing',
+      desc: 'Google renders the page, checks noindex/canonicals/quality, and decides whether to store it.',
+      color: 'text-amber-500 border-amber-500/30 bg-amber-500/5',
+    },
+    {
+      num: '03',
+      title: 'Ranking',
+      desc: 'Indexed pages are evaluated for relevance and usefulness across search queries.',
+      color: 'text-emerald-500 border-emerald-500/30 bg-emerald-500/5',
+    },
+  ];
+
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        Three Separate Stages: Crawling, Indexing &amp; Ranking
+      </div>
+      <div className="grid sm:grid-cols-3 gap-3">
+        {stages.map((s) => (
+          <div key={s.num} className={`p-4 rounded-xl border space-y-1.5 ${s.color}`}>
+            <div className="text-[11px] font-mono font-semibold">{s.num}</div>
+            <div className="text-sm font-semibold text-[var(--text-primary)]">{s.title}</div>
+            <p className="text-xs text-[var(--text-secondary)]">{s.desc}</p>
+          </div>
+        ))}
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        A URL can be crawled without being indexed, and indexed without ranking prominently.
+      </figcaption>
+    </figure>
+  );
+}
