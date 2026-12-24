@@ -557,6 +557,11 @@ export default function WhyGoogleNotIndexingPagesPage() {
               label: 'Previous Guide',
               title: 'Core Web Vitals Explained: How Website Speed and User Experience Affect SEO',
             }}
+            next={{
+              href: '/blog/keyword-cannibalization',
+              label: 'Next Guide',
+              title: 'Keyword Cannibalization: Why Your Own Website Pages Are Competing Against Each Other',
+            }}
           />
         </article>
       </GuideContainer>

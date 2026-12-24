@@ -470,3 +470,56 @@ export function CrawlIndexRankDiagram() {
     </figure>
   );
 }
+
+export function CannibalizationConsolidationDiagram() {
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        Competing Pages vs Consolidated Primary Resource
+      </div>
+      <div className="grid md:grid-cols-2 gap-4">
+        <div className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/5 space-y-2">
+          <div className="text-xs font-semibold uppercase tracking-wider text-rose-500">
+            Before: Overlapping Search Intent
+          </div>
+          <ul className="space-y-1.5 text-xs text-[var(--text-secondary)]">
+            <li className="px-2.5 py-1.5 rounded bg-[var(--bg-canvas)] border border-[var(--border-hairline)]">
+              /blog/best-seo-tools-small-business
+            </li>
+            <li className="px-2.5 py-1.5 rounded bg-[var(--bg-canvas)] border border-[var(--border-hairline)]">
+              /blog/top-seo-tools-startups
+            </li>
+            <li className="px-2.5 py-1.5 rounded bg-[var(--bg-canvas)] border border-[var(--border-hairline)]">
+              /blog/best-seo-software-growing-teams
+            </li>
+          </ul>
+          <p className="text-[11px] text-[var(--text-muted)]">
+            Links, impressions, and internal anchors split across three nearly identical guides.
+          </p>
+        </div>
+        <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 space-y-2">
+          <div className="text-xs font-semibold uppercase tracking-wider text-emerald-500">
+            After: Distinct Intent Mapping
+          </div>
+          <ul className="space-y-1.5 text-xs text-[var(--text-secondary)]">
+            <li className="px-2.5 py-1.5 rounded bg-[var(--bg-canvas)] border border-emerald-500/30">
+              <strong className="text-[var(--text-primary)]">Informational:</strong> /blog/what-is-seo
+            </li>
+            <li className="px-2.5 py-1.5 rounded bg-[var(--bg-canvas)] border border-emerald-500/30">
+              <strong className="text-[var(--text-primary)]">Commercial:</strong> /blog/best-seo-tools (consolidated)
+            </li>
+            <li className="px-2.5 py-1.5 rounded bg-[var(--bg-canvas)] border border-emerald-500/30">
+              <strong className="text-[var(--text-primary)]">Transactional:</strong> /dashboard/tool
+            </li>
+          </ul>
+          <p className="text-[11px] text-[var(--text-muted)]">
+            Each URL owns one clear intent, with retired duplicates 301-redirected to the primary resource.
+          </p>
+        </div>
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Consolidating overlapping posts and separating informational, commercial, and transactional intents eliminates internal competition.
+      </figcaption>
+    </figure>
+  );
+}

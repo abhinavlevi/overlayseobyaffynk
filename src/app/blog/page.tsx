@@ -16,6 +16,16 @@ export const metadata: Metadata = buildPageMetadata({
 
 const POSTS = [
   {
+    slug: '/blog/keyword-cannibalization',
+    category: 'Content Strategy',
+    title: 'Keyword Cannibalization: Why Your Own Website Pages Are Competing Against Each Other',
+    description:
+      'Learn what keyword cannibalization is, 6 warning signs, how to find competing URLs in Search Console, and how to consolidate or differentiate search intent.',
+    date: 'December 24, 2026',
+    readTime: '10 min read',
+    tags: ['Keyword Cannibalization', 'Search Intent', 'Content Strategy'],
+  },
+  {
     slug: '/blog/why-google-not-indexing-pages',
     category: 'Indexing Diagnostics',
     title: 'Why Is Google Not Indexing Your Pages? 12 Common SEO Problems and Fixes',
