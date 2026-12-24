@@ -16,6 +16,16 @@ export const metadata: Metadata = buildPageMetadata({
 
 const POSTS = [
   {
+    slug: '/blog/topical-authority-in-seo',
+    category: 'Topic Clusters',
+    title: 'Topical Authority in SEO: How to Build a Website Google Can Understand and Trust',
+    description:
+      'Learn what topical authority is in SEO, how topic clusters and internal linking work, and how to build a connected content library for search and AI discovery.',
+    date: 'December 24, 2026',
+    readTime: '12 min read',
+    tags: ['Topical Authority', 'Topic Clusters', 'Internal Linking'],
+  },
+  {
     slug: '/blog/keyword-cannibalization',
     category: 'Content Strategy',
     title: 'Keyword Cannibalization: Why Your Own Website Pages Are Competing Against Each Other',

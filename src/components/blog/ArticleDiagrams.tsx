@@ -523,3 +523,99 @@ export function CannibalizationConsolidationDiagram() {
     </figure>
   );
 }
+
+export function TopicClusterDiagram() {
+  const spokes = [
+    'JavaScript SEO',
+    'Core Web Vitals',
+    'Google Indexing',
+    'Schema Markup',
+    'XML Sitemaps',
+    'Robots.txt',
+    'Canonical Tags',
+    'Internal Linking',
+  ];
+
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        Topic Cluster Architecture: Pillar Page + Supporting Subtopics
+      </div>
+      <div className="p-4 rounded-xl border border-sky-500/35 bg-sky-500/5 text-center space-y-1">
+        <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-sky-500">
+          Pillar Page
+        </div>
+        <div className="text-base font-semibold text-[var(--text-primary)]">
+          The Complete Guide to Technical SEO
+        </div>
+        <p className="text-xs text-[var(--text-secondary)]">
+          Introduces the broad topic and links out to each deep-dive cluster article below.
+        </p>
+      </div>
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        {spokes.map((s) => (
+          <div
+            key={s}
+            className="p-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-xs font-medium text-[var(--text-secondary)] text-center"
+          >
+            {s}
+          </div>
+        ))}
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Supporting articles explore subtopics in depth and link back to the pillar page with descriptive anchor text.
+      </figcaption>
+    </figure>
+  );
+}
+
+export function ThreePillarClusterDiagram() {
+  const clusters = [
+    {
+      name: 'Cluster 1: Technical SEO',
+      accent: 'border-emerald-500/30 bg-emerald-500/5',
+      titleColor: 'text-emerald-500',
+      items: ['JavaScript SEO', 'Core Web Vitals', 'Google Indexing', 'Schema Markup', 'Canonicals & Sitemaps'],
+    },
+    {
+      name: 'Cluster 2: Answer Engine (AEO)',
+      accent: 'border-sky-500/30 bg-sky-500/5',
+      titleColor: 'text-sky-500',
+      items: ['Direct Answer Structure', 'Question Headings', 'FAQ Architecture', 'Entity Consistency', 'Search Intent Clarity'],
+    },
+    {
+      name: 'Cluster 3: Generative Engine (GEO)',
+      accent: 'border-violet-500/30 bg-violet-500/5',
+      titleColor: 'text-violet-500',
+      items: ['AI Search Discovery', 'AI Crawler Access', 'Brand & Entity Signals', 'Evidence & Citations', 'AI Visibility Tracking'],
+    },
+  ];
+
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        OverlaySEO Three-Pillar Knowledge Library (SEO + AEO + GEO)
+      </div>
+      <div className="grid md:grid-cols-3 gap-4">
+        {clusters.map((c) => (
+          <div key={c.name} className={`p-4 rounded-xl border space-y-2.5 ${c.accent}`}>
+            <div className={`text-xs font-semibold uppercase tracking-wider ${c.titleColor}`}>
+              {c.name}
+            </div>
+            <ul className="space-y-1.5 text-xs text-[var(--text-secondary)]">
+              {c.items.map((item) => (
+                <li key={item} className="flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 shrink-0 opacity-80" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Three interconnected clusters cover technical foundations, direct-answer formatting, and generative AI discovery together.
+      </figcaption>
+    </figure>
+  );
+}

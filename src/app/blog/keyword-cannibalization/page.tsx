@@ -562,6 +562,11 @@ export default function KeywordCannibalizationPage() {
               label: 'Previous Guide',
               title: 'Why Is Google Not Indexing Your Pages? 12 Common SEO Problems and Fixes',
             }}
+            next={{
+              href: '/blog/topical-authority-in-seo',
+              label: 'Next Guide',
+              title: 'Topical Authority in SEO: How to Build a Website Google Can Understand and Trust',
+            }}
           />
         </article>
       </GuideContainer>
