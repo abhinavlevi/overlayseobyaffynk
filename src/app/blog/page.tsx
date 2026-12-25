@@ -16,6 +16,16 @@ export const metadata: Metadata = buildPageMetadata({
 
 const POSTS = [
   {
+    slug: '/blog/robots-txt-vs-xml-sitemap',
+    category: 'Technical SEO',
+    title: "Robots.txt vs XML Sitemap: What's the Difference and How to Use Both for SEO?",
+    description:
+      'Understand the difference between robots.txt and XML sitemaps, how they work, common mistakes to avoid, and how to configure both for better SEO.',
+    date: 'December 25, 2026',
+    readTime: '9 min read',
+    tags: ['Robots.txt', 'XML Sitemap', 'Technical SEO'],
+  },
+  {
     slug: '/blog/topical-authority-in-seo',
     category: 'Topic Clusters',
     title: 'Topical Authority in SEO: How to Build a Website Google Can Understand and Trust',

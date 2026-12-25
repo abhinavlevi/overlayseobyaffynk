@@ -619,3 +619,32 @@ export function ThreePillarClusterDiagram() {
     </figure>
   );
 }
+
+export function RobotsVsSitemapDiagram() {
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        How Robots.txt and XML Sitemap Work Together
+      </div>
+      <div className="grid md:grid-cols-2 gap-4">
+        <div className="p-4 rounded-xl border border-amber-500/30 bg-amber-500/5 space-y-2">
+          <div className="text-xs font-mono font-semibold text-amber-500">/robots.txt</div>
+          <div className="text-sm font-semibold text-[var(--text-primary)]">Crawling Rules</div>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Tells compliant bots which directories to avoid (such as <code className="text-[11px]">/admin/</code> or <code className="text-[11px]">/account/</code>) and points to your sitemap.
+          </p>
+        </div>
+        <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 space-y-2">
+          <div className="text-xs font-mono font-semibold text-emerald-500">/sitemap.xml</div>
+          <div className="text-sm font-semibold text-[var(--text-primary)]">URL Discovery Index</div>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Lists canonical, indexable URLs (homepage, product pages, blog articles) with optional <code className="text-[11px]">lastmod</code> dates.
+          </p>
+        </div>
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Robots.txt manages where crawlers should avoid going; your XML sitemap highlights which important URLs you want discovered.
+      </figcaption>
+    </figure>
+  );
+}

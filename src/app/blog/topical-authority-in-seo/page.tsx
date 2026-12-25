@@ -607,6 +607,11 @@ export default function TopicalAuthorityInSeoPage() {
               label: 'Previous Guide',
               title: 'Keyword Cannibalization: Why Your Own Website Pages Are Competing Against Each Other',
             }}
+            next={{
+              href: '/blog/robots-txt-vs-xml-sitemap',
+              label: 'Next Guide',
+              title: "Robots.txt vs XML Sitemap: What's the Difference and How to Use Both for SEO?",
+            }}
           />
         </article>
       </GuideContainer>
