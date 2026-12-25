@@ -16,6 +16,16 @@ export const metadata: Metadata = buildPageMetadata({
 
 const POSTS = [
   {
+    slug: '/blog/broken-internal-links-seo-guide',
+    category: 'Technical SEO',
+    title: 'Broken Internal Links: How to Find and Fix Them for Better SEO',
+    description:
+      'Learn how to find broken internal links, fix 404 errors, manage redirects, improve website navigation, and strengthen your internal linking strategy.',
+    date: 'December 25, 2026',
+    readTime: '9 min read',
+    tags: ['Internal Linking', 'Broken Links', '404 Errors'],
+  },
+  {
     slug: '/blog/robots-txt-vs-xml-sitemap',
     category: 'Technical SEO',
     title: "Robots.txt vs XML Sitemap: What's the Difference and How to Use Both for SEO?",

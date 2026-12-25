@@ -648,3 +648,40 @@ export function RobotsVsSitemapDiagram() {
     </figure>
   );
 }
+
+export function BrokenLinkRepairDiagram() {
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        Repairing Broken Internal Links: Direct Update vs Redirect
+      </div>
+      <div className="grid md:grid-cols-2 gap-4">
+        <div className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/5 space-y-2">
+          <div className="text-xs font-semibold uppercase tracking-wider text-rose-500">
+            Broken Path (HTTP 404)
+          </div>
+          <div className="p-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-xs font-mono text-[var(--text-secondary)]">
+            &lt;a href=&quot;/blog/old-seo-guide&quot;&gt; → 404 Not Found
+          </div>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Visitors hit a dead end and crawlers lose the link path to your updated page.
+          </p>
+        </div>
+        <div className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 space-y-2">
+          <div className="text-xs font-semibold uppercase tracking-wider text-emerald-500">
+            Clean Fix (Direct href + 301 Backup)
+          </div>
+          <div className="p-3 rounded-lg bg-[var(--bg-canvas)] border border-[var(--border-hairline)] text-xs font-mono text-[var(--text-secondary)]">
+            &lt;a href=&quot;/blog/seo-guide&quot;&gt; → 200 OK
+          </div>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Update internal links directly to the final URL and add a 301 redirect for external bookmarks.
+          </p>
+        </div>
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Updating source href attributes directly avoids unnecessary redirect hops while 301 redirects preserve external links.
+      </figcaption>
+    </figure>
+  );
+}

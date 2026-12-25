@@ -525,6 +525,11 @@ Sitemap: https://example.com/sitemap.xml`}
               label: 'Previous Guide',
               title: 'Topical Authority in SEO: How to Build a Website Google Can Understand and Trust',
             }}
+            next={{
+              href: '/blog/broken-internal-links-seo-guide',
+              label: 'Next Guide',
+              title: 'Broken Internal Links: How to Find and Fix Them for Better SEO',
+            }}
           />
         </article>
       </GuideContainer>
