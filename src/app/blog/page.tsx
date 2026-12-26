@@ -16,6 +16,16 @@ export const metadata: Metadata = buildPageMetadata({
 
 const POSTS = [
   {
+    slug: '/blog/canonical-tags-seo-guide',
+    category: 'Technical SEO',
+    title: 'Canonical Tags Explained: How to Fix Duplicate Content and Choose the Right URL',
+    description:
+      'Learn what canonical tags are, how rel=canonical works, how to fix duplicate URLs, and how to prevent conflicting canonical signals.',
+    date: 'December 26, 2026',
+    readTime: '10 min read',
+    tags: ['Canonical Tags', 'Duplicate Content', 'Technical SEO'],
+  },
+  {
     slug: '/blog/broken-internal-links-seo-guide',
     category: 'Technical SEO',
     title: 'Broken Internal Links: How to Find and Fix Them for Better SEO',

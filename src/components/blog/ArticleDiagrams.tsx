@@ -685,3 +685,45 @@ export function BrokenLinkRepairDiagram() {
     </figure>
   );
 }
+
+export function CanonicalSignalDiagram() {
+  const variants = [
+    '/products/laptop?color=black',
+    '/products/laptop?utm_campaign=sale',
+    '/products/laptop?sort=popular',
+  ];
+
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        How rel=&quot;canonical&quot; Consolidates Duplicate URL Variations
+      </div>
+      <div className="grid md:grid-cols-2 gap-4 items-center">
+        <div className="space-y-2">
+          {variants.map((v) => (
+            <div
+              key={v}
+              className="p-3 rounded-xl border border-sky-500/30 bg-sky-500/5 text-xs font-mono text-[var(--text-secondary)]"
+            >
+              {v}
+            </div>
+          ))}
+        </div>
+        <div className="p-4 rounded-xl border border-emerald-500/40 bg-emerald-500/5 space-y-1.5">
+          <div className="text-[11px] font-mono font-semibold text-emerald-500">
+            Preferred Canonical URL
+          </div>
+          <div className="text-sm font-mono font-semibold text-[var(--text-primary)]">
+            https://example.com/products/laptop
+          </div>
+          <p className="text-xs text-[var(--text-secondary)]">
+            Each alternate URL points its <code className="text-[11px]">rel=&quot;canonical&quot;</code> here, and the primary URL includes a self-referencing canonical.
+          </p>
+        </div>
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Canonical tags consolidate duplicate parameter signals toward one clean URL while keeping filtered views accessible to shoppers.
+      </figcaption>
+    </figure>
+  );
+}

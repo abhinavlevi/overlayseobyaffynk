@@ -475,6 +475,11 @@ export default function BrokenInternalLinksSeoGuidePage() {
               label: 'Previous Guide',
               title: "Robots.txt vs XML Sitemap: What's the Difference and How to Use Both for SEO?",
             }}
+            next={{
+              href: '/blog/canonical-tags-seo-guide',
+              label: 'Next Guide',
+              title: 'Canonical Tags Explained: How to Fix Duplicate Content and Choose the Right URL',
+            }}
           />
         </article>
       </GuideContainer>
