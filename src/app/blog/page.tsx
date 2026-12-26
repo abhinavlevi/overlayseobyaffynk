@@ -16,6 +16,16 @@ export const metadata: Metadata = buildPageMetadata({
 
 const POSTS = [
   {
+    slug: '/blog/image-seo-optimization-guide',
+    category: 'On-Page SEO',
+    title: 'Image SEO: How to Optimize Images for Google, Accessibility and Website Speed',
+    description:
+      'Learn image SEO best practices, including alt text, WebP and AVIF formats, image compression, responsive images, lazy loading, and image indexing.',
+    date: 'December 26, 2026',
+    readTime: '11 min read',
+    tags: ['Image SEO', 'WebP & AVIF', 'Accessibility'],
+  },
+  {
     slug: '/blog/canonical-tags-seo-guide',
     category: 'Technical SEO',
     title: 'Canonical Tags Explained: How to Fix Duplicate Content and Choose the Right URL',

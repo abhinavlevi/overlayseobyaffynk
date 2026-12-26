@@ -727,3 +727,46 @@ export function CanonicalSignalDiagram() {
     </figure>
   );
 }
+
+export function ImageFormatPipelineDiagram() {
+  const layers = [
+    {
+      format: 'AVIF',
+      badge: 'Smallest payload',
+      desc: 'Served first via <source type="image/avif"> for modern browsers.',
+      accent: 'border-emerald-500/30 bg-emerald-500/5 text-emerald-500',
+    },
+    {
+      format: 'WebP',
+      badge: 'Broad modern support',
+      desc: 'Fallback via <source type="image/webp"> when AVIF is unsupported.',
+      accent: 'border-sky-500/30 bg-sky-500/5 text-sky-500',
+    },
+    {
+      format: 'JPEG / PNG',
+      badge: 'Universal fallback',
+      desc: 'Base <img> with descriptive alt text and explicit width/height.',
+      accent: 'border-violet-500/30 bg-violet-500/5 text-violet-500',
+    },
+  ];
+
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        Progressive &lt;picture&gt; Format Delivery
+      </div>
+      <div className="grid sm:grid-cols-3 gap-3">
+        {layers.map((l) => (
+          <div key={l.format} className={`p-4 rounded-xl border space-y-1.5 ${l.accent}`}>
+            <div className="text-[11px] font-mono font-semibold">{l.badge}</div>
+            <div className="text-sm font-semibold text-[var(--text-primary)]">{l.format}</div>
+            <p className="text-xs text-[var(--text-secondary)]">{l.desc}</p>
+          </div>
+        ))}
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Combining &lt;picture&gt; fallbacks with responsive srcset sizes balances visual quality, speed, and browser compatibility.
+      </figcaption>
+    </figure>
+  );
+}

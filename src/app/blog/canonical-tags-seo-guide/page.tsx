@@ -552,6 +552,11 @@ export const metadata: Metadata = {
               label: 'Previous Guide',
               title: 'Broken Internal Links: How to Find and Fix Them for Better SEO',
             }}
+            next={{
+              href: '/blog/image-seo-optimization-guide',
+              label: 'Next Guide',
+              title: 'Image SEO: How to Optimize Images for Google, Accessibility and Website Speed',
+            }}
           />
         </article>
       </GuideContainer>
