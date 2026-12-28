@@ -515,6 +515,11 @@ New URL: https://example.com/new-guide`}
               label: 'Previous Guide',
               title: 'Image SEO: How to Optimize Images for Google, Accessibility and Website Speed',
             }}
+            next={{
+              href: '/blog/pagination-seo-guide',
+              label: 'Next Guide',
+              title: 'Pagination SEO: How to Handle Paginated Pages Without Creating Indexing Problems',
+            }}
           />
         </article>
       </GuideContainer>

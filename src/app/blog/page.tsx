@@ -16,6 +16,16 @@ export const metadata: Metadata = buildPageMetadata({
 
 const POSTS = [
   {
+    slug: '/blog/pagination-seo-guide',
+    category: 'Technical SEO',
+    title: 'Pagination SEO: How to Handle Paginated Pages Without Creating Indexing Problems',
+    description:
+      'Learn pagination SEO best practices for blogs, e-commerce websites, and large content libraries. Understand crawling, indexing, canonical tags, and internal links.',
+    date: 'December 28, 2026',
+    readTime: '10 min read',
+    tags: ['Pagination SEO', 'Technical SEO', 'Crawling'],
+  },
+  {
     slug: '/blog/website-migration-seo-checklist',
     category: 'Technical SEO',
     title: 'Website Migration SEO Checklist: How to Change Your Website Without Losing Rankings',

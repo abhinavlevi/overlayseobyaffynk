@@ -819,3 +819,52 @@ export function MigrationPipelineDiagram() {
     </figure>
   );
 }
+
+export function PaginationFlowDiagram() {
+  const pages = [
+    {
+      page: 'Page 1',
+      url: '/shoes?page=1',
+      items: '20 items',
+      canonical: 'Canonical: /shoes?page=1',
+      accent: 'border-emerald-500/30 bg-emerald-500/5 text-emerald-500',
+    },
+    {
+      page: 'Page 2',
+      url: '/shoes?page=2',
+      items: '20 items',
+      canonical: 'Canonical: /shoes?page=2',
+      accent: 'border-sky-500/30 bg-sky-500/5 text-sky-500',
+    },
+    {
+      page: 'Page 3',
+      url: '/shoes?page=3',
+      items: '20 items',
+      canonical: 'Canonical: /shoes?page=3',
+      accent: 'border-violet-500/30 bg-violet-500/5 text-violet-500',
+    },
+  ];
+
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        Crawlable Category Pagination Tree (/shoes)
+      </div>
+      <div className="grid sm:grid-cols-3 gap-3">
+        {pages.map((p) => (
+          <div key={p.page} className={`p-4 rounded-xl border space-y-1.5 ${p.accent}`}>
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-mono font-semibold">{p.page}</span>
+              <span className="text-[11px] font-mono text-[var(--text-muted)]">{p.items}</span>
+            </div>
+            <div className="text-sm font-mono font-semibold text-[var(--text-primary)]">{p.url}</div>
+            <p className="text-xs font-mono text-[var(--text-secondary)]">{p.canonical}</p>
+          </div>
+        ))}
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Each paginated page exposes crawlable &lt;a href&gt; links and a self-referencing canonical tag when displaying distinct products or articles.
+      </figcaption>
+    </figure>
+  );
+}
