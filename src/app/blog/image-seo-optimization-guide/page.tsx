@@ -520,6 +520,11 @@ export default function ImageSeoOptimizationGuidePage() {
               label: 'Previous Guide',
               title: 'Canonical Tags Explained: How to Fix Duplicate Content and Choose the Right URL',
             }}
+            next={{
+              href: '/blog/website-migration-seo-checklist',
+              label: 'Next Guide',
+              title: 'Website Migration SEO Checklist: How to Change Your Website Without Losing Rankings',
+            }}
           />
         </article>
       </GuideContainer>

@@ -770,3 +770,52 @@ export function ImageFormatPipelineDiagram() {
     </figure>
   );
 }
+
+export function MigrationPipelineDiagram() {
+  const phases = [
+    {
+      step: 'Phase 1',
+      title: 'SEO Baseline',
+      desc: 'Export URLs, Search Console clicks/impressions, and existing metadata.',
+      accent: 'border-amber-500/30 bg-amber-500/5 text-amber-500',
+    },
+    {
+      step: 'Phase 2',
+      title: 'URL Mapping & 301s',
+      desc: 'Map every moved URL 1-to-1 to its relevant destination without chains.',
+      accent: 'border-sky-500/30 bg-sky-500/5 text-sky-500',
+    },
+    {
+      step: 'Phase 3',
+      title: 'Technical QA',
+      desc: 'Verify production canonicals, noindex tags, robots.txt, and XML sitemap.',
+      accent: 'border-violet-500/30 bg-violet-500/5 text-violet-500',
+    },
+    {
+      step: 'Phase 4',
+      title: 'Post-Launch GSC',
+      desc: 'Submit updated sitemap and monitor 404s, redirects, and indexing.',
+      accent: 'border-emerald-500/30 bg-emerald-500/5 text-emerald-500',
+    },
+  ];
+
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        Four-Phase Website Migration SEO Workflow
+      </div>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {phases.map((p) => (
+          <div key={p.step} className={`p-4 rounded-xl border space-y-1.5 ${p.accent}`}>
+            <div className="text-[11px] font-mono font-semibold">{p.step}</div>
+            <div className="text-sm font-semibold text-[var(--text-primary)]">{p.title}</div>
+            <p className="text-xs text-[var(--text-secondary)]">{p.desc}</p>
+          </div>
+        ))}
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Treating website migration as both a development and SEO project prevents avoidable traffic drops after launch.
+      </figcaption>
+    </figure>
+  );
+}

@@ -16,6 +16,16 @@ export const metadata: Metadata = buildPageMetadata({
 
 const POSTS = [
   {
+    slug: '/blog/website-migration-seo-checklist',
+    category: 'Technical SEO',
+    title: 'Website Migration SEO Checklist: How to Change Your Website Without Losing Rankings',
+    description:
+      'Planning a website migration? Follow this SEO checklist for redirects, URLs, canonical tags, sitemaps, indexing, and Google Search Console.',
+    date: 'December 28, 2026',
+    readTime: '12 min read',
+    tags: ['Website Migration', 'Redirects', 'Technical SEO'],
+  },
+  {
     slug: '/blog/image-seo-optimization-guide',
     category: 'On-Page SEO',
     title: 'Image SEO: How to Optimize Images for Google, Accessibility and Website Speed',
