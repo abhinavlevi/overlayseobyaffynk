@@ -560,6 +560,11 @@ export default function HreflangTagsInternationalSeoGuidePage() {
               label: 'Previous Guide',
               title: 'Pagination SEO: How to Handle Paginated Pages Without Creating Indexing Problems',
             }}
+            next={{
+              href: '/blog/crawl-budget-optimization-guide',
+              label: 'Next Guide',
+              title: 'Crawl Budget Explained: How to Help Search Engines Crawl Your Important Pages',
+            }}
           />
         </article>
       </GuideContainer>

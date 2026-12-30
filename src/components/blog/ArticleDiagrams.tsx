@@ -917,3 +917,42 @@ export function HreflangReciprocalDiagram() {
     </figure>
   );
 }
+
+export function CrawlBudgetDiagram() {
+  const pillars = [
+    {
+      title: 'Crawl Capacity Limit',
+      desc: 'How much Googlebot can crawl without overwhelming server response times or triggering 5xx errors.',
+      accent: 'border-sky-500/30 bg-sky-500/5 text-sky-500',
+    },
+    {
+      title: 'Crawl Demand',
+      desc: 'How much Google wants to crawl based on popularity, freshness, URL importance, and update frequency.',
+      accent: 'border-emerald-500/30 bg-emerald-500/5 text-emerald-500',
+    },
+    {
+      title: 'Waste Control',
+      desc: 'Prune endless filter combinations, tracking parameters, redirect chains, and broken internal links.',
+      accent: 'border-amber-500/30 bg-amber-500/5 text-amber-500',
+    },
+  ];
+
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        How Google Determines Crawl Budget
+      </div>
+      <div className="grid sm:grid-cols-3 gap-3">
+        {pillars.map((p) => (
+          <div key={p.title} className={`p-4 rounded-xl border space-y-1.5 ${p.accent}`}>
+            <div className="text-sm font-semibold text-[var(--text-primary)]">{p.title}</div>
+            <p className="text-xs text-[var(--text-secondary)]">{p.desc}</p>
+          </div>
+        ))}
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Crawl capacity and crawl demand work together to shape how frequently Googlebot explores large websites.
+      </figcaption>
+    </figure>
+  );
+}

@@ -16,6 +16,16 @@ export const metadata: Metadata = buildPageMetadata({
 
 const POSTS = [
   {
+    slug: '/blog/crawl-budget-optimization-guide',
+    category: 'Technical SEO',
+    title: 'Crawl Budget Explained: How to Help Search Engines Crawl Your Important Pages',
+    description:
+      'Understand crawl budget, how Google crawls websites, what wastes crawl resources, and how to improve crawl efficiency for large websites.',
+    date: 'December 30, 2026',
+    readTime: '12 min read',
+    tags: ['Crawl Budget', 'Technical SEO', 'Googlebot'],
+  },
+  {
     slug: '/blog/hreflang-tags-international-seo-guide',
     category: 'International SEO',
     title: 'Hreflang Tags Explained: How to Target Multiple Countries and Languages',
