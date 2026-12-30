@@ -16,6 +16,16 @@ export const metadata: Metadata = buildPageMetadata({
 
 const POSTS = [
   {
+    slug: '/blog/hreflang-tags-international-seo-guide',
+    category: 'International SEO',
+    title: 'Hreflang Tags Explained: How to Target Multiple Countries and Languages',
+    description:
+      'Learn how hreflang tags work, how to target different languages and countries, and how to avoid common international SEO implementation mistakes.',
+    date: 'December 30, 2026',
+    readTime: '11 min read',
+    tags: ['Hreflang', 'International SEO', 'Multilingual SEO'],
+  },
+  {
     slug: '/blog/pagination-seo-guide',
     category: 'Technical SEO',
     title: 'Pagination SEO: How to Handle Paginated Pages Without Creating Indexing Problems',

@@ -545,6 +545,11 @@ export default function PaginationSeoGuidePage() {
               label: 'Previous Guide',
               title: 'Website Migration SEO Checklist: How to Change Your Website Without Losing Rankings',
             }}
+            next={{
+              href: '/blog/hreflang-tags-international-seo-guide',
+              label: 'Next Guide',
+              title: 'Hreflang Tags Explained: How to Target Multiple Countries and Languages',
+            }}
           />
         </article>
       </GuideContainer>

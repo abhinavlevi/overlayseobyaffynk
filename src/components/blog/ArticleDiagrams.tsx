@@ -868,3 +868,52 @@ export function PaginationFlowDiagram() {
     </figure>
   );
 }
+
+export function HreflangReciprocalDiagram() {
+  const nodes = [
+    {
+      code: 'en-in',
+      url: '/in/',
+      target: 'English in India',
+      accent: 'border-emerald-500/30 bg-emerald-500/5 text-emerald-500',
+    },
+    {
+      code: 'en-us',
+      url: '/us/',
+      target: 'English in US',
+      accent: 'border-sky-500/30 bg-sky-500/5 text-sky-500',
+    },
+    {
+      code: 'en-gb',
+      url: '/uk/',
+      target: 'English in UK',
+      accent: 'border-violet-500/30 bg-violet-500/5 text-violet-500',
+    },
+    {
+      code: 'de-de',
+      url: '/de/',
+      target: 'German in Germany',
+      accent: 'border-amber-500/30 bg-amber-500/5 text-amber-500',
+    },
+  ];
+
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        Reciprocal Hreflang Cluster (Self + Bidirectional Alternates)
+      </div>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {nodes.map((n) => (
+          <div key={n.code} className={`p-4 rounded-xl border space-y-1.5 ${n.accent}`}>
+            <div className="text-[11px] font-mono font-semibold">{n.code}</div>
+            <div className="text-sm font-mono font-semibold text-[var(--text-primary)]">{n.url}</div>
+            <p className="text-xs text-[var(--text-secondary)]">{n.target}</p>
+          </div>
+        ))}
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Every page in the cluster must list itself and every other regional alternate, plus an optional x-default fallback.
+      </figcaption>
+    </figure>
+  );
+}
