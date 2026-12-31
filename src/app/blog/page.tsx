@@ -16,6 +16,16 @@ export const metadata: Metadata = buildPageMetadata({
 
 const POSTS = [
   {
+    slug: '/blog/pdf-seo-guide',
+    category: 'Technical SEO',
+    title: 'PDF SEO: How to Make Your PDF Documents Discoverable in Google',
+    description:
+      'Learn how to optimize PDF files for SEO, improve their discoverability, make text searchable, and avoid common indexing problems.',
+    date: 'December 31, 2026',
+    readTime: '11 min read',
+    tags: ['PDF SEO', 'Technical SEO', 'Google Indexing'],
+  },
+  {
     slug: '/blog/crawl-budget-optimization-guide',
     category: 'Technical SEO',
     title: 'Crawl Budget Explained: How to Help Search Engines Crawl Your Important Pages',

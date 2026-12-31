@@ -444,6 +444,11 @@ export default function CrawlBudgetOptimizationGuidePage() {
               label: 'Previous Guide',
               title: 'Hreflang Tags Explained: How to Target Multiple Countries and Languages',
             }}
+            next={{
+              href: '/blog/pdf-seo-guide',
+              label: 'Next Guide',
+              title: 'PDF SEO: How to Make Your PDF Documents Discoverable in Google',
+            }}
           />
         </article>
       </GuideContainer>

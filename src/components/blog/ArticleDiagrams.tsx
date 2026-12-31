@@ -956,3 +956,42 @@ export function CrawlBudgetDiagram() {
     </figure>
   );
 }
+
+export function PdfSeoAnatomyDiagram() {
+  const layers = [
+    {
+      title: '1. Filename & Metadata',
+      desc: 'Hyphenated URL slug plus clean Title, Author, Subject, and Keywords properties.',
+      accent: 'border-emerald-500/30 bg-emerald-500/5 text-emerald-500',
+    },
+    {
+      title: '2. Selectable Text & Tags',
+      desc: 'Real text (or verified OCR), semantic heading styles, alt text, and working links.',
+      accent: 'border-sky-500/30 bg-sky-500/5 text-sky-500',
+    },
+    {
+      title: '3. HTML Hub & HTTP Headers',
+      desc: 'Linked from a dedicated HTML resource page with HTTP Link rel="canonical" if needed.',
+      accent: 'border-violet-500/30 bg-violet-500/5 text-violet-500',
+    },
+  ];
+
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        Three Layers of Discoverable PDF SEO
+      </div>
+      <div className="grid sm:grid-cols-3 gap-3">
+        {layers.map((l) => (
+          <div key={l.title} className={`p-4 rounded-xl border space-y-1.5 ${l.accent}`}>
+            <div className="text-sm font-semibold text-[var(--text-primary)]">{l.title}</div>
+            <p className="text-xs text-[var(--text-secondary)]">{l.desc}</p>
+          </div>
+        ))}
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Combining clean file metadata, searchable tagged text, and an HTML landing page gives PDFs the clearest path into search results.
+      </figcaption>
+    </figure>
+  );
+}
