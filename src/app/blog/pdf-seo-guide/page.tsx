@@ -403,6 +403,11 @@ export default function PdfSeoGuidePage() {
               label: 'Previous Guide',
               title: 'Crawl Budget Explained: How to Help Search Engines Crawl Your Important Pages',
             }}
+            next={{
+              href: '/blog/orphan-pages-seo-guide',
+              label: 'Next Guide',
+              title: 'Orphan Pages in SEO: How to Find and Fix Pages With No Internal Links',
+            }}
           />
         </article>
       </GuideContainer>

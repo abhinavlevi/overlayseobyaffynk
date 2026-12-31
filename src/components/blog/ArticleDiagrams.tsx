@@ -995,3 +995,38 @@ export function PdfSeoAnatomyDiagram() {
     </figure>
   );
 }
+
+export function OrphanPageGraphDiagram() {
+  const connected = ['Homepage', 'Services', 'About', 'Blog', 'Article A', 'Contact'];
+
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        Connected Navigation vs. Orphan Page
+      </div>
+      <div className="grid lg:grid-cols-3 gap-4 items-stretch">
+        <div className="lg:col-span-2 p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/5 space-y-2.5">
+          <div className="text-xs font-semibold text-emerald-500">Connected Internal Links</div>
+          <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
+            {connected.map((node, idx) => (
+              <React.Fragment key={node}>
+                <span className="px-2.5 py-1 rounded-md border border-emerald-500/30 bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+                  {node}
+                </span>
+                {idx < connected.length - 1 && <span className="text-emerald-500">&rarr;</span>}
+              </React.Fragment>
+            ))}
+          </div>
+        </div>
+        <div className="p-4 rounded-xl border border-amber-500/35 bg-amber-500/5 space-y-1.5 flex flex-col justify-center">
+          <div className="text-xs font-semibold text-amber-500">Orphan Page</div>
+          <div className="text-sm font-mono font-semibold text-[var(--text-primary)]">Article B</div>
+          <p className="text-xs text-[var(--text-secondary)]">No incoming internal links from other pages on the site.</p>
+        </div>
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Article B can still load directly or appear in a sitemap, but without internal links visitors and crawlers lack an internal path to reach it.
+      </figcaption>
+    </figure>
+  );
+}

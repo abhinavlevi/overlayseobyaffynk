@@ -16,6 +16,16 @@ export const metadata: Metadata = buildPageMetadata({
 
 const POSTS = [
   {
+    slug: '/blog/orphan-pages-seo-guide',
+    category: 'Technical SEO',
+    title: 'Orphan Pages in SEO: How to Find and Fix Pages With No Internal Links',
+    description:
+      'Learn what orphan pages are, why they matter for SEO, how to find them using a website crawl, and how to reconnect important pages.',
+    date: 'December 31, 2026',
+    readTime: '11 min read',
+    tags: ['Orphan Pages', 'Internal Linking', 'Technical SEO'],
+  },
+  {
     slug: '/blog/pdf-seo-guide',
     category: 'Technical SEO',
     title: 'PDF SEO: How to Make Your PDF Documents Discoverable in Google',
