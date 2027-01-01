@@ -482,6 +482,11 @@ export default function OrphanPagesSeoGuidePage() {
               label: 'Previous Guide',
               title: 'PDF SEO: How to Make Your PDF Documents Discoverable in Google',
             }}
+            next={{
+              href: '/blog/http-status-codes-seo-guide',
+              label: 'Next Guide',
+              title: 'HTTP Status Codes and SEO: What 200, 301, 404 and 500 Really Mean',
+            }}
           />
         </article>
       </GuideContainer>

@@ -1030,3 +1030,52 @@ export function OrphanPageGraphDiagram() {
     </figure>
   );
 }
+
+export function HttpStatusMatrixDiagram() {
+  const groups = [
+    {
+      code: '200 OK',
+      meaning: 'Successful response',
+      guidance: 'Expected for indexable pages with full content (avoid soft 404s).',
+      accent: 'border-emerald-500/30 bg-emerald-500/5 text-emerald-500',
+    },
+    {
+      code: '301 / 302',
+      meaning: 'Permanent / Temporary',
+      guidance: 'Match permanence to reality; avoid redirect chains and loops.',
+      accent: 'border-sky-500/30 bg-sky-500/5 text-sky-500',
+    },
+    {
+      code: '404 / 410',
+      meaning: 'Not Found / Gone',
+      guidance: 'Appropriate when removed without a replacement; avoid blanket homepage 301s.',
+      accent: 'border-amber-500/30 bg-amber-500/5 text-amber-500',
+    },
+    {
+      code: '500 / 503',
+      meaning: 'Server Error / Unavailable',
+      guidance: 'Fix persistent 500s fast; use 503 with Retry-After for planned maintenance.',
+      accent: 'border-rose-500/30 bg-rose-500/5 text-rose-500',
+    },
+  ];
+
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        SEO Impact of Core HTTP Status Code Families
+      </div>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {groups.map((g) => (
+          <div key={g.code} className={`p-4 rounded-xl border space-y-1.5 ${g.accent}`}>
+            <div className="text-sm font-mono font-bold">{g.code}</div>
+            <div className="text-xs font-semibold text-[var(--text-primary)]">{g.meaning}</div>
+            <p className="text-xs text-[var(--text-secondary)]">{g.guidance}</p>
+          </div>
+        ))}
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Every URL should return the HTTP status code that accurately reflects its current state.
+      </figcaption>
+    </figure>
+  );
+}

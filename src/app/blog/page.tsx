@@ -16,6 +16,16 @@ export const metadata: Metadata = buildPageMetadata({
 
 const POSTS = [
   {
+    slug: '/blog/http-status-codes-seo-guide',
+    category: 'Technical SEO',
+    title: 'HTTP Status Codes and SEO: What 200, 301, 404 and 500 Really Mean',
+    description:
+      'Understand HTTP status codes and their SEO impact. Learn how 200, 301, 302, 404 and 500 responses affect crawling, indexing and website health.',
+    date: 'January 1, 2027',
+    readTime: '12 min read',
+    tags: ['HTTP Status Codes', 'Technical SEO', 'Redirects'],
+  },
+  {
     slug: '/blog/orphan-pages-seo-guide',
     category: 'Technical SEO',
     title: 'Orphan Pages in SEO: How to Find and Fix Pages With No Internal Links',
