@@ -16,6 +16,16 @@ export const metadata: Metadata = buildPageMetadata({
 
 const POSTS = [
   {
+    slug: '/blog/seo-friendly-url-structure-guide',
+    category: 'On-Page SEO',
+    title: 'SEO-Friendly URL Structure: How to Create Clean, Readable Website URLs',
+    description:
+      'Learn how to create SEO-friendly URLs with practical examples. Understand URL length, keywords, folders, parameters, capitalization, and URL consistency.',
+    date: 'January 1, 2027',
+    readTime: '12 min read',
+    tags: ['URL Structure', 'On-Page SEO', 'Technical SEO'],
+  },
+  {
     slug: '/blog/http-status-codes-seo-guide',
     category: 'Technical SEO',
     title: 'HTTP Status Codes and SEO: What 200, 301, 404 and 500 Really Mean',

@@ -415,6 +415,11 @@ export default function HttpStatusCodesSeoGuidePage() {
               label: 'Previous Guide',
               title: 'Orphan Pages in SEO: How to Find and Fix Pages With No Internal Links',
             }}
+            next={{
+              href: '/blog/seo-friendly-url-structure-guide',
+              label: 'Next Guide',
+              title: 'SEO-Friendly URL Structure: How to Create Clean, Readable Website URLs',
+            }}
           />
         </article>
       </GuideContainer>

@@ -1079,3 +1079,30 @@ export function HttpStatusMatrixDiagram() {
     </figure>
   );
 }
+
+export function UrlAnatomyDiagram() {
+  const parts = [
+    { label: 'Protocol + Domain', value: 'https://example.com', accent: 'border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-primary)]' },
+    { label: 'Logical Folder', value: '/blog', accent: 'border-sky-500/30 bg-sky-500/5 text-sky-500' },
+    { label: 'Hyphenated Slug', value: '/seo-friendly-url-structure', accent: 'border-emerald-500/30 bg-emerald-500/5 text-emerald-500' },
+  ];
+
+  return (
+    <figure className="my-6 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 sm:p-6 space-y-4">
+      <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+        Clean, Readable URL Breakdown
+      </div>
+      <div className="grid sm:grid-cols-3 gap-3">
+        {parts.map((p) => (
+          <div key={p.label} className={`p-4 rounded-xl border space-y-1 ${p.accent}`}>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">{p.label}</div>
+            <div className="text-sm font-mono font-semibold break-all">{p.value}</div>
+          </div>
+        ))}
+      </div>
+      <figcaption className="text-xs text-[var(--text-muted)]">
+        Lowercase, hyphen-separated words in a shallow folder structure keep URLs easy to read, share, and maintain.
+      </figcaption>
+    </figure>
+  );
+}
